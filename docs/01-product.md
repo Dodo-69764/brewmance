@@ -1,0 +1,55 @@
+# 01 · Product
+
+## One-liner
+**Brewmance: AI matchmaking that sets up first dates at local coffee spots.**
+
+App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
+
+## The problem
+- Dating apps in Pakistan have a heavy gender imbalance: far more men than women.
+- Swiping floods women with low-effort likes and leaves most men with nothing.
+- Meeting a stranger from an app feels unsafe, and there's no neutral place to go.
+
+## Our answer
+1. **One match at a time.** Nobody gets flooded. If there's no good match yet, you wait in a pool until someone who fits signs up.
+2. **AI-read personality.** Quirky questions replace the usual form. Gemma reads the answers and writes a short "vibe profile", and matching runs on that.
+3. **A safe first date.** Matched pairs pick a slot at a partner café and get a discount voucher. The date is public, short and low-pressure.
+4. **Verified people.** Two badges come from one live selfie: the face matches your photos, and your estimated age fits the age you claimed.
+
+## Rules that are fixed
+- **18+ only.** No exceptions.
+- **City, not location.** We store the city name only. Coordinates are never saved.
+- **One active match per person**, always.
+- **Everything runs on free tiers** for the competition.
+
+## Feature list
+
+### In the 72-hour build
+| Feature | Notes |
+|---|---|
+| Sign-up / sign-in | Supabase Auth (Google OAuth and email). Judges use a pass code (anonymous sign-in) |
+| Basics | Name, date of birth (claimed), gender, who they're looking for, age range, city (dropdown) |
+| Photo upload | 2–6 photos, resized **in the browser** (display copy plus thumbnail) |
+| Live selfie verification | In-app camera only, no gallery upload. Gives two badges (see `05-verification.md`) |
+| City check | Browser geolocation → reverse geocode → compare with the claimed city |
+| Under-18 block | If the estimated age is under 18, the user can't match. Screen: "CNIC verification needed, coming soon" |
+| Quirky questions | **Placeholder renderer only for now.** The real questions get designed in the next session |
+| AI vibe profile | Gemma turns answers into a summary + traits (stored, generated once per answer set) |
+| Matching | Event-triggered (sign-up, rejection, bad date). Waiting pool. Minimum score. **Placeholder scoring for now** |
+| Match card | Shows the other person, Gemma's "why you two might click" line and icebreakers. Accept or reject |
+| Rejection feedback | "Why didn't you like them?" stored to improve matching. Cooldown for the person who rejects |
+| Café booking | Pick a partner café + slot, the other person confirms, both get a voucher code |
+| Post-date feedback | "Went well / didn't go well". Didn't go well → back to the pool + rematch |
+| Mock payments | PKR 300 sign-up and PKR 50 per new match. Buttons only, nothing is charged |
+| Demo mode | Seeded demo profiles clearly tagged **Demo profile**. Judge pass skips verification |
+
+### Roadmap (pitch only, not built)
+- **CNIC appeal:** if your age is flagged, upload your CNIC to prove your age (OCR + face match against the card photo).
+- Liveness challenge (blink / turn head) to stop photo-of-a-photo attacks.
+- Real payments (JazzCash / Easypaisa / Safepay).
+- Café partner portal (manage slots, scan vouchers).
+- Push notifications.
+
+## Pricing (not final, mocked in the build)
+- PKR 300 to sign up
+- PKR 50 per new match

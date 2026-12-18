@@ -1,0 +1,20 @@
+# 11 · Open questions (for the algorithm and questions session)
+
+## The differentiator (main agenda)
+1. **Quirky questions:** the final set (how many, which formats: pick-many like the briefcase, either/or, a first-date topic, a recent movie, scenarios). What does each question *measure*?
+2. **Answers → personality:** the Gemma prompt and the exact JSON trait schema. Which traits matter for a first date?
+3. **Scoring:** similarity vs complementarity, per-trait weights, hard vs soft preferences, how the embedding mixes with structured traits.
+4. **Learning from rejections:** how "why didn't you like them?" changes the next match (text into the prompt? shifting a preference vector? trait penalties?).
+5. **Fairness in the pool:** with more men than women, who gets matched first when one woman fits several waiting men? (Longest wait? Best score? A mix?)
+6. **`MATCH_MIN_SCORE`:** what value, and what happens to people who wait too long?
+
+## Smaller product decisions
+7. Is the **green (age) badge required** to match, or only the blue (photo) badge? (Current default: blue required.)
+8. **Gender mismatch** from the age/gender model: flag only (current), or block until a retake?
+9. **Cooldown length** (default 24 h). Does the rejected person also get a short cooldown?
+10. Does the PKR 300 sign-up include the **first match**, or is PKR 50 charged from the first match?
+11. Match expiry: is 48 h to accept right?
+12. **No in-app chat** (just slot picking + icebreakers) — confirm. It's simpler and supports the safety pitch.
+13. After a good date (`dating`), can a user ask for a new match right away?
+14. Real partner cafés for the demo, or keep the placeholders?
+15. How does a user learn about a new match: in-app only (Realtime), or email too?

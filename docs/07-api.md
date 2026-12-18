@@ -1,0 +1,58 @@
+# 07 · API
+
+## Next.js route handlers (`apps/web/app/api/...`)
+Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
+
+| Method | Path | Does | Notes |
+|---|---|---|---|
+| POST | `/api/judge/redeem` | Checks a judge code, signs in anonymously, creates the judge profile (`is_judge`, badges granted) | Decrements `uses_left` |
+| POST | `/api/profile` | Creates the profile basics (or the client inserts them directly under RLS) | 18+ enforced by the DB |
+| POST | `/api/photos/register` | After the browser uploads to Storage: calls ML `/v1/faces/embed`, saves the photo row + embedding + signed URL | Refuses photos with 0 or >1 faces |
+| POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored |
+| POST | `/api/answers/complete` | Called when the questions are done: hashes the answers, builds the personality if changed (Gemma + embed), mock payment, `runMatching(signup)` | Idempotent |
+| GET | `/api/match/current` | Current match + partner card (profile, photos, personality, why_text, icebreakers) or waiting/cooldown state | Also lazily expires matches older than 48 h |
+| POST | `/api/match/:id/respond` | `{response: 'accept' \| 'reject'}` | On reject: cooldown + re-match the other person |
+| POST | `/api/match/:id/feedback` | `{stage, reason?, went_well?}` | `post_date` + not went_well → `bad_date` re-match |
+| POST | `/api/match/next` | "Find my next match" after the cooldown or from `dating` | `cooldown_over` trigger |
+| GET | `/api/cafes?city_id=` | Partner cafés + free slots in the user's city | |
+| POST | `/api/bookings` | `{match_id, slot_id}` → proposed | Demo partners auto-confirm |
+| POST | `/api/bookings/:id/confirm` | Confirms, generates `voucher_code`, match → `booked`, slot `booked_count++` | |
+| POST | `/api/pay/mock` | `{kind: 'signup' \| 'match'}` → payments row (`mock_paid`) | No real money |
+
+## ML service (`services/ml`, Hugging Face Docker Space)
+See `05-verification.md` for the request and response bodies.
+
+| Method | Path |
+|---|---|
+| GET | `/health` |
+| POST | `/v1/faces/embed` |
+| POST | `/v1/verify` |
+| POST | `/v1/text/embed` |
+
+Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed (only the Next.js server calls it).
+
+## Client-only calls
+- Supabase Auth (sign-in, session)
+- Supabase Storage upload to `photos/{uid}/...`
+- Reads of own data under RLS (profile, answers, matches, bookings)
+- Supabase Realtime subscription on `matches` and `bookings`
+- BigDataCloud reverse geocode (city only)
+
+## Screens (`apps/web/app/...`)
+
+| Route | Screen |
+|---|---|
+| `/` | Landing: one-liner, "Get started", "I have a judge pass" |
+| `/auth` | Sign in (Google / email) |
+| `/judge` | Enter judge pass code |
+| `/onboarding/basics` | Name, DOB, gender, looking for, age range, city dropdown (warning: DOB/gender/city can't be changed later) |
+| `/onboarding/photos` | Upload 2–6 photos, client resize, face check per photo |
+| `/onboarding/selfie` | Live camera + location permission → result screen with badges |
+| `/blocked` | Under-18 estimate: "CNIC verification coming soon" |
+| `/onboarding/questions` | Renders `question_bank` (placeholder questions for now) |
+| `/onboarding/pay` | Mock PKR 300 |
+| `/match` | Match card / waiting pool / cooldown countdown |
+| `/match/feedback` | "Why didn't you like them?" |
+| `/booking` | Café + slot picker, confirm, voucher |
+| `/date/feedback` | "How did it go?" |
+| `/me` | Own profile, badges, vibe profile ("how Brewmance sees you") |

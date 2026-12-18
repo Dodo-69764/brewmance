@@ -1,0 +1,184 @@
+# 04 · Database (Supabase Postgres + pgvector)
+
+The full SQL is in `supabase/migrations/0001_init.sql`. It has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
+
+## Golden rule: nothing is lost, nothing is done twice
+Every expensive result is saved **the first time** it's computed, **next to the input it came from**:
+
+| Expensive thing | Saved in | Reused when |
+|---|---|---|
+| Face embedding of a profile photo | `photos.face_embedding` | Every selfie check compares against stored embeddings. Photos are never reprocessed |
+| Selfie check result | `verifications` (all scores, est. age/gender) | Shown on "why did I fail?". Badges copied onto `profiles` |
+| Gemma vibe profile + embedding | `personalities` (+ `answers_hash`, `prompt_version`) | Regenerated **only** if the answers or the prompt version change |
+| "Why you two" + icebreakers | `matches.why_text`, `matches.icebreakers` | Generated once per match |
+| Signed photo URLs | `photos.signed_url` + expiry | Reused until they're close to expiry, so the browser cache keeps working |
+
+## ER diagram
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "id"
+    CITIES ||--o{ PROFILES : "city_id"
+    CITIES ||--o{ CAFES : "city_id"
+    PROFILES ||--o{ PHOTOS : "user_id"
+    PROFILES ||--o{ VERIFICATIONS : "user_id"
+    PROFILES ||--o{ ANSWERS : "user_id"
+    QUESTION_BANK ||--o{ ANSWERS : "question_id"
+    PROFILES ||--o| PERSONALITIES : "user_id"
+    PROFILES ||--o{ MATCHES : "user_a / user_b"
+    MATCHES ||--o{ MATCH_FEEDBACK : "match_id"
+    MATCHES ||--o| BOOKINGS : "match_id (one active)"
+    CAFES ||--o{ CAFE_SLOTS : "cafe_id"
+    CAFE_SLOTS ||--o{ BOOKINGS : "slot_id"
+    PROFILES ||--o{ PAYMENTS : "user_id"
+
+    PROFILES {
+        uuid id PK
+        text display_name
+        date claimed_dob
+        gender_t gender
+        gender_t seeking
+        smallint pref_age_min
+        smallint pref_age_max
+        smallint city_id FK
+        bool city_verified
+        bool badge_photo_verified
+        bool badge_age_verified
+        user_status_t status
+        timestamptz cooldown_until
+        bool is_demo
+        bool is_judge
+        bool signup_paid
+    }
+    PHOTOS {
+        uuid id PK
+        uuid user_id FK
+        smallint position
+        text path_display
+        text path_thumb
+        vector512 face_embedding
+        text signed_url
+    }
+    VERIFICATIONS {
+        uuid id PK
+        uuid user_id FK
+        jsonb similarities
+        smallint photos_matched
+        real est_age
+        gender_t est_gender
+        smallint claimed_age
+        text city_detected
+        bool photo_badge
+        bool age_badge
+        bool under18_flag
+        bool gender_mismatch_flag
+    }
+    QUESTION_BANK {
+        text id PK
+        question_kind_t kind
+        text prompt
+        jsonb options
+        bool is_placeholder
+    }
+    ANSWERS {
+        uuid user_id PK
+        text question_id PK
+        jsonb value
+    }
+    PERSONALITIES {
+        uuid user_id PK
+        text summary
+        jsonb traits
+        vector768 embedding
+        text answers_hash
+        text prompt_version
+    }
+    MATCHES {
+        uuid id PK
+        uuid user_a FK
+        uuid user_b FK
+        real score
+        text why_text
+        jsonb icebreakers
+        match_status_t status
+        match_response_t a_response
+        match_response_t b_response
+        match_trigger_t trigger
+        text algo_version
+    }
+    MATCH_FEEDBACK {
+        uuid id PK
+        uuid match_id FK
+        uuid user_id FK
+        text stage
+        bool went_well
+        text reason
+    }
+    CAFES {
+        uuid id PK
+        text name
+        smallint city_id FK
+        smallint discount_percent
+        bool is_placeholder
+    }
+    CAFE_SLOTS {
+        uuid id PK
+        uuid cafe_id FK
+        timestamptz starts_at
+        smallint capacity
+        smallint booked_count
+    }
+    BOOKINGS {
+        uuid id PK
+        uuid match_id FK
+        uuid slot_id FK
+        uuid proposed_by FK
+        booking_status_t status
+        text voucher_code
+    }
+    PAYMENTS {
+        uuid id PK
+        uuid user_id FK
+        text kind
+        int amount_pkr
+        text status
+    }
+```
+
+(`judge_passes` stands alone: `code`, `label`, `uses_left`, `expires_at`. Only the server can see it.)
+
+## Table notes
+
+| Table | Purpose | Who writes |
+|---|---|---|
+| `cities` | Cities with partner cafés (seeded: Karachi, Lahore, Islamabad, Rawalpindi) | Seed |
+| `profiles` | One row per user. Claimed DOB/gender/seeking/city **can't be edited after sign-up** (like Bumble). Badges and status are server-only | Client inserts basics. Client may update only name, bio and age range. Server does the rest |
+| `photos` | 2–6 photos, display (1080px WebP) + thumb (320px). Face embedding computed once | Server (after the browser uploads to Storage) |
+| `verifications` | Every selfie attempt with all scores. The selfie image is **not** stored | Server |
+| `question_bank` | Quirky questions. Two **placeholders** seeded; the real set comes next session | Seed / admin |
+| `answers` | One row per user per question, value as JSON | Client |
+| `personalities` | Gemma summary + traits + EmbeddingGemma vector + `answers_hash` | Server |
+| `matches` | One row per pair (`user_a < user_b`). A pair is never matched twice. **One active match per person** (enforced by trigger) | Server |
+| `match_feedback` | Rejection reasons ("why didn't you like them?") and post-date feedback | Server |
+| `cafes`, `cafe_slots` | Partner cafés (placeholders until real partners sign) and bookable slots | Seed / admin |
+| `bookings` | Slot proposal → confirmation → voucher code. One active booking per match | Server |
+| `payments` | **Mock** payments only (`status = 'mock_paid'`) | Server |
+| `judge_passes` | Pass codes for judges | Server only |
+
+## Security model
+- **RLS is on for every table.**
+- Users read their own rows, plus their **match partner's** profile, photos and personality (through the `is_match_partner()` function).
+- Anything that grants trust (badges, status, verification results, matches, bookings) is written by the **Next.js server with the service-role key**, never from the browser.
+- `find_candidates()` is locked to the service role.
+- Storage bucket `photos` is **private**. Users can write and read only `photos/{their uid}/…`. Partners see each other's photos through long-lived signed URLs that the server creates.
+
+## Matching helper: `find_candidates(user, limit)`
+Applies the hard filters, then orders by **placeholder** cosine similarity of the personality embeddings:
+- in the waiting pool, same city
+- gender ↔ seeking match both ways
+- each person's age is inside the other's preferred range
+- candidate is photo-verified (demo and judge accounts count as verified)
+- demo profiles are never matched with each other. Judges are matched only with demo profiles
+- the pair has never been matched before
+
+> The scoring part gets replaced after the algorithm session. Keep the filters and bump `matches.algo_version`.

@@ -1,0 +1,42 @@
+# CLAUDE.md: Brewmance (Team Cupid 2.0)
+
+You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up first dates at local coffee spots") for the **Banao Express** 72-hour competition. Read `README.md` and every file in `docs/` before writing code. Those docs are the source of truth. If code and docs disagree, ask.
+
+## Non-negotiable rules
+1. **Free tiers only.** Vercel Hobby, Supabase free, Hugging Face Spaces free CPU, Gemini API free key (Gemma 4), BigDataCloud client reverse geocode. Never add a paid service or anything that needs a card.
+2. **No ML models in the Next.js app.** Face, age/gender and text-embedding models run only in `services/ml` (Hugging Face Docker Space).
+3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` and `ML_SERVICE_KEY` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
+4. **Trust writes are server-only.** Badges, status, verifications, personalities, matches, bookings and payments are written by route handlers using the service-role client. The browser never sets them.
+5. **Nothing is computed twice.** Store face embeddings, verification scores, Gemma output (with `answers_hash` + `prompt_version`) and match explanations the first time. Check before calling the ML service or Gemma.
+6. **Never call Gemma on page load.** Only on events (answers completed, match created).
+7. **18+ only.** Under-18 estimated age → `blocked_age` + "CNIC verification coming soon" screen.
+8. **Privacy:** store the city name only, never coordinates. Never store selfie images. Photos go in the private `photos` bucket under `{uid}/`.
+9. **One active match per person.** The DB enforces it; handle the error and try the next candidate.
+10. **Demo profiles** (`is_demo`) always show a visible "Demo profile · created by Team Cupid 2.0" tag. Use illustrated avatars, never real people's photos.
+11. **Don't invent the matching algorithm or the quirky question content.** Use the placeholder cosine scoring and the two placeholder questions. The team designs these separately. Make them easy to swap (`lib/matching/score.ts`, `question_bank` table).
+12. **Payments are mocked.** No payment SDKs.
+
+## Stack
+- `apps/web`: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, `@supabase/ssr`, `@supabase/supabase-js`, `@tanstack/react-query` (+ persister), `zod`, `@google/genai` (server only). Use the current stable versions.
+- `services/ml`: Python 3.11, FastAPI, uvicorn, insightface + onnxruntime (CPU), opencv-python-headless, sentence-transformers (EmbeddingGemma), numpy. Docker image for an HF Space on port 7860.
+- `supabase/`: SQL migrations. `0001_init.sql` is tested; don't edit it, add new migrations instead.
+
+## Repo map
+```
+apps/web/app/            routes (see docs/07-api.md for the screen list)
+apps/web/app/api/        route handlers
+apps/web/lib/supabase/   client.ts (browser) · server.ts (SSR) · admin.ts (service role, server-only) · types.ts
+apps/web/lib/ml.ts       typed client for the ML service
+apps/web/lib/gemma.ts    Gemma calls (JSON + zod + one retry + template fallback)
+apps/web/lib/matching/   run.ts (plumbing) · score.ts (placeholder, swap later)
+apps/web/lib/images/     resize.ts (canvas → WebP 1080 + 320)
+services/ml/app/         main.py · faces.py · text.py · auth.py
+scripts/                 calibrate_threshold.py · seed_demo.(ts|py)
+```
+
+## Conventions
+- Mobile-first UI with a warm coffee palette (cream, espresso brown, a rose accent). Keep it clean; the final design comes later.
+- Server code validates all input with zod. Return `{ error }` with the right HTTP status.
+- Small commits with clear messages (`feat(web): photo upload with client resize`). The commit history is part of the judges' proof that work started inside the window.
+- Config values (`FACE_MATCH_THRESHOLD`, `AGE_TOLERANCE_YEARS`, `MATCH_MIN_SCORE`, `MATCH_COOLDOWN_HOURS`, `GEMMA_MODEL`, `PROMPT_VERSION`) come from env, with defaults in `lib/config.ts`.
+- When you need something only a person can do (create a project, paste a key, accept a licence), stop and say exactly what's needed.
