@@ -1,0 +1,19 @@
+# Changelog
+
+Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md` for the release process.
+
+## [Unreleased] 0.1.0
+
+### Added
+- Web app: email sign-up, basics, photo upload, live selfie check, badges, placeholder questions, profile and judge pass.
+- ML service on a free Hugging Face Space: face matching, age and gender estimates, text embeddings.
+- Database schema, private photo storage and access rules.
+- Face-match calibration, database type generation, deployment and end-to-end test scripts.
+- Branch, version and commit rules, with automatic checks on GitHub.
+
+### Security
+- Dates of birth and face embeddings are hidden from other users.
+- Photos can't be added or removed after verification.
+
+### Not built yet
+- Matching, vibe profiles, café booking and feedback are placeholders.
