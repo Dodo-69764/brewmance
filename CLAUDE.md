@@ -4,7 +4,7 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 
 ## Non-negotiable rules
 1. **Free tiers only.** Vercel Hobby, Supabase free, Hugging Face Spaces free CPU, Gemini API free key (Gemma 4), BigDataCloud client reverse geocode. Never add a paid service or anything that needs a card.
-2. **No ML models in the Next.js app.** Face, age/gender and text-embedding models run only in `services/ml` (Hugging Face Docker Space).
+2. **No ML models in the Next.js app.** Face, age/gender and text-embedding models run only in `services/ml` (Hugging Face Gradio Space).
 3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` and `ML_SERVICE_KEY` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
 4. **Trust writes are server-only.** Badges, status, verifications, personalities, matches, bookings and payments are written by route handlers using the service-role client. The browser never sets them.
 5. **Nothing is computed twice.** Store face embeddings, verification scores, Gemma output (with `answers_hash` + `prompt_version`) and match explanations the first time. Check before calling the ML service or Gemma.
@@ -18,7 +18,7 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 
 ## Stack
 - `apps/web`: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, `@supabase/ssr`, `@supabase/supabase-js`, `@tanstack/react-query` (+ persister), `zod`, `@google/genai` (server only). Use the current stable versions.
-- `services/ml`: Python 3.11, FastAPI, uvicorn, insightface + onnxruntime (CPU), opencv-python-headless, sentence-transformers (EmbeddingGemma), numpy. Docker image for an HF Space on port 7860.
+- `services/ml`: Python 3.11, FastAPI, uvicorn, insightface + onnxruntime (CPU), opencv-python-headless, sentence-transformers (EmbeddingGemma), numpy. Runs on a free HF Gradio Space through `space.py` (Docker Spaces are paid).
 - `supabase/`: SQL migrations. `0001_init.sql` is tested; don't edit it, add new migrations instead.
 
 ## Repo map

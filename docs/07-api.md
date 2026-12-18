@@ -19,7 +19,7 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 | POST | `/api/bookings/:id/confirm` | Confirms, generates `voucher_code`, match → `booked`, slot `booked_count++` | |
 | POST | `/api/pay/mock` | `{kind: 'signup' \| 'match'}` → payments row (`mock_paid`) | No real money |
 
-## ML service (`services/ml`, Hugging Face Docker Space)
+## ML service (`services/ml`, Hugging Face Space)
 See `05-verification.md` for the request and response bodies.
 
 | Method | Path |

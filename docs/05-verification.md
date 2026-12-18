@@ -38,7 +38,7 @@ else:                             stay 'onboarding', show "retake selfie / chang
 - Start with `FACE_MATCH_THRESHOLD=0.40`. Run `scripts/calibrate_threshold.py` on the team's own photos (same person vs different people) and set the value just above the highest "different people" score.
 - Age models are roughly ±5 years at best and less reliable in poor lighting. Ask for good light in the selfie UI.
 
-## ML service (Hugging Face Docker Space)
+## ML service (Hugging Face Space)
 
 **Models loaded once at start-up:**
 - InsightFace `buffalo_sc`: SCRFD-500MF detector + MobileFaceNet recognizer (~16 MB, 512-d embeddings)

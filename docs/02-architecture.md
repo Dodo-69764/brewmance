@@ -21,7 +21,7 @@ flowchart LR
         ST[("Storage<br/>private 'photos' bucket")]
     end
 
-    subgraph HF["Hugging Face Space (Docker, free CPU)"]
+    subgraph HF["Hugging Face Space (Gradio, free ZeroGPU)"]
         ML["FastAPI ML service<br/>buffalo_sc face embed<br/>genderage age/gender<br/>EmbeddingGemma text embed"]
     end
 
@@ -52,9 +52,11 @@ flowchart LR
 
 ## Why this hosting split
 - **Render free** (~0.1 CPU, 512 MB RAM) can't run the face models reliably.
-- **Hugging Face Spaces free CPU** (2 vCPU, 16 GB RAM) runs `buffalo_sc` (~16 MB), `genderage.onnx` (~1.3 MB) and EmbeddingGemma comfortably.
+- **A free Hugging Face Gradio Space** (ZeroGPU hardware; our models use only its CPU) runs `buffalo_sc` (~16 MB), `genderage.onnx` (~1.3 MB) and EmbeddingGemma comfortably.
 - A Space **sleeps after inactivity**, so the first call after a long idle is slow. **Open the Space before any demo** to wake it.
 - The Next.js server never runs models, so Vercel's free functions are enough.
+
+> **Changed 2026-12-19:** Hugging Face made Docker Spaces paid, and free accounts can only create Gradio Spaces on ZeroGPU. `services/ml/space.py` starts a tiny Gradio page and serves our FastAPI routes from the same server. The endpoints in `05-verification.md` are unchanged.
 
 ## Secrets
 
