@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import type { z } from "zod";
 import { MlRejected, MlUnavailable } from "./ml";
 import { supabaseServer } from "./supabase/server";
@@ -15,6 +16,7 @@ export class ApiError extends Error {
 /** Wraps a route handler so every failure becomes `{ error }` with the right status. */
 export function route<Args extends unknown[]>(handler: (...args: Args) => Promise<Response>) {
   return async (...args: Args) => {
+    await connection(); // always run per request; outside the try so prerendering can bail out
     try {
       return await handler(...args);
     } catch (e) {

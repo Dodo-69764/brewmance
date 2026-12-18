@@ -20,9 +20,9 @@ export const basicsSchema = z
       .refine((d) => ageFromDob(d) <= 99, "Check your date of birth"),
     gender: z.enum(["male", "female"], "Choose one"),
     seeking: z.enum(["male", "female"], "Choose one"),
-    pref_age_min: z.coerce.number().int().min(18, "Minimum age is 18").max(99),
-    pref_age_max: z.coerce.number().int().min(18, "Minimum age is 18").max(99, "Maximum age is 99"),
-    city_id: z.coerce.number().int().positive("Choose your city"),
+    pref_age_min: z.coerce.number("Enter an age").int().min(18, "Minimum age is 18").max(99),
+    pref_age_max: z.coerce.number("Enter an age").int().min(18, "Minimum age is 18").max(99, "Maximum age is 99"),
+    city_id: z.coerce.number("Choose your city").int().positive("Choose your city"),
   })
   .refine((b) => b.pref_age_min <= b.pref_age_max, {
     path: ["pref_age_max"],
