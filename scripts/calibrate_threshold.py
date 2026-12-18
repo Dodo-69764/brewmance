@@ -3,8 +3,8 @@
 Usage (from services/ml, with its virtual environment):
     python ../../scripts/calibrate_threshold.py calibration_photos
 
-Expects one folder per person with 2+ photos each:
-    calibration_photos/person1/a.jpg  calibration_photos/person1/b.jpg  ...
+Expects 2+ photos per person, in a folder per person or named by person:
+    calibration_photos/person1/a.jpg   or   calibration_photos/person1_1.jpg
 Photos stay on this computer. calibration_photos/ is git-ignored.
 """
 import itertools
@@ -33,19 +33,21 @@ def main(folder):
 
     engine = FaceEngine()
     people = {}
-    for person in sorted(p for p in pathlib.Path(folder).iterdir() if p.is_dir()):
-        for path in sorted(person.iterdir()):
-            if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
-                continue
-            try:
-                faces = engine.detect(decode_image(path.read_bytes()))
-            except ImageError as e:
-                print(f"skipped {path}: {e}")
-                continue
-            if len(faces) != 1:
-                print(f"skipped {path}: found {len(faces)} faces, need exactly 1")
-                continue
-            people.setdefault(person.name, []).append(faces[0].normed_embedding)
+    root = pathlib.Path(folder)
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        person = path.parent.name if path.parent != root else path.stem.rsplit("_", 1)[0]
+        if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
+            print(f"skipped {path}: use JPG, PNG or WebP")
+            continue
+        try:
+            faces = engine.detect(decode_image(path.read_bytes()))
+        except ImageError as e:
+            print(f"skipped {path}: {e}")
+            continue
+        if len(faces) != 1:
+            print(f"skipped {path}: found {len(faces)} faces, need exactly 1")
+            continue
+        people.setdefault(person, []).append(faces[0].normed_embedding)
 
     same = [float(a @ b) for v in people.values() for a, b in itertools.combinations(v, 2)]
     different = [float(a @ b) for x, y in itertools.combinations(people.values(), 2) for a in x for b in y]
