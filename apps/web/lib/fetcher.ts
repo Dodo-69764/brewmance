@@ -1,0 +1,35 @@
+import type { Enums } from "./supabase/types";
+
+export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  const res = await fetch(path, {
+    method: init?.method ?? (init?.body ? "POST" : "GET"),
+    headers: init?.body ? { "Content-Type": "application/json" } : undefined,
+    body: init?.body ? JSON.stringify(init.body) : undefined,
+  }).catch(() => {
+    throw new Error("You seem to be offline. Check your connection and try again.");
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
+  return data as T;
+}
+
+export type Photo = { id: string; position: number; url: string };
+export type PublicProfile = {
+  id: string;
+  display_name: string;
+  age: number;
+  gender: Enums["gender_t"];
+  seeking: Enums["gender_t"];
+  city: string;
+  city_verified: boolean;
+  bio: string | null;
+  badge_photo_verified: boolean;
+  badge_age_verified: boolean;
+  status: Enums["user_status_t"];
+  is_demo: boolean;
+  is_judge: boolean;
+};
+export type Me = { profile: PublicProfile | null; photos: Photo[]; next: string };
+
+export const message = (e: unknown) =>
+  e instanceof Error ? e.message : "Something went wrong. Please try again.";

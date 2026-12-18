@@ -1,0 +1,162 @@
+// End-to-end check of sign-up, photos, verification, questions and the judge pass.
+// Uses the real database and ML service, and deletes the accounts it creates.
+// Needs the app on :3000 and images from services/ml/tests/make_samples.py.
+// Usage (from apps/web): node --env-file=.env.local ../../scripts/e2e_web.mjs
+import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+
+const require = createRequire(join(process.cwd(), "package.json"));
+const { createServerClient } = require("@supabase/ssr");
+const { createClient } = require("@supabase/supabase-js");
+
+const APP = process.env.APP_URL ?? "http://localhost:3000";
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const admin = createClient(URL_, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const img = (n) => readFileSync(join(process.cwd(), "../../services/ml/models/samples", n));
+const created = [];
+const judgePass = (await admin.from("judge_passes").select("*").limit(1).single()).data;
+
+function session() {
+  const jar = new Map();
+  const cookies = {
+    getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+    setAll: (l) => l.forEach((c) => (c.value ? jar.set(c.name, c.value) : jar.delete(c.name))),
+  };
+  const call = async (path, body, method = body ? "POST" : "GET") => {
+    const res = await fetch(APP + path, {
+      method, redirect: "manual", body: body && JSON.stringify(body),
+      headers: { "Content-Type": "application/json", cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") },
+    });
+    for (const c of res.headers.getSetCookie()) {
+      const [pair] = c.split(";");
+      const i = pair.indexOf("=");
+      cookies.setAll([{ name: pair.slice(0, i), value: pair.slice(i + 1) }]);
+    }
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch {}
+    return { status: res.status, location: res.headers.get("location"), json };
+  };
+  return { call, db: createServerClient(URL_, ANON, { cookies }) };
+}
+const step = async (name, fn) => {
+  const t = Date.now();
+  await fn();
+  console.log(`ok  ${name} (${((Date.now() - t) / 1000).toFixed(1)}s)`);
+};
+const years = (n) => `${new Date().getUTCFullYear() - n}-01-01`;
+const basics = { display_name: "E2E Test", claimed_dob: years(47), gender: "female", seeking: "male", pref_age_min: 25, pref_age_max: 60, city_id: 1 };
+
+try {
+  const { call, db } = session();
+  let uid;
+  const upload = async (name) => {
+    const id = randomUUID();
+    const paths = { path_display: `${uid}/${id}_1080.jpg`, path_thumb: `${uid}/${id}_320.jpg` };
+    for (const p of Object.values(paths)) {
+      const { error } = await db.storage.from("photos").upload(p, img(name), { contentType: "image/jpeg" });
+      assert.ifError(error);
+    }
+    return paths;
+  };
+
+  await step("signed-out visitors are kept out", async () => {
+    assert.equal((await call("/api/me")).status, 401);
+    const r = await call("/match");
+    assert.equal(r.status, 307);
+    assert.match(r.location, /\/auth$/);
+    assert.equal((await call("/")).status, 200);
+  });
+  await step("sign up", async () => {
+    const { data, error } = await db.auth.signUp({ email: `e2e-${randomUUID()}@example.com`, password: randomBytes(16).toString("hex") });
+    assert.ifError(error);
+    uid = data.user.id;
+    created.push(uid);
+    assert.equal((await call("/api/me")).json.next, "/onboarding/basics");
+  });
+  await step("browser can't cheat the profile", async () => {
+    const t = db.from("profiles");
+    assert.ok((await t.insert({ ...basics, id: uid, claimed_dob: years(10) })).error, "under 18");
+    assert.ok((await t.insert({ ...basics, id: uid, badge_photo_verified: true })).error, "badge on insert");
+    assert.ifError((await t.insert({ ...basics, id: uid })).error);
+    assert.ok((await t.update({ status: "waiting" }).eq("id", uid)).error, "status update");
+    assert.ok((await t.select("claimed_dob")).error, "date of birth hidden");
+    assert.ok((await db.from("photos").select("face_embedding")).error, "embedding hidden");
+    assert.ok((await db.rpc("redeem_judge_pass", { p_code: judgePass.code })).error, "judge rpc");
+    assert.ok((await db.rpc("ensure_cafe_slots")).error, "slots rpc");
+    assert.equal((await call("/api/me")).json.next, "/onboarding/photos");
+  });
+  await step("bad photos are refused and cleaned up", async () => {
+    const group = await upload("group.jpg");
+    const r = await call("/api/photos/register", group);
+    assert.equal(r.status, 422, JSON.stringify(r.json));
+    const { data } = await admin.storage.from("photos").list(uid);
+    assert.equal(data.length, 0);
+    const other = randomUUID();
+    assert.equal((await call("/api/photos/register", { path_display: `${other}/${other}_1080.jpg`, path_thumb: `${other}/${other}_320.jpg` })).status, 400);
+  });
+  await step("two good photos", async () => {
+    for (const n of ["photo1.jpg", "photo2.jpg"]) {
+      const paths = await upload(n);
+      const r = await call("/api/photos/register", paths);
+      assert.equal(r.status, 200, JSON.stringify(r.json));
+      assert.equal((await call("/api/photos/register", paths)).status, 409);
+      assert.equal((await fetch(r.json.url)).status, 200);
+    }
+    const me = (await call("/api/me")).json;
+    assert.equal(me.next, "/onboarding/selfie");
+    assert.equal(me.photos.length, 2);
+  });
+  await step("selfie verification", async () => {
+    const none = await call("/api/verify", { selfie: img("blank.jpg").toString("base64"), detected_city: null });
+    assert.equal(none.status, 422);
+    const r = await call("/api/verify", { selfie: img("selfie.jpg").toString("base64"), detected_city: "Karachi Division" });
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    console.log("   ", JSON.stringify(r.json));
+    assert.equal(r.json.photo_badge, true);
+    const { data } = await admin.from("verifications").select("*").eq("user_id", uid);
+    assert.equal(data.length, 1);
+    assert.equal((await call("/api/me")).json.next, "/onboarding/questions");
+  });
+  await step("photos lock after verification", async () => {
+    const me = (await call("/api/me")).json;
+    assert.equal((await call(`/api/photos/${me.photos[0].id}`, null, "DELETE")).status, 409);
+    assert.equal((await call("/api/photos/register", await upload("photo1.jpg"))).status, 409);
+    const own = (await admin.from("photos").select("path_display").eq("user_id", uid)).data[0].path_display;
+    await db.storage.from("photos").remove([own]);
+    assert.equal((await fetch(me.photos[0].url, { cache: "no-store" })).status, 200, "file survives a direct delete");
+  });
+  await step("answers save", async () => {
+    const { data } = await db.from("question_bank").select("id");
+    assert.equal(data.length, 2);
+    const row = { user_id: uid, question_id: "first_date_topic", value: { text: "Chai" } };
+    assert.ifError((await db.from("answers").upsert(row)).error);
+    assert.ifError((await db.from("answers").upsert({ ...row, value: { text: "Coffee" } })).error);
+  });
+
+  const judge = session();
+  await step("judge pass", async () => {
+    assert.equal((await judge.call("/api/judge/redeem", { code: "NOPE", basics })).status, 403);
+    const r = await judge.call("/api/judge/redeem", { code: judgePass.code.toLowerCase(), basics });
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    const me = (await judge.call("/api/me")).json;
+    created.push(me.profile.id);
+    assert.equal(me.profile.is_judge, true);
+    assert.equal(me.next, "/onboarding/questions");
+    const after = (await admin.from("judge_passes").select("uses_left").eq("code", judgePass.code).single()).data;
+    assert.equal(after.uses_left, judgePass.uses_left - 1);
+  });
+  console.log("ALL PASSED");
+} finally {
+  for (const id of created) {
+    const { data } = await admin.storage.from("photos").list(id);
+    if (data?.length) await admin.storage.from("photos").remove(data.map((f) => `${id}/${f.name}`));
+    await admin.auth.admin.deleteUser(id);
+  }
+  await admin.from("judge_passes").update({ uses_left: judgePass.uses_left }).eq("code", judgePass.code);
+  console.log(`cleaned up ${created.length} test accounts`);
+}
