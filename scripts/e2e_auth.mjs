@@ -104,10 +104,28 @@ try {
     const before = await gap();
     await page.locator(".guard-hot:visible").first().waitFor();
     await page.evaluate(() => { const s = document.querySelector("section"); window.scrollTo(0, s.offsetHeight - window.innerHeight); });
-    await page.locator("svg.guard-match").waitFor();
+    await page.locator(".platform-guard svg.guard-match").waitFor();
     assert.ok((await gap()) < before / 3, "trains are together");
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.locator("svg.guard-match").waitFor({ state: "detached" });
+    await page.locator(".platform-guard svg.guard-match").waitFor({ state: "detached" });
+
+    // The sign on the platform leads through all three tickets.
+    const opacity = (title) => page.getByRole("heading", { name: title }).evaluate((h) => Number(getComputedStyle(h.closest(".ticket")).opacity));
+    for (const [sign, title] of [["Scroll to start the trains", "Answer a few odd questions"], ["Next stop: One match", "Get one match at a time"], ["Next stop: Coffee", "Meet for coffee"]]) {
+      await page.getByRole("button", { name: sign }).click();
+      await page.waitForFunction((t) => {
+        const ticket = [...document.querySelectorAll(".ticket")].find((e) => e.textContent.includes(t));
+        return Math.abs(Number(ticket.style.getPropertyValue("--y"))) < 0.01;
+      }, title);
+      assert.equal(await opacity(title), 1);
+    }
+    assert.equal(await opacity("Answer a few odd questions"), 0, "earlier tickets have left");
+    await page.getByRole("button", { name: "Next stop: Your first date" }).click();
+    await page.locator(".platform-guard svg.guard-match").waitFor();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    for (const title of ["Answer a few odd questions", "Get one match at a time", "Meet for coffee"]) assert.equal(await opacity(title), 1, "all shown without animations");
   });
 
   const email = `e2e-${randomUUID()}@example.com`;

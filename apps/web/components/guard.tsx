@@ -81,6 +81,38 @@ const POSES = {
       </>
     ),
   },
+  /** Busy with the questions. */
+  typing: {
+    face: <><g transform="translate(0 -2)"><Eyes /></g><path d="M-31-20q8-5 16-1M15-21q8-4 16 1M-6 13q6 5 12 0" fill="none" /><Cheeks /></>,
+    back: (
+      <g fill="none" strokeWidth={8}>
+        <g transform="translate(-34 40)"><path className="guard-ask" stroke={RED} d="M0 8q0-14 14-14t14 13q0 9-14 14v7M14 43v1" /></g>
+        <g transform="translate(236 62) rotate(12) scale(.8)"><path className="guard-ask" stroke={GREEN} d="M0 8q0-14 14-14t14 13q0 9-14 14v7M14 43v1" /></g>
+      </g>
+    ),
+    front: (
+      <>
+        <path d="M58 182Q34 196 42 226M174 182Q198 196 190 226" fill="none" strokeWidth={8} />
+        <path d="M66 192h100q6 0 6 6v42H60v-42q0-6 6-6Z" fill="var(--color-steel)" />
+        <Heart at="translate(116 219) scale(1.2)" fill="#fff" />
+        <path d="M30 244h172" strokeWidth={11} />
+        <g fill="#fff"><circle className="guard-tap" cx={42} cy={232} r={9} /><circle className="guard-tap" cx={190} cy={232} r={9} /></g>
+      </>
+    ),
+  },
+  /** Enjoying a coffee. */
+  drinking: {
+    face: <><path d="M-31-2q9-10 18 0M13-2q9-10 18 0" fill="none" /><Cheeks /></>,
+    front: (
+      <g className="guard-sip">
+        <path d="M58 188Q66 214 98 204M174 188Q166 214 134 204" fill="none" strokeWidth={8} />
+        <path d="M138 190h6a9 9 0 0 1 0 18h-8" fill="none" strokeWidth={6} />
+        <path d="M92 184h48v18a16 16 0 0 1-16 16h-16a16 16 0 0 1-16-16Z" fill={RED} />
+        <ellipse cx={116} cy={184} rx={24} ry={6} fill={COFFEE} />
+        <Heart at="translate(116 205) scale(.9)" fill="#fff" />
+      </g>
+    ),
+  },
   /** Cupid at work: a match has been found. */
   match: {
     face: (
@@ -152,7 +184,7 @@ export function Guard({ pose = "hot", cold = false, className }: { pose?: Pose; 
   const { face, back, front }: { face: React.ReactNode; back?: React.ReactNode; front?: React.ReactNode } = POSES[pose];
   const chilly = cold && pose === "hot";
   return (
-    <svg viewBox={pose === "hot" ? "0 4 232 244" : "-74 -8 380 264"} className={`guard guard-${pose} ${chilly ? "guard-cold" : ""} ${className ?? ""}`} aria-hidden>
+    <svg viewBox={pose === "hot" || pose === "drinking" ? "0 4 232 244" : "-74 -8 380 264"} className={`guard guard-${pose} ${chilly ? "guard-cold" : ""} ${className ?? ""}`} aria-hidden>
       <g stroke={ROAST} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round">
         {pose === "match" && <ellipse cx={116} cy={250} rx={40} ry={4} fill="var(--color-mist)" stroke="none" />}
         <g className="guard-body">

@@ -1,8 +1,13 @@
 # Docs changelog
 
-Docs version: v0.6.0 · Last updated: 2026-12-19
+Docs version: v0.6.1 · Last updated: 2026-12-19
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.6.1] - 2026-12-19
+
+### Changed
+- The landing page scroll story and two new Guard poses, `typing` and `drinking` (`13-design.md`).
 
 ## [0.6.0] - 2026-12-19
 

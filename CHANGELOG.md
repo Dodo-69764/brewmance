@@ -17,7 +17,7 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - New questions: a 5 to 10 item briefcase with scenes, three topic tabs, eight second-date pictures and a social battery.
 - An introvert to extrovert line on the profile page.
 - A layout made for computers, with the Guard on every screen.
-- Landing page trains that meet at the café as you scroll.
+- Landing page trains that meet at the café as you scroll, with three tickets that rise to explain how it works.
 - The Line: a new look for every screen, with a train-line sign-up, a logo and an app icon.
 - The Guard, a coffee cup mascot with a conductor's cap and cupid's wings. He goes cold when nobody's around.
 - Friendly pages for errors and missing pages.
