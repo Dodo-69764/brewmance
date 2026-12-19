@@ -1,8 +1,16 @@
 # Docs changelog
 
-Docs version: v0.10.0 · Last updated: 2026-12-20
+Docs version: v0.10.1 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.10.1] - 2026-12-20
+
+### Added
+- What works when testing from a phone or another laptop (`05-verification.md`).
+
+### Fixed
+- Photos couldn't be uploaded from another device over plain `http`.
 
 ## [0.10.0] - 2026-12-20
 

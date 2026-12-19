@@ -1,6 +1,6 @@
 # 05 · Verification
 
-Docs version: v0.10.0 · Last updated: 2026-12-20
+Docs version: v0.10.1 · Last updated: 2026-12-20
 
 Everything comes from **one live selfie** taken in the app, plus the browser's location. There's no OCR and no ID card in the 72-hour build.
 
@@ -65,6 +65,8 @@ else:                             stay 'onboarding', show "retake selfie / chang
 The service is **stateless**. It never stores images or results. The Next.js server applies the badge rules and writes to the DB.
 
 **Selfie rules in the UI:** camera only (`getUserMedia`, front camera), no file picker. Exactly one face. Good light. Compress the frame to under 2 MB before sending.
+
+**Testing from a phone or another laptop:** `http://<your computer's address>:3000` works for everything except the selfie and the city check. Browsers only allow the camera and location on `https` or `localhost`, so the screen says so and offers "Skip for now". Both work once the app is deployed.
 
 ## City check (browser only, no server)
 1. `navigator.geolocation.getCurrentPosition()` (ask once, during the selfie step)

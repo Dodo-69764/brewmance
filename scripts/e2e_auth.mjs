@@ -32,7 +32,7 @@ async function account(profile, meta = { terms_accepted_at: "test" }) {
   return { ...creds, id: data.user.id };
 }
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({ channel: "chrome", args: ["--host-resolver-rules=MAP laptop.test 127.0.0.1"] });
 const problems = [];
 let shot = 0;
 async function open() {
@@ -507,6 +507,28 @@ try {
     assert.equal((await admin.from("profiles").select("id").eq("id", user.id)).data.length, 0);
     await page.goto("/me");
     await at(page, "/auth");
+  });
+
+  // A phone or laptop opening http://<this computer's address>:3000. Browsers switch off some features without https.
+  await step("photos upload over plain http from another device", async (page) => {
+    const home = APP.replace("localhost", "laptop.test");
+    const user = await account({ status: "onboarding" });
+    await signIn(page, user, `${home}/auth`);
+    await at(page, "/onboarding/photos");
+    assert.equal(await page.evaluate(() => isSecureContext || "randomUUID" in crypto), false, "same limits as a real second device");
+    const sample = (n) => join(process.cwd(), "../../services/ml/models/samples", n);
+    await page.locator("input[type=file]").setInputFiles([sample("photo1.jpg"), sample("photo2.jpg")]);
+    await page.getByRole("button", { name: "Continue" }).click({ timeout: 45000 });
+    await at(page, "/onboarding/selfie");
+    assert.equal((await admin.from("photos").select("id").eq("user_id", user.id)).data.length, 2);
+    await page.getByRole("button", { name: "Turn on camera" }).click();
+    await page.getByText(/only allow the camera on a secure/).waitFor();
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    await at(page, "/onboarding/questions");
+    await page.goto(`${home}/me`);
+    await page.getByRole("button", { name: "Delete my profile" }).click(); // takes the photo files with it
+    await page.getByRole("button", { name: "Yes, delete everything" }).click();
+    await at(page, "/");
   });
 
   await step("an old saved copy of someone's progress doesn't send them back", async (page) => {

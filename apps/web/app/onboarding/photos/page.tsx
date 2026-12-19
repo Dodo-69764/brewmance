@@ -8,10 +8,11 @@ import { api, message, type Photo } from "@/lib/fetcher";
 import { useGoNext, useStep } from "@/lib/hooks";
 import { resizePhoto } from "@/lib/images/resize";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { uuid } from "@/lib/uuid";
 
 async function upload(userId: string, file: File) {
   const { display, thumb, ext } = await resizePhoto(file);
-  const name = `${userId}/${crypto.randomUUID()}`;
+  const name = `${userId}/${uuid()}`;
   const paths = { path_display: `${name}_1080.${ext}`, path_thumb: `${name}_320.${ext}` };
   const bucket = supabaseBrowser().storage.from("photos");
   const results = await Promise.all([

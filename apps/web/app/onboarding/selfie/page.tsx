@@ -62,6 +62,10 @@ export default function SelfiePage() {
 
   async function start() {
     setProblem("");
+    if (!window.isSecureContext) {
+      setProblem("Browsers only allow the camera on a secure (https) address, and this one isn't. Skip the selfie for now and do it later from your profile.");
+      return;
+    }
     setCamera("starting");
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({
