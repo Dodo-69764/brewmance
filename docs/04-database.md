@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.8.0 · Last updated: 2026-12-20
+Docs version: v0.9.0 · Last updated: 2026-12-20
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -202,8 +202,8 @@ The numbers start at `0005` because `0004` (the two personality games) is alread
 | `profile_details` | Hard connection points and must-haves. Includes religion, so **no browser can read it** (see `14-connection-points.md`) | Server |
 | `photos` | 2–6 photos, display (1080px WebP) + thumb (320px). Face embedding computed once | Server (after the browser uploads to Storage) |
 | `verifications` | Every selfie attempt with all scores. The selfie image is **not** stored | Server |
-| `question_bank` | The four soft connection points. `kind` decides how each is shown. Wording is a **placeholder** | Seed / admin |
-| `answers` | One row per user per question, value as JSON | Client |
+| `question_bank` | The four soft connection points. `kind` decides how each is shown. `options` holds the whole pool of cards, loaded from `supabase/questions/` by `scripts/load_questions.mjs`. Wording is a **placeholder** | Seed / admin |
+| `answers` | One row per user per question, value as JSON. `value.deal` lists the cards that person was given | Client |
 | `personalities` | AI summary + traits + EmbeddingGemma vector + `answers_hash` | Server |
 | `matches` | One row per pair (`user_a < user_b`). A pair is never matched twice. **One active match per person** (enforced by trigger) | Server |
 | `match_feedback` | Rejection reasons ("why didn't you like them?") and post-date feedback | Server |

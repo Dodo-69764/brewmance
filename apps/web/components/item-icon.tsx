@@ -29,6 +29,18 @@ const ITEMS: Record<string, React.ReactNode> = {
   plant: <><path d="M24 29V15" /><path d="M24 20C12 21 9 13 10 8c9 0 14 4 14 12Z" fill={GREEN} /><path d="M24 16c0-8 5-12 13-12 1 8-3 13-13 12Z" fill={GREEN} /><path d="M12 28h24l-3 16H15Z" fill={BREW} /></>,
   tea_set: <><path d="M33 21h5a5 5 0 0 1 0 11h-6" fill="none" /><path d="M8 17h26v10a13 13 0 0 1-26 0Z" fill="#fff" /><path d="M8 24h26" stroke={RED} /><path d="M4 44h34" strokeWidth={4} /><path d="M16 11q-3-3 0-6M25 11q-3-3 0-6" stroke={BREW} fill="none" /></>,
   swiss_knife: <><path d="M15 23L31 4q6 4 1 10l-9 12Z" fill="#fff" /><path d="M12 25L3 14l4-3 10 10Z" fill="#fff" /><g transform="rotate(12 26 29)"><rect x={7} y={22} width={37} height={15} rx={7} fill={RED} /><path d="M25 26v7M21 29h8" stroke="#fff" /></g></>,
+  sunglasses: <><path d="M4 18l4-6M44 18l-4-6" /><path d="M4 18h16v7a8 8 0 0 1-16 0ZM28 18h16v7a8 8 0 0 1-16 0Z" fill={INK} /><path d="M20 21q4-4 8 0" fill="none" /><path d="M9 22l3 5M33 22l3 5" stroke="#fff" /></>,
+  torch: <><g transform="rotate(-40 24 24)"><path d="M15 8h18l-4 11H19Z" fill={RED} /><rect x={19} y={19} width={10} height={25} rx={3} fill={SKY} /><path d="M24 25v5" stroke="#fff" /></g><path d="M3 19l5 1M8 7l4 4M20 3l1 5" stroke={BREW} /></>,
+  cricket_bat: <><g transform="rotate(38 24 24)"><path d="M21 2h6v14h-6Z" fill={RED} /><path d="M17 16h14v26q-7 6-14 0Z" fill={GOLD} /><path d="M24 22v18" strokeWidth={2} /></g><circle cx={38} cy={38} r={6} fill={RED} /><path d="M35 35q3 3 6 5" stroke="#fff" strokeWidth={2} /></>,
+  candle: <><path d="M24 4c7 8 5 13 0 13s-7-5 0-13Z" fill={GOLD} /><path d="M24 17v4" /><path d="M16 21h16v20H16Z" fill="#fff" /><path d="M16 27q4 5 7 0t9 1" fill="none" stroke={BREW} /><path d="M9 42h30" strokeWidth={4} /></>,
+  compass: <><circle cx={24} cy={27} r={17} fill="#fff" /><path d="M24 10V5M20 5h8" /><path d="M31 20l-4 10-10 4 4-10Z" fill={RED} /><circle cx={24} cy={27} r={1.5} fill={INK} /></>,
+  chocolate: <><path d="M10 4h28v22H10Z" fill={DARK} /><path d="M19 4v20M29 4v20M10 14h28" strokeWidth={2} /><path d="M7 23l6 4 5-4 6 4 6-4 5 4 6-4v21H7Z" fill={RED} /><path d={HEART} transform="translate(24 33)" fill="#fff" stroke="none" /></>,
+  postcards: <><rect x={8} y={7} width={34} height={23} rx={2} fill={SKY} transform="rotate(8 24 20)" /><rect x={4} y={16} width={36} height={25} rx={2} fill="#fff" /><path d="M22 20v17M9 25h8M9 31h8" strokeWidth={2} /><rect x={28} y={20} width={8} height={9} fill={RED} strokeWidth={2} /></>,
+  dice: <><rect x={4} y={18} width={23} height={23} rx={5} fill="#fff" transform="rotate(-10 15 30)" /><rect x={22} y={6} width={21} height={21} rx={5} fill={RED} transform="rotate(14 32 16)" /><path d="M11 26v.1M21 34v.1M16 30v.1" strokeWidth={5} /><path d="M29 12v.1M36 21v.1" strokeWidth={5} stroke="#fff" /></>,
+  alarm_clock: <><path d="M13 39l-5 5M35 39l5 5" /><circle cx={11} cy={11} r={6} fill={GOLD} /><circle cx={37} cy={11} r={6} fill={GOLD} /><circle cx={24} cy={26} r={16} fill={RED} /><circle cx={24} cy={26} r={10} fill="#fff" /><path d="M24 20v6l4 3" /></>,
+  guitar: <><g transform="rotate(38 24 24)"><path d="M22 1h5v22h-5Z" fill={DARK} /><path d="M24 19c9 0 8 7 6 9 8 4 5 18-6 18S10 32 18 28c-2-2-3-9 6-9Z" fill={BREW} /><circle cx={24} cy={31} r={4} fill={INK} /><path d="M20 39h8" /></g></>,
+  binoculars: <><path d="M11 8h8v10h10V8h8l6 24H28v-8h-8v8H5Z" fill={GREEN} /><circle cx={13} cy={34} r={9} fill={SKY} /><circle cx={35} cy={34} r={9} fill={SKY} /></>,
+  pillow: <><path d="M6 10q18 6 36 0 2 3-1 14 3 11 1 15-18-6-36 0-2-4 1-15-3-11-1-14Z" fill="var(--color-blush)" /><path d="M14 18q5 2 8 0M27 31q4 2 8 0" strokeWidth={2} /></>,
 };
 
 /** Unknown items get a plain parcel, so new items in the database never look broken. */

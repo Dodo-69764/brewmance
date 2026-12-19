@@ -70,7 +70,7 @@ export default function PhotosPage() {
   }
 
   return (
-    <Screen step="Photos" back="/onboarding/details" fact="bouquet" title="Add your photos" intro={`Add ${MIN_PHOTOS} to ${MAX_PHOTOS} clear photos with only you in them. We'll compare them with a selfie next.`}>
+    <Screen step="Photos" back="/onboarding/details" fact title="Add your photos" intro={`Add ${MIN_PHOTOS} to ${MAX_PHOTOS} clear photos with only you in them. We'll compare them with a selfie next.`}>
       <ul className="grid grid-cols-3 gap-3 lg:gap-5">
         {photos.map((p) => (
           <li key={p.id} className="relative">

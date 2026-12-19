@@ -1,0 +1,79 @@
+// Loads supabase/questions/*.txt into question_bank. Edit a line there, then run this.
+// Usage (from apps/web): node --env-file=.env.local ../../scripts/load_questions.mjs [--apply]
+// Without --apply it only checks the files.
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const dir = fileURLToPath(new URL("../supabase/questions/", import.meta.url));
+/** The id comes from the words, so adding or moving lines never changes what an old answer means. */
+const id = (text) => createHash("sha1").update(text).digest("hex").slice(0, 8);
+
+function sections(file) {
+  const out = { "": [] };
+  let now = "";
+  for (const raw of readFileSync(join(dir, file), "utf8").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const head = line.match(/^\[(.+)\]$/);
+    if (head) out[(now = head[1])] = [];
+    else out[now].push(line);
+  }
+  for (const [name, lines] of Object.entries(out)) {
+    const seen = new Set();
+    for (const l of lines) {
+      assert.ok(!seen.has(l.toLowerCase()), `${file} [${name}] repeats: ${l}`);
+      seen.add(l.toLowerCase());
+    }
+  }
+  return out;
+}
+
+const labelled = (lines) => lines.map((label) => ({ id: id(label), label }));
+const asks = sections("asks.txt");
+const items = sections("items.txt")[""].map((l) => l.split("|").map((x) => x.trim())).map(([key, label]) => ({ id: key, label }));
+const scenes = sections("scenes.txt")[""].map((text) => ({ id: id(text), text }));
+const flags = labelled(sections("flags.txt")[""]);
+// "[E/I]": opening counts for E, anything else for I. N/S and S/N are two halves of one pair.
+const notes = Object.entries(sections("phone.txt")).flatMap(([name, lines]) =>
+  lines.map((line) => {
+    const [from, text, yes, no, extra] = line.split("|").map((x) => x.trim());
+    const [open, other] = name.split("/");
+    assert.ok(from && text && !extra && !yes === !no, `phone.txt: ${line}`);
+    return {
+      id: id(line), axis: { F: "T", N: "S" }[open] ?? open, from, text,
+      points: { open, snooze: other, dismiss: other },
+      ...(yes && { replies: [{ id: "yes", label: yes, point: open }, { id: "no", label: no, point: other }] }),
+    };
+  }),
+);
+for (const [name, list] of Object.entries({ scenes, flags, notes })) assert.equal(new Set(list.map((x) => x.id)).size, list.length, `${name}: ids clash`);
+
+const tab = (key, label) => ({ id: key, label, hint: asks[key][0], asks: asks[key] });
+const choices = [["movie", "Movie night"], ["beach", "A day at the beach"], ["sunset", "Watching the sunset"], ["stars", "Stargazing"], ["street_food", "Street food crawl"], ["cooking", "Cooking together"], ["drive", "A long drive"], ["boat", "A boat ride"]].map(([key, label]) => ({ id: key, label, art: key }));
+const rows = {
+  briefcase: { prompt: asks.trips[0], options: { asks: asks.trips, items, scenes } },
+  topics: { options: [tab("movies", "Movies"), tab("political", "Political topic"), tab("hot_topic", "Hot topic")] },
+  second_date: { prompt: asks.dates[0], options: { asks: asks.dates, choices } },
+  flags: { options: flags, min_picks: 6, max_picks: 6 },
+  phone: { options: notes, min_picks: 8, max_picks: 8 },
+};
+
+const axes = Object.groupBy(notes, (n) => n.axis);
+console.log({ flags: flags.length, scenes: scenes.length, items: items.length, notes: Object.fromEntries(Object.entries(axes).map(([k, v]) => [k, v.length])), asks: Object.fromEntries(Object.entries(asks).filter(([k]) => k).map(([k, v]) => [k, v.length])) });
+console.log("full sign-ups before anything repeats:", {
+  flags: Math.floor(flags.length / 6), scenes: Math.floor(scenes.length / 4), phone: Math.min(...Object.values(axes).map((v) => Math.floor(v.length / 2))), other: Math.min(...Object.entries(asks).filter(([k]) => k).map(([, v]) => v.length)),
+});
+
+if (process.argv.includes("--apply")) {
+  const { createClient } = createRequire(join(process.cwd(), "package.json"))("@supabase/supabase-js");
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  for (const [key, row] of Object.entries(rows)) {
+    const { data, error } = await db.from("question_bank").update({ ...row, version: 3 }).eq("id", key).select("id");
+    assert.ok(!error && data.length === 1, `${key}: ${error?.message ?? "not found, apply the migrations first"}`);
+  }
+  console.log("loaded into question_bank");
+}

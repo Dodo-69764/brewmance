@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { type Flag, flagsOf, guessType, type Note, type Option, phoneOf, type Question, SCALES } from "@/lib/answers";
 import type { Json } from "@/lib/supabase/types";
+import { Conductor } from "./conductor";
 
-type Props = { q: Question; value?: Json; onChange: (v: Json) => void };
+type Props = { q: Question; value?: Json; onChange: (v: Json) => void; onDeal: () => void };
 type Way = "left" | "right";
 const FAR = 90;
 const QUICK_MS = 4000;
@@ -59,17 +60,19 @@ const FlagIcon = ({ flag, className }: { flag: Flag; className?: string }) => (
   </svg>
 );
 
-/** Slide left for a red flag, right for a green one. Afterwards any card can be flipped. */
-export function Flags({ q, value, onChange }: Props) {
+/** Cupsy on the platform: read the sign, then raise his red or green flag. Afterwards any card can be flipped. */
+export function Flags({ q, value, onChange, onDeal }: Props) {
   const cards = q.options as Option[];
   const flags = flagsOf(q, value);
-  const { leaving, leave } = useLeave();
+  const [raised, setRaised] = useState<Flag | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const left = cards.filter((c) => !flags[c.id]);
-  const [card, below] = left;
+  const card = left[0];
   if (!card)
     return (
       <div>
-        <p role="status" className="text-lg font-bold text-espresso">All sorted. Tap one to change it.</p>
+        <p role="status" className="text-lg font-bold text-espresso">All signals given. Tap one to change it.</p>
         <ul className="mt-4 divide-y divide-mist">
           {cards.map((c) => {
             const flag = flags[c.id];
@@ -84,33 +87,32 @@ export function Flags({ q, value, onChange }: Props) {
             );
           })}
         </ul>
+        <button type="button" onClick={() => onDeal()} className="mt-4 min-h-11 font-bold text-signal underline-offset-4 hover:underline">Play again with new cards</button>
       </div>
     );
-  const choose = (flag: Flag) => leave(flag === "red" ? "left" : "right", () => onChange({ ...flags, [card.id]: flag }));
+  const choose = (flag: Flag) => {
+    if (raised) return;
+    setRaised(flag);
+    // Long enough to see the flag go up.
+    timer.current = setTimeout(() => { setRaised(null); onChange({ ...flags, [card.id]: flag }); }, 620);
+  };
   return (
-    <div className="space-y-6" onKeyDown={(e) => { if (e.key === "ArrowLeft") choose("red"); if (e.key === "ArrowRight") choose("green"); }}>
-      <div className="relative mx-auto h-64 w-full max-w-md lg:h-72">
-        <div aria-hidden className="absolute inset-x-6 top-4 bottom-0 grid place-items-center rounded-2xl border-2 border-mist bg-milk p-6 text-center text-xl font-bold text-mocha/40">{leaving && below?.label}</div>
-        <Swipe key={card.id} leaving={leaving} onSwipe={(way) => choose(way === "left" ? "red" : "green")} className="absolute inset-x-2 top-0 bottom-4">
-          {(x) => (
-            <div className="card-in grid h-full place-items-center rounded-2xl border-[3px] border-espresso bg-peach p-6">
-              <p aria-live="polite" className="text-center text-2xl leading-snug font-extrabold text-balance text-espresso lg:text-3xl">{card.label}</p>
-              {(["red", "green"] as const).map((f) => (
-                <span key={f} aria-hidden className={`absolute top-4 rounded-md border-[3px] bg-foam px-2 py-0.5 text-lg font-extrabold ${f === "red" ? "right-4 rotate-6 border-signal text-signal" : "left-4 -rotate-6 border-green text-green"}`}
-                  style={{ opacity: Math.min(1, Math.max(0, (f === "red" ? -x : x) / FAR)) }}>{FLAG[f][0]}</span>
-              ))}
-            </div>
-          )}
-        </Swipe>
+    <div onKeyDown={(e) => { if (e.key === "ArrowLeft") choose("red"); if (e.key === "ArrowRight") choose("green"); }}>
+      <div className="mx-auto max-w-lg">
+        <div className="station-sign">
+          <p key={card.id} aria-live="polite" className="card-in text-2xl leading-snug font-extrabold text-balance lg:text-3xl">{card.label}</p>
+        </div>
+        <Conductor raised={raised} onRaise={choose} className="conductor mx-auto -mt-1 w-full max-w-md" />
+        <div aria-hidden className="platform" />
       </div>
-      <div className="mx-auto grid max-w-md grid-cols-2 gap-3">
+      <div className="mx-auto mt-5 grid max-w-lg grid-cols-2 gap-3">
         {(["red", "green"] as const).map((f) => (
-          <button key={f} type="button" onClick={() => choose(f)} className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 bg-foam font-bold ${f === "red" ? "border-signal text-signal hover:bg-signal-soft" : "border-green text-green hover:bg-mint"}`}>
+          <button key={f} type="button" onClick={() => choose(f)} className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 font-bold ${f === "red" ? "border-signal" : "border-green"} ${raised === f ? (f === "red" ? "bg-signal text-white" : "bg-green text-white") : f === "red" ? "bg-foam text-signal hover:bg-signal-soft" : "bg-foam text-green hover:bg-mint"}`}>
             <FlagIcon flag={f} className="size-6" />{FLAG[f][0]}
           </button>
         ))}
       </div>
-      <p role="status" className="text-center text-mocha">Card {cards.length - left.length + 1} of {cards.length}. Slide it left or right, or use the buttons.</p>
+      <p role="status" className="mt-4 text-center text-mocha">Card {cards.length - left.length + 1} of {cards.length}. Lift one of his arms, or use the buttons.</p>
     </div>
   );
 }
@@ -118,7 +120,7 @@ export function Flags({ q, value, onChange }: Props) {
 const HUES = ["var(--color-signal)", "var(--color-green)", "var(--color-brew-dark)", "#1d4f91"];
 
 /** Notifications land one at a time. What people do with each one, and how quickly, suggests a personality type. */
-export function Phone({ q, value, onChange }: Props) {
+export function Phone({ q, value, onChange, onDeal }: Props) {
   const notes = q.options as Note[];
   const { actions, type } = phoneOf(q, value);
   const { leaving, leave } = useLeave();
@@ -148,9 +150,13 @@ export function Phone({ q, value, onChange }: Props) {
           <p aria-hidden className="mt-1 text-center text-sm">Saturday night</p>
           <div className="my-auto">
             {note ? (
-              <Swipe key={note.id} leaving={leaving} onSwipe={(way) => act(way === "left" ? "dismiss" : "snooze", way)}>
-                {() => (
-                  <div className="note-in rounded-2xl bg-foam p-3 text-ink">
+              <Swipe key={note.id} leaving={leaving} onSwipe={(way) => act(way === "left" ? "snooze" : "open", way)}>
+                {(x) => (
+                  <div className="note-in relative rounded-2xl bg-foam p-3 text-ink">
+                    {([["open", "Open", x], ["snooze", "Snooze", -x]] as const).map(([id, label, pull]) => (
+                      <span key={id} aria-hidden style={{ opacity: Math.min(1, Math.max(0, (pull - 8) / 30)) }}
+                        className={`pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-2xl text-3xl font-extrabold text-white ${id === "open" ? "bg-green" : "bg-brew-dark"}`}>{label}</span>
+                    ))}
                     <div aria-live="polite">
                       <p className="flex items-center gap-2 text-sm font-bold">
                         <span aria-hidden className="grid size-6 place-items-center rounded-md text-xs text-white" style={{ background: HUES[n % HUES.length] }}>{note.from.replace("Your ", "")[0].toUpperCase()}</span>{note.from}
@@ -162,9 +168,9 @@ export function Phone({ q, value, onChange }: Props) {
                         {note.replies.map((r) => <button key={r.id} type="button" onClick={() => act(r.id, "right")} className={`${button} bg-mint px-3 text-green hover:bg-mist`}>{r.label}</button>)}
                       </div>
                     )}
-                    <div className="mt-2 grid grid-cols-3 gap-1.5">
-                      {([["dismiss", "Swipe away", "left"], ["snooze", "Snooze", "right"], ["open", "Open", "right"]] as const).map(([id, label, way]) => (
-                        <button key={id} type="button" onClick={() => act(id, way)} className={`${button} bg-mist/60 px-1 leading-tight hover:bg-mist`}>{label}</button>
+                    <div className="mt-2 grid grid-cols-[1.25fr_1fr_1fr] gap-1.5">
+                      {([["snooze", "← Snooze", "left", "bg-peach text-brew-dark hover:bg-brew/50"], ["dismiss", "Dismiss", "left", "bg-mist/60 hover:bg-mist"], ["open", "Open →", "right", "bg-green text-white hover:bg-espresso"]] as const).map(([id, label, way, look]) => (
+                        <button key={id} type="button" aria-label={label.replace(/[←→]/, "").trim()} onClick={() => act(id, way)} className={`${button} whitespace-nowrap ${look}`}>{label}</button>
                       ))}
                     </div>
                   </div>
@@ -192,12 +198,12 @@ export function Phone({ q, value, onChange }: Props) {
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => onChange({ actions: {}, type: null })} className="mt-3 min-h-11 font-bold text-signal underline-offset-4 hover:underline">Play again</button>
+          <button type="button" onClick={() => onDeal()} className="mt-3 min-h-11 font-bold text-signal underline-offset-4 hover:underline">Play again with new messages</button>
         </div>
       ) : (
         <div className="space-y-3 text-lg">
           <p className="font-bold text-espresso" role="status">Notification {n + 1} of {notes.length}</p>
-          <p className="text-mocha">Do what you&apos;d really do: reply, open it, snooze it or swipe it away.</p>
+          <p className="text-mocha">Do what you&apos;d really do. Slide it <strong className="text-green">right to open</strong> or <strong className="text-brew-dark">left to snooze</strong>, reply, or dismiss it.</p>
           <p className="text-mocha">Quick answers count for a little more, so go with your gut.</p>
         </div>
       )}

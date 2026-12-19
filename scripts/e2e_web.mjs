@@ -50,6 +50,16 @@ const step = async (name, fn) => {
 };
 const years = (n) => `${new Date().getUTCFullYear() - n}-01-01`;
 const basics = { display_name: "E2E Test", claimed_dob: years(47), gender: "female", seeking: "male", pref_age_min: 25, pref_age_max: 60, city_id: 1 };
+/** A full hand of cards for a question, like lib/deal.ts deals but always the first ones. */
+const handOf = (q) => {
+  const ids = (l, n) => l.slice(0, n).map((x) => x.id);
+  if (q.kind === "briefcase") return [q.options.asks[0], ...ids(q.options.items, 20), ...ids(q.options.scenes, 4)];
+  if (q.kind === "tabs") return q.options.map((t) => t.asks[0]);
+  if (q.kind === "pick_one") return [q.options.asks[0]];
+  if (q.kind === "flags") return ids(q.options, 6);
+  if (q.kind === "phone") return ["E", "S", "T", "J"].flatMap((axis) => ids(q.options.filter((n) => n.axis === axis), 2));
+  return [];
+};
 const details = { height_cm: 165, education: "masters", occupation: "Teacher", religion: "islam", languages: ["english", "urdu"], goal: "marriage", must_haves: ["languages", "religion"] };
 
 try {
@@ -175,8 +185,11 @@ try {
   await step("political answers never reach the AI", async () => {
     const { cleanAnswer } = await import("../apps/web/lib/answers.ts");
     const { data: q } = await db.from("question_bank").select("*").eq("id", "topics").single();
-    assert.deepEqual(cleanAnswer(q, { political: "Secret view" }).labels, []);
-    const both = cleanAnswer(q, { political: "Secret view", hot_topic: "Chai" });
+    const deal = handOf(q);
+    assert.equal(cleanAnswer(q, { political: "x" }), null, "an answer needs the cards it was given for");
+    assert.equal(cleanAnswer(q, { deal: [...deal.slice(1), "What's your bank PIN?"], political: "x" }), null, "made-up question");
+    assert.deepEqual(cleanAnswer(q, { deal, political: "Secret view" }).labels, []);
+    const both = cleanAnswer(q, { deal, political: "Secret view", hot_topic: "Chai" });
     assert.equal(both.labels.length, 1);
     assert.ok(!JSON.stringify(both.labels).includes("Secret"));
   });
@@ -184,13 +197,20 @@ try {
   await step("the phone game adds up to a type", async () => {
     const { cleanAnswer, guessType } = await import("../apps/web/lib/answers.ts");
     const { data: q } = await db.from("question_bank").select("*").eq("id", "phone").single();
-    const all = (did, quick = false) => Object.fromEntries(q.options.map((n) => [n.id, { did, quick }]));
-    assert.equal(guessType(q, all("dismiss")), "INTP", "S and N tie, so the later one decides");
-    assert.equal(guessType(q, { ...all("dismiss"), article: { did: "dismiss", quick: true } }), "ISTP", "a quick action counts for more");
-    assert.equal(cleanAnswer(q, { actions: all("going"), type: "ENFP" }), null, "a reply from another notification");
-    assert.equal(cleanAnswer(q, { actions: all("open"), type: "ABCD" }), null, "made-up type");
-    assert.equal(cleanAnswer(q, { actions: all("open"), type: null }), null, "unfinished");
-    assert.deepEqual(cleanAnswer(q, { actions: all("open"), type: "INFP" }).value.type, "INFP");
+    const deal = handOf(q);
+    const mine = deal.map((id) => q.options.find((n) => n.id === id));
+    const [a, b] = mine; // two about company
+    const all = (did) => Object.fromEntries(mine.map((n) => [n.id, { did, quick: false }]));
+    assert.equal(guessType(q, all("open"))[0], "E");
+    assert.equal(guessType(q, all("dismiss"))[0], "I");
+    assert.equal(guessType(q, { [a.id]: { did: "open", quick: true }, [b.id]: { did: "dismiss", quick: false } })[0], "E", "a quick action counts for more");
+    assert.equal(guessType(q, { [a.id]: { did: "open", quick: false }, [b.id]: { did: "dismiss", quick: false } })[0], "I", "in a tie the later one decides");
+    const check = (more) => cleanAnswer(q, { deal, actions: all("open"), type: "INFP", ...more });
+    assert.equal(check({ actions: all("nonsense") }), null, "not an action");
+    assert.equal(check({ type: "ABCD" }), null, "made-up type");
+    assert.equal(check({ type: null }), null, "unfinished");
+    assert.equal(check({ deal: q.options.filter((n) => n.axis === "E").slice(0, 8).map((n) => n.id) }), null, "eight cards about one thing");
+    assert.equal(check({}).value.type, "INFP");
   });
 
   await step("answers save", async () => {
@@ -205,31 +225,35 @@ try {
     const answer = (question_id, value) => db.from("answers").upsert({ user_id: uid, question_id, value }).then((r) => assert.ifError(r.error));
     const complete = () => call("/api/answers/complete", null, "POST");
     assert.equal((await complete()).status, 400, "missing answer");
-    await answer("second_date", ["stars"]);
+    const bank = Object.fromEntries((await db.from("question_bank").select("*")).data.map((q) => [q.id, q]));
+    const hand = Object.fromEntries(Object.values(bank).map((q) => [q.id, handOf(q)]));
+    await answer("topics", { deal: hand.topics, hot_topic: "Chai beats coffee", political: "Public transport in Karachi" });
+    await answer("second_date", { deal: hand.second_date, picked: ["stars"] });
     await answer("social_battery", { capacity: 20, drain: 5 });
-    const { data: games } = await db.from("question_bank").select("*").in("id", ["flags", "phone"]).order("id");
-    await answer("flags", { [games[0].options[0].id]: "red" });
-    await answer("phone", { actions: Object.fromEntries(games[1].options.map((n) => [n.id, { did: "dismiss", quick: false }])), type: "INFP" });
+    await answer("flags", { deal: hand.flags, [hand.flags[0]]: "red" });
+    await answer("phone", { deal: hand.phone, actions: Object.fromEntries(hand.phone.map((id) => [id, { did: "dismiss", quick: false }])), type: "INFP" });
     const items = ["umbrella", "novel", "map", "plant", "camera"];
-    const scenes = { delay: "novel", rain: "umbrella" };
+    const [s1, s2, s3] = hand.briefcase.slice(21);
+    const scenes = { [s1]: "novel", [s2]: "umbrella" };
     for (const [why, bad] of Object.entries({
-      "made-up item": { items: [...items.slice(1), "not-an-option"], scenes: { delay: "novel", rain: "map" } },
-      "too few items": { items: items.slice(1), scenes: { delay: "novel", rain: "map" } },
-      "missing scene": { items, scenes: { delay: "novel" } },
-      "item that isn't packed": { items, scenes: { delay: "novel", rain: "laptop" } },
-      "six items need a third scene": { items: [...items, "laptop"], scenes },
-      "old answer without scenes": items,
+      "made-up item": { items: [...items.slice(1), "not-an-option"], scenes: { [s1]: "novel", [s2]: "map" } },
+      "too few items": { items: items.slice(1), scenes: { [s1]: "novel", [s2]: "map" } },
+      "missing scene": { items, scenes: { [s1]: "novel" } },
+      "item that isn't packed": { items, scenes: { [s1]: "novel", [s2]: "laptop" } },
+      "seven items need a third scene": { items: [...items, "laptop", "cards"], scenes },
+      "an item that wasn't offered": { items: [...items.slice(1), "pillow"], scenes },
+      "no cards": { deal: [], items, scenes },
     })) {
-      await answer("briefcase", bad);
+      await answer("briefcase", { deal: hand.briefcase, ...bad });
       assert.equal((await complete()).status, 400, why);
     }
     assert.equal(await saved(), null);
     await answer("social_battery", { capacity: 20 });
-    await answer("briefcase", { items, scenes });
+    await answer("briefcase", { deal: hand.briefcase, items, scenes });
     assert.equal((await complete()).status, 400, "battery needs both parts");
     await answer("social_battery", { capacity: 20, drain: 5 });
     assert.equal((await complete()).status, 400, "every flag card needs an answer");
-    await answer("flags", Object.fromEntries(games[0].options.map((c, i) => [c.id, i % 2 ? "red" : "green"])));
+    await answer("flags", { deal: hand.flags, ...Object.fromEntries(hand.flags.map((id, i) => [id, i % 2 ? "red" : "green"])) });
     let r = await complete();
     for (let i = 0; i < 2 && r.json.ready === false; i++) r = await complete(); // the AI was busy: the "Try again" button
     assert.equal(r.status, 200, JSON.stringify(r.json));
@@ -239,11 +263,13 @@ try {
     assert.equal(r.json.ready, true);
     assert.ok(r.json.traits.social_energy < 50, "a small battery that drains at once is introverted");
     assert.ok([null, "social_introvert", "thinking_introvert", "restrained_introvert", "balanced"].includes(r.json.traits.social_type), r.json.traits.social_type);
-    assert.deepEqual(r.json.traits.personality_type, { chosen: "INFP", guess: "INTP" });
-    assert.doesNotMatch(r.json.summary, /INFP|INTP/, "no letters in the text");
+    assert.deepEqual(r.json.traits.personality_type, { chosen: "INFP", guess: first.traits.personality_type.guess });
+    assert.match(first.traits.personality_type.guess, /^I[SN][TF]P$/, "dismissed everything");
+    assert.ok(r.json.traits.title && r.json.traits.order, "a nickname and a coffee order");
+    assert.doesNotMatch(r.json.summary, /\b[EI][SN][TF][JP]\b/, "no letters in the text");
     assert.doesNotMatch(r.json.traits.talking_points.join(" "), /\bpack|for an hour/i, "talking points don't repeat the questions");
     assert.equal(JSON.parse(first.embedding).length, 768);
-    await answer("briefcase", { items: [...items].reverse(), scenes: { ...scenes, lost: "camera" } });
+    await answer("briefcase", { deal: hand.briefcase, spots: { map: [20, 30] }, items: [...items].reverse(), scenes: { ...scenes, [s3]: "camera" } });
     assert.equal((await complete()).status, 200);
     assert.equal((await saved()).updated_at, first.updated_at, "same answers reuse the saved profile");
     const own = await db.from("personalities").select("summary").eq("user_id", uid).single();
@@ -297,6 +323,39 @@ try {
     assert.equal(await found(her, him), false);
     await need(her, ["religion"], { religion: "hinduism" });
     assert.equal(await found(her, him), false);
+  });
+
+  await step("the selfie can be skipped, done later, and profiles can be deleted", async () => {
+    const { data } = await admin.auth.admin.createUser({ email: `e2e-${randomUUID()}@example.com`, password: "skip-" + uid, email_confirm: true });
+    const id = data.user.id;
+    created.push(id);
+    const s = session();
+    const { data: signedIn } = await s.db.auth.signInWithPassword({ email: data.user.email, password: "skip-" + uid });
+    assert.equal(signedIn.user.id, id);
+    assert.equal((await session().call("/api/me", null, "DELETE")).status, 401, "signed out");
+    assert.ifError((await s.db.from("profiles").insert({ ...basics, id })).error);
+    assert.equal((await s.call("/api/details", details, "PUT")).status, 200);
+    assert.equal((await s.call("/api/verify/skip", null, "POST")).status, 409, "photos first");
+    for (const n of ["photo1.jpg", "photo2.jpg"]) {
+      const photo = randomUUID();
+      const paths = { path_display: `${id}/${photo}_1080.jpg`, path_thumb: `${id}/${photo}_320.jpg` };
+      for (const p of Object.values(paths)) assert.ifError((await s.db.storage.from("photos").upload(p, img(n), { contentType: "image/jpeg" })).error);
+      assert.equal((await s.call("/api/photos/register", paths)).status, 200);
+    }
+    const row = async () => (await admin.from("profiles").select("*").eq("id", id).maybeSingle()).data;
+    assert.equal((await s.call("/api/verify/skip", null, "POST")).status, 200);
+    assert.deepEqual([(await row()).status, (await row()).badge_photo_verified], ["questions", false], "no badge");
+    assert.equal((await s.call("/api/verify/skip", null, "POST")).status, 409, "only once");
+    assert.equal((await s.call("/api/me")).json.next, "/onboarding/questions");
+    const late = await s.call("/api/verify", { selfie: img("selfie.jpg").toString("base64"), detected_city: null });
+    assert.equal(late.json.photo_badge, true, JSON.stringify(late.json));
+    assert.equal((await row()).badge_photo_verified, true, "and the badge can still be earned");
+    assert.equal((await s.call("/api/verify", { selfie: img("selfie.jpg").toString("base64"), detected_city: null })).status, 409, "once verified it's done");
+    assert.equal((await s.call("/api/me", null, "DELETE")).status, 200);
+    assert.equal(await row(), null);
+    assert.equal((await admin.storage.from("photos").list(id)).data.length, 0, "photo files are gone");
+    assert.ok((await admin.auth.admin.getUserById(id)).error, "and so is the account");
+    assert.ok(await state(), "nobody else is touched");
   });
 
   const judge = session();

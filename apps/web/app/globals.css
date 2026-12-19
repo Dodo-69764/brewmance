@@ -142,6 +142,45 @@ body {
 .phone-screen { background: linear-gradient(#173f4f, #0a6b57 65%, #c98b4b); }
 .spectrum { background: linear-gradient(90deg, var(--color-green), var(--color-brew) 50%, var(--color-signal)); }
 
+.battery-shell { border-radius: 1.75rem; border: 8px solid var(--color-espresso); background: var(--color-foam); padding: 0.5rem; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.battery-shell:hover { transform: scale(1.02); }
+.battery-shell.is-filling { transform: scale(0.97); }
+.is-filling :is(.battery-liquid, .battery-fade) { transition: background-color 0.5s; }
+.battery-press { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.5rem; line-height: 1.15; font-weight: 800; color: var(--color-espresso); }
+
+/* An open briefcase: stitched leather, a quilted lid with a strap, and a lined bed to lay things in. */
+.case { --leather: #8a4b22; --edge: #5f3013; --stitch: #e0ae74; --brass: #e3b04b; width: 100%; }
+.case-lid, .case-base { background: linear-gradient(#9c5a2c, var(--leather)); border: 3px solid var(--color-espresso); padding: 0.85rem; position: relative; }
+.case-lid::before, .case-base::before { content: ""; position: absolute; inset: 0.3rem; border: 2px dashed var(--stitch); border-radius: inherit; opacity: 0.8; pointer-events: none; }
+.case-lid { margin-inline: 0.75rem; border-radius: 1.4rem 1.4rem 0.3rem 0.3rem; border-bottom: 0; }
+.case-base { border-radius: 0.4rem 0.4rem 1rem 1rem; transition: background-color 0.2s; }
+.case-lining { position: relative; overflow: hidden; border: 2px solid var(--edge); background-color: #f3d3a6; }
+.case-lid-lining { height: 6.5rem; border-radius: 0.8rem 0.8rem 0.1rem 0.1rem; background-image: repeating-linear-gradient(45deg, rgb(138 75 34 / 0.18) 0 1.5px, transparent 1.5px 22px), repeating-linear-gradient(-45deg, rgb(138 75 34 / 0.18) 0 1.5px, transparent 1.5px 22px); }
+.case-strap { position: absolute; inset: auto 0 1.3rem; height: 1.1rem; background: var(--color-signal); border-block: 2px solid var(--color-espresso); }
+.case-strap i { position: absolute; top: 50%; width: 1.1rem; height: 1.6rem; translate: -50% -50%; border: 3px solid var(--brass); border-radius: 0.25rem; }
+.case-strap i:first-child { left: 18%; }
+.case-strap i:last-child { left: 82%; }
+.case-ticket { position: absolute; left: 50%; bottom: 0.5rem; translate: -50%; rotate: -3deg; display: grid; padding: 0.45rem 1.4rem; border-radius: 0.4rem; background: var(--color-foam); border: 2px solid var(--color-espresso); text-align: center; font-size: 0.8rem; line-height: 1.25; white-space: nowrap; color: var(--color-espresso); }
+.case-ticket b { font-size: 1.05rem; color: var(--color-signal); }
+.case-hinges { display: flex; justify-content: space-between; padding-inline: 16%; height: 0.55rem; background: var(--edge); border-inline: 3px solid var(--color-espresso); margin-inline: 0.4rem; }
+.case-hinges i { width: 2.6rem; margin-block: -0.2rem; border-radius: 0.2rem; background: var(--brass); border: 2px solid var(--color-espresso); z-index: 1; }
+.case-bed { height: 16rem; border-radius: 0.3rem; box-shadow: inset 0 0.7rem 0.8rem -0.5rem rgb(43 23 16 / 0.45); }
+.is-over .case-bed { background-color: #fbe6c8; }
+.case-front { position: relative; display: flex; justify-content: space-between; padding-inline: 14%; height: 1.5rem; }
+.case-latch { width: 2.4rem; height: 1.9rem; margin-top: -0.95rem; border-radius: 0.3rem; background: linear-gradient(var(--brass) 45%, var(--color-espresso) 45% 55%, #c98f2f 55%); border: 2px solid var(--color-espresso); z-index: 1; }
+.case-handle { width: 7.5rem; height: 1.5rem; margin-top: -2px; border: 0.5rem solid var(--edge); border-top: 0; border-radius: 0 0 1.2rem 1.2rem; outline: 2px solid var(--color-espresso); outline-offset: -1px; }
+.case-item { position: absolute; translate: -50% -50%; touch-action: none; cursor: grab; border-radius: 0.75rem; }
+.case-item:active { cursor: grabbing; }
+/* Short enough that the things to pack are on the same screen. */
+@media (min-width: 64rem) { .case-bed { height: 13.5rem; } .case-lid-lining { height: 4.5rem; } .case-strap { bottom: 0.9rem; } .case-ticket { bottom: 0.3rem; } }
+
+/* The flag game: a station sign, and the Guard on the platform below it. */
+.station-sign { position: relative; display: grid; place-items: center; min-height: 8rem; padding: 1.25rem 1.75rem; border-radius: 0.9rem; background: var(--color-espresso); color: #fff; text-align: center; box-shadow: inset 0 0 0 4px var(--color-espresso), inset 0 0 0 6px rgb(255 255 255 / 0.7); }
+.platform { height: 0.9rem; border-radius: 0.25rem; background: linear-gradient(var(--color-brew) 35%, var(--color-steel) 35%); }
+.conductor { display: block; overflow: visible; margin-bottom: -0.6rem; }
+.conductor-arm { cursor: grab; touch-action: none; }
+.conductor-arm:active { cursor: grabbing; }
+
 /* The Guard. Coffee cools slowly and warms up quickly. */
 .guard-cup { fill: #fff; }
 .guard-cup-line { stroke: #fff; }
@@ -179,8 +218,7 @@ body {
   .hint-text { animation: hint-text 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
   .battery-wave { animation: battery-wave 3.5s linear infinite; }
   .battery-drop { animation: battery-drop var(--speed) linear infinite; }
-  .case-bump-a { animation: case-bump-a 0.35s ease-out; }
-  .case-bump-b { animation: case-bump-b 0.35s ease-out; }
+  .conductor-flag { transform-origin: -2px -70px; animation: flag-wave 2.6s ease-in-out infinite; }
   .item-in { animation: item-in 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
   .item:enabled:hover .item-icon { transform: translateY(-3px) rotate(-6deg); }
   .card-in { animation: card-in 0.25s ease-out; }
@@ -202,8 +240,7 @@ body {
 @media (prefers-reduced-motion: reduce) { .headline, .ticket, .ticket-half, .finale { transform: none; opacity: 1; } .heart-puff { display: none; } }
 @keyframes battery-wave { to { transform: translateX(-50%); } }
 @keyframes battery-drop { from { transform: translateY(0); opacity: 0; } 15% { opacity: 0.7; } to { transform: translateY(16rem); opacity: 0; } }
-@keyframes case-bump-a { 40% { transform: translateY(5px) rotate(-0.5deg); } }
-@keyframes case-bump-b { 40% { transform: translateY(5px) rotate(0.5deg); } }
+@keyframes flag-wave { 50% { transform: skewY(5deg) scaleX(0.95); } }
 @keyframes item-in { from { transform: translateY(3rem) rotate(-14deg) scale(0.6); opacity: 0; } }
 @keyframes card-in { from { transform: translateY(1rem) scale(0.95); } }
 @keyframes note-in { from { transform: translateY(-2.5rem); opacity: 0; } }

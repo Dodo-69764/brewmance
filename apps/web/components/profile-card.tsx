@@ -75,7 +75,7 @@ function BrewingCard() {
 const ROUTE = ["Sign-up", "Your vibe", "Your match"];
 
 /** The end of sign-up: where someone sits between introvert and extrovert, and their train one stop from their match. */
-export function LastStop({ vibe, almost, children }: { vibe: Vibe; /** Matching is the next step. */ almost: boolean; children: React.ReactNode }) {
+export function LastStop({ vibe, almost, unverified, children }: { vibe: Vibe; /** Matching is the next step. */ almost: boolean; /** They skipped the selfie. */ unverified: boolean; children: React.ReactNode }) {
   const { social_energy: energy, social_type, personality_type } = vibe;
   if (!vibe.ready) return children;
   const word = energy === null ? "" : energy < 35 ? "More introvert" : energy > 65 ? "More extrovert" : SOCIAL_TYPES.balanced[0];
@@ -103,19 +103,20 @@ export function LastStop({ vibe, almost, children }: { vibe: Vibe; /** Matching 
           </div>
         </div>
       )}
+      {almost && unverified && <p className="mt-6 text-lg">We only match people with the Photo verified badge, so take your selfie before matching opens.</p>}
       <div className="mt-8">{children}</div>
       {almost && (
         <div aria-hidden className="relative mx-8 mt-24 h-16 sm:mx-16 sm:mt-28">
           <Track className="absolute top-0 -right-40 -left-40 text-steel/60" />
-          <Track className="absolute top-0 right-1/2 -left-40 text-signal" />
+          <Track className="absolute top-0 right-[32%] -left-40 text-signal sm:right-[18%]" />
           {ROUTE.map((stop, i) => (
             <div key={stop} className="absolute top-4" style={{ left: `${i * 50}%` }}>
-              {i === 0 && <span className="absolute size-5 -translate-1/2 rounded-full border-[3px] border-espresso bg-signal" />}
+              {i < 2 && <span className="absolute size-5 -translate-1/2 rounded-full border-[3px] border-espresso bg-signal" />}
               {i === 2 && <CupStop className="absolute size-14 max-w-none -translate-1/2" />}
-              <span className={`absolute top-8 -translate-x-1/2 whitespace-nowrap ${i === 1 ? "font-extrabold text-espresso" : "font-medium text-mocha"}`}>{i === 0 && "✓ "}{stop}</span>
+              <span className={`absolute top-8 -translate-x-1/2 whitespace-nowrap ${i === 2 ? "font-extrabold text-espresso" : "font-medium text-mocha"}`}>{i < 2 && "✓ "}{stop}</span>
             </div>
           ))}
-          <div className="step-train absolute bottom-[calc(100%-1.6rem)] left-1/2 w-28 -translate-x-1/2 sm:w-44"><Train color="var(--color-signal)" /></div>
+          <div className="step-train absolute bottom-[calc(100%-1.6rem)] left-[68%] w-24 -translate-x-1/2 sm:left-[82%] sm:w-44"><Train color="var(--color-signal)" /></div>
         </div>
       )}
     </section>
@@ -158,10 +159,14 @@ export function VibeCard({ vibe }: { vibe: Vibe }) {
     <section className="pass">
       <div className="pass-stub flex items-center gap-4 bg-mint p-5 lg:gap-6 lg:px-7">
         <Guard pose="drinking" className="w-20 shrink-0 lg:w-28" />
-        <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight text-espresso lg:text-3xl">How Brewmance sees you</h2>
+        <div>
+          <h2 className="font-bold text-mocha">How Brewmance sees you</h2>
+          <p className="text-2xl leading-tight font-extrabold tracking-tight text-balance text-espresso lg:text-4xl">{vibe.title || "Your vibe"}</p>
+        </div>
       </div>
       <div className="space-y-5 rounded-b-[1.25rem] bg-green p-5 text-white lg:p-7">
       <p className="text-lg leading-relaxed">{vibe.summary}</p>
+      {vibe.order && <p className="rounded-lg border-2 border-dashed border-white/50 px-4 py-3"><strong>Your order:</strong> {vibe.order}</p>}
       {vibe.talking_points.length > 0 && (
         <>
           <h3 className="font-bold">What your date could ask you</h3>

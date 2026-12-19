@@ -1,18 +1,24 @@
 import type { Database, Json } from "./supabase/types";
 
 export type Question = Database["public"]["Tables"]["question_bank"]["Row"];
-export type Option = { id: string; label: string; emoji?: string; art?: string };
-export type Scene = { id: string; text: string; min_items: number };
-export type Tab = { id: string; label: string; hint: string };
+export type Item = { id: string; label: string };
+export type Option = Item & { emoji?: string; art?: string };
+export type Scene = { id: string; text: string };
+export type Tab = { id: string; label: string; hint: string; asks: string[] };
 export type Reply = { id: string; label: string; point: string };
 /** A notification in the phone game. `points` says which side of a scale each action adds to. */
-export type Note = { id: string; from: string; text: string; points: { open: string; snooze: string; dismiss: string }; replies?: Reply[] };
+export type Note = { id: string; axis: string; from: string; text: string; points: { open: string; snooze: string; dismiss: string }; replies?: Reply[] };
 export type Flag = "red" | "green";
+/** What question_bank holds for each kind: far more than one person sees (docs/14). */
+type Pools = { briefcase: { asks: string[]; items: Item[]; scenes: Scene[] }; pick_one: { asks: string[]; choices: Option[] }; tabs: Tab[] };
 /** What they did with a notification: "open", "snooze", "dismiss" or a reply's id. */
 export type Action = { did: string; quick: boolean };
 export type CleanAnswer = { id: string; version: number; prompt: string; value: Json; /** What the AI is told. */ labels: string[] };
 
 export const MAX_TEXT = 500;
+/** How many things are offered for the briefcase, and the most scenes anyone plays. */
+export const SHOWN_ITEMS = 20;
+export const SCENES = 4;
 /** Tabs we never send to an AI model: a match reads what it writes, and it can give away someone's politics. */
 const PRIVATE_TABS = ["political"];
 export const DRAIN = ["Hardly at all", "Slowly", "Steadily", "Quickly", "Almost at once"];
@@ -31,15 +37,73 @@ const record = (v?: Json) => (v && typeof v === "object" && !Array.isArray(v) ? 
 const strings = (v?: Json) => (Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
 const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
 
-export const briefcaseOf = (q: Question) => record(q.options) as unknown as { items: Option[]; scenes: Scene[] };
-/** A plain list is an answer from before scenes existed. */
-export const packedItems = (value?: Json) => strings(Array.isArray(value) ? value : record(value).items);
+export const valueIn = record;
+export function optionsOf<K extends keyof Pools>(q: Question, kind: K): Pools[K] {
+  if (q.kind !== kind) throw new Error(`${q.id} isn't a ${kind} question`);
+  return q.options as unknown as Pools[K];
+}
+export const briefcaseOf = (q: Question) => optionsOf(q, "briefcase");
+export const dealOf = (value?: Json) => strings(record(value).deal);
+export const withDeal = (value: Json, deal: string[]): Json => ({ ...record(value), deal });
+
+/** The question as this person sees it: only the cards they were dealt, in that order. Safe to apply twice. */
+export function narrow(q: Question, deal: string[]): Question {
+  const hand = [...new Set(deal)];
+  const mine = <T extends { id: string }>(list: T[]) => hand.flatMap((id) => list.find((x) => x.id === id) ?? []);
+  const ask = (asks: string[]) => hand.filter((x) => asks.includes(x)).slice(0, 1);
+  const as = (options: unknown, prompt = q.prompt): Question => ({ ...q, prompt, options: options as Json });
+  switch (q.kind) {
+    case "briefcase": {
+      const { asks, items, scenes } = briefcaseOf(q);
+      return as({ asks: ask(asks), items: mine(items), scenes: mine(scenes) }, ask(asks)[0]);
+    }
+    case "pick_one": {
+      const { asks, choices } = optionsOf(q, "pick_one");
+      return as({ asks: ask(asks), choices }, ask(asks)[0]);
+    }
+    case "tabs":
+      return as(optionsOf(q, "tabs").map((t) => ({ ...t, asks: ask(t.asks), hint: ask(t.asks)[0] ?? t.hint })));
+    case "flags":
+      return as(mine(q.options as Option[]));
+    case "phone":
+      return as(mine(q.options as Note[]));
+    default:
+      return q;
+  }
+}
+
+/** A full hand from today's pool. Cards that were edited or removed since make it invalid, and the person gets a new one. */
+export function validHand(q: Question, deal: string[]): boolean {
+  const mine = narrow(q, deal);
+  switch (q.kind) {
+    case "briefcase": {
+      const { asks, items, scenes } = briefcaseOf(mine);
+      return asks.length === 1 && items.length === SHOWN_ITEMS && scenes.length === SCENES;
+    }
+    case "pick_one":
+      return optionsOf(mine, "pick_one").asks.length === 1;
+    case "tabs":
+      return optionsOf(mine, "tabs").every((t) => t.asks.length === 1);
+    case "flags":
+      return (mine.options as Option[]).length === q.max_picks;
+    case "phone": {
+      // The same number for each pair of letters, so nobody can send a lopsided phone.
+      const notes = mine.options as Note[];
+      return notes.length === q.max_picks && SCALES.every(([axis]) => notes.filter((n) => n.axis === axis).length === notes.length / SCALES.length);
+    }
+    default:
+      return true;
+  }
+}
+
+export const pickedOf = (value?: Json) => strings(record(value).picked);
+export const packedItems = (value?: Json) => strings(record(value).items);
 export const sceneChoice = (value: Json | undefined, scene: string) => {
   const choice = record(record(value).scenes)[scene];
   return typeof choice === "string" && packedItems(value).includes(choice) ? choice : null;
 };
-/** The more they pack, the more scenes they see. */
-export const scenesFor = (q: Question, value?: Json) => briefcaseOf(q).scenes.filter((s) => s.min_items <= packedItems(value).length);
+/** The more they pack, the more scenes they see: 2 with five things, 4 with nine. */
+export const scenesFor = (q: Question, value?: Json) => briefcaseOf(q).scenes.slice(0, Math.max(0, Math.floor((packedItems(value).length - 1) / 2)));
 export const limits = (q: Question): [number, number] => (q.kind === "pick_one" ? [1, 1] : [q.min_picks ?? 1, q.max_picks ?? Infinity]);
 export const textOf = (value: Json | undefined, key = "text") => {
   const text = record(value)[key];
@@ -47,8 +111,12 @@ export const textOf = (value: Json | undefined, key = "text") => {
 };
 export const batteryOf = (value?: Json) => {
   const { capacity, drain } = record(value);
-  return { capacity: typeof capacity === "number" ? capacity : 50, drain: typeof drain === "number" ? drain : null };
+  return { capacity: typeof capacity === "number" ? capacity : null, drain: typeof drain === "number" ? drain : null };
 };
+
+/** Where each packed thing lies in the case, in percent. Only for drawing it again, so the server ignores it. */
+export const spotsOf = (value?: Json) =>
+  Object.fromEntries(Object.entries(record(record(value).spots)).flatMap(([id, at]) => (Array.isArray(at) && typeof at[0] === "number" && typeof at[1] === "number" ? [[id, [at[0], at[1]] as [number, number]]] : [])));
 
 /** The cards they've sorted so far. */
 export const flagsOf = (q: Question, value?: Json) => {
@@ -83,10 +151,12 @@ export function guessType(q: Question, actions: Record<string, Action>) {
     return total ? (total > 0 ? a : b) : latest;
   }).join("");
 }
-const DID: Record<string, string> = { open: "opened it", snooze: "snoozed it", dismiss: "swiped it away" };
+const DID: Record<string, string> = { open: "opened it", snooze: "snoozed it", dismiss: "dismissed it" };
 
 /** Browsers write answers directly, so check every one against its question. Null means missing or invalid. */
-export function cleanAnswer(q: Question, value: Json | undefined): CleanAnswer | null {
+export function cleanAnswer(full: Question, value: Json | undefined): CleanAnswer | null {
+  if (!validHand(full, dealOf(value))) return null;
+  const q = narrow(full, dealOf(value));
   const base = { id: q.id, version: q.version, prompt: q.prompt };
   const pick = (options: Option[], chosen: string[]) => {
     const picked = options.filter((o) => chosen.includes(o.id)).sort(byId);
@@ -105,18 +175,18 @@ export function cleanAnswer(q: Question, value: Json | undefined): CleanAnswer |
       if (scenes.some((s) => !s.item)) return null;
       return {
         ...base,
-        value: { items: items.map((i) => i.id), scenes: scenes.map((s) => [s.id, s.item!.id]) },
+        value: { asked: q.prompt, items: items.map((i) => i.id), scenes: scenes.map((s) => [s.id, s.item!.id]) },
         labels: [`Packed: ${items.map((i) => i.label).join(", ")}`, ...scenes.map((s) => `${s.text} → ${s.item!.label}`)],
       };
     }
     case "tabs": {
       const filled = (q.options as Tab[]).map((t) => ({ ...t, text: textOf(value, t.id).trim() })).filter((t) => t.text);
       if (filled.length < limits(q)[0] || filled.some((t) => t.text.length > MAX_TEXT)) return null;
-      return { ...base, value: filled.map((t) => [t.id, t.text]), labels: filled.filter((t) => !PRIVATE_TABS.includes(t.id)).map((t) => `${t.hint}: ${t.text}`) };
+      return { ...base, value: filled.map((t) => [t.id, t.hint, t.text]), labels: filled.filter((t) => !PRIVATE_TABS.includes(t.id)).map((t) => `${t.hint}: ${t.text}`) };
     }
     case "battery": {
       const { capacity, drain } = batteryOf(value);
-      if (!drain || !DRAIN[drain - 1] || !Number.isInteger(capacity) || capacity < 0 || capacity > 100) return null;
+      if (capacity === null || !drain || !DRAIN[drain - 1] || !Number.isInteger(capacity) || capacity < 0 || capacity > 100) return null;
       return {
         ...base,
         value: [capacity, drain],
@@ -149,9 +219,9 @@ export function cleanAnswer(q: Question, value: Json | undefined): CleanAnswer |
       };
     }
     default: {
-      if (!Array.isArray(value)) return null;
-      const picked = pick((q.options ?? []) as Option[], strings(value));
-      return picked && picked.length === value.length ? { ...base, value: picked.map((o) => o.id), labels: picked.map((o) => o.label) } : null;
+      const chosen = pickedOf(value);
+      const picked = pick(q.kind === "pick_one" ? optionsOf(q, "pick_one").choices : ((q.options ?? []) as Option[]), chosen);
+      return picked && { ...base, value: [q.prompt, ...picked.map((o) => o.id)], labels: picked.map((o) => o.label) };
     }
   }
 }

@@ -35,6 +35,8 @@ apps/web/proxy.ts        session refresh + protected pages (Next.js 16's middlew
 apps/web/lib/auth/       next-step.ts (the only place that routes people) · sign-in messages
 apps/web/lib/ml.ts       typed client for the ML service
 apps/web/lib/llm.ts      the only way to call an AI model: Groq first (groq.ts), then Gemma (gemma.ts)
+apps/web/lib/deal.ts     deals each person random question cards · says.ts: the Guard's lines
+supabase/questions/      the question cards, one per line. Load them with scripts/load_questions.mjs --apply
 apps/web/lib/facts.ts    "Did you know?" notes, sources in docs/15-coffee-facts.md
 apps/web/lib/gemma.ts    Gemma calls (JSON + zod + retries within a time budget; returns null if Gemma is unavailable)
 apps/web/lib/matching/   run.ts (plumbing) · score.ts (placeholder, swap later)

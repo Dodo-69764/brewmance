@@ -260,73 +260,196 @@ try {
     await at(page, "/onboarding/questions");
     const pick = (name) => page.getByRole("button", { name, exact: true }).click();
     const nextButton = page.getByRole("button", { name: "Next", exact: true });
-    for (const item of ["Umbrella", "A novel", "Paper map", "Laptop"]) await pick(item);
+    const back = () => page.locator("header:visible").getByText("Back").click();
+    const title = () => page.locator("h1:visible").innerText();
+    const items = page.locator("button.item:visible"); // the cards are random, so go by place
+    await items.first().waitFor();
+    assert.equal(await items.count(), 20);
+    const trip = await title();
+    const names = (await items.allInnerTexts()).map((n) => n.trim());
+    const bed = page.getByRole("group", { name: "In your briefcase" });
+    for (const i of [0, 1, 2, 3]) await items.nth(i).click();
     assert.equal(await nextButton.isDisabled(), true, "four items aren't enough");
-    await pick("Film camera");
+    await items.nth(4).click();
     await page.getByText("You'll play 2 scenes").waitFor();
-    await page.getByRole("button", { name: "Take out Film camera" }).click();
+    await page.getByRole("button", { name: `Take out ${names[4]}` }).click();
     await page.getByText("4 packed").waitFor();
-    await page.getByRole("button", { name: "Film camera", exact: true }).dragTo(page.getByRole("list", { name: "In your briefcase" }));
-    await page.getByText("You'll play 2 scenes").waitFor();
-    for (const item of ["Perfume", "Journal", "Notebook", "Football", "Headphones"]) await pick(item);
-    await page.getByText("10 of 10 packed. You'll play 5 scenes").waitFor();
-    assert.equal(await page.getByRole("button", { name: "Sketchbook" }).isDisabled(), true, "ten is the limit");
+
+    // Dragged in, it lies exactly where it was dropped. It can be moved, and dragged out again.
+    const centre = async (locator) => { const r = await locator.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const drag = async (from, [x, y]) => { await page.mouse.move(...(await centre(from))); await page.mouse.down(); await page.mouse.move(x, y, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(500); };
+    const inCase = page.getByRole("button", { name: `Take out ${names[4]}` });
+    await items.nth(4).scrollIntoViewIfNeeded();
+    const box = await bed.boundingBox();
+    for (const [fx, fy, from] of [[0.3, 0.45, items.nth(4)], [0.75, 0.6, inCase]]) {
+      const to = [box.x + box.width * fx, box.y + box.height * fy];
+      await drag(from, to);
+      const [x, y] = await centre(inCase);
+      assert.ok(Math.hypot(x - to[0], y - to[1]) < 6, `dropped at ${to}, lies at ${[x, y]}`);
+    }
+    await drag(inCase, [box.x + box.width / 2, box.y + box.height + 200]);
+    await page.getByText("4 packed").waitFor();
+    for (const i of [4, 5, 6, 7, 8, 9]) await items.nth(i).click();
+    await page.getByText("10 of 10 packed. You'll play 4 scenes").waitFor();
+    assert.equal(await items.nth(10).isDisabled(), true, "ten is the limit");
     await nextButton.click();
-    for (let i = 1; i <= 5; i++) {
-      await page.getByText(`Scene ${i} of 5`).waitFor();
+    await page.getByText("Scene 1 of 4").waitFor();
+    await page.reload(); // saved answers keep their cards
+    await items.first().waitFor();
+    assert.equal(await title(), trip, "the same question after a reload");
+    await page.getByText("10 of 10 packed").waitFor();
+    await nextButton.click();
+    const asked = new Set();
+    for (let i = 1; i <= 4; i++) {
+      await page.getByText(`Scene ${i} of 4`).waitFor();
+      asked.add(await title());
       assert.equal(await nextButton.isDisabled(), true);
-      await pick("Laptop");
+      await pick(names[3]);
       await nextButton.click();
     }
+    assert.equal(asked.size, 4, "four different scenes");
     await page.getByRole("tab", { name: "Political topic" }).waitFor();
-    await page.locator("header:visible").getByText("Back").click();
-    await page.getByText("Scene 5 of 5").waitFor();
-    for (let i = 4; i >= 1; i--) { await page.locator("header:visible").getByText("Back").click(); await page.getByText(`Scene ${i} of 5`).waitFor(); }
-    await page.locator("header:visible").getByText("Back").click();
-    await pick("Laptop"); // used in every scene, so unpacking it reopens them
+    for (let i = 4; i >= 1; i--) { await back(); await page.getByText(`Scene ${i} of 4`).waitFor(); }
+    await back();
+    await page.getByRole("button", { name: `Take out ${names[3]}` }).click(); // used in every scene, so unpacking it reopens them
     await nextButton.click();
-    await page.getByText("Scene 1 of 5").waitFor();
+    await page.getByText("Scene 1 of 4").waitFor();
     assert.equal(await nextButton.isDisabled(), true, "an unpacked item can't stay in a scene");
-    for (let i = 1; i <= 5; i++) { await page.getByText(`Scene ${i} of 5`).waitFor(); await pick("Journal"); await nextButton.click(); }
+    for (let i = 1; i <= 4; i++) { await page.getByText(`Scene ${i} of 4`).waitFor(); await pick(names[2]); await nextButton.click(); }
     assert.equal(await nextButton.isDisabled(), true, "one topic is needed");
     await page.getByRole("tab", { name: "Movies" }).focus();
     await page.keyboard.press("ArrowLeft");
-    await page.getByRole("textbox", { name: "An opinion you'd defend till death" }).fill("Chai beats coffee");
+    const panel = page.getByRole("tabpanel");
+    const first = await panel.locator("label span").innerText();
+    await pick("Ask me something else");
+    assert.notEqual(await panel.locator("label span").innerText(), first, "a new question");
+    await panel.getByRole("textbox").fill("Chai beats coffee");
     await nextButton.click();
     await page.getByRole("button", { name: "Stargazing" }).waitFor();
-    assert.equal(await page.getByRole("group", { name: "Pick your perfect second date" }).getByRole("button").count(), 8);
     await pick("Stargazing");
     await nextButton.click();
 
-    // Red flag, green flag: one card dragged, the rest with buttons, then one flipped.
-    const first = await page.getByText("They turn up twenty minutes early").boundingBox();
-    await page.mouse.move(first.x + 20, first.y + 10);
+    // Red flag, green flag: one arm lifted, one clicked, the rest with buttons, then one flipped.
+    const sign = page.locator(".station-sign:visible");
+    const arm = (n) => page.locator("svg.conductor:visible .conductor-arm").nth(n).locator("circle");
+    await sign.waitFor();
+    const card = (await sign.innerText()).trim();
+    const [hx, hy] = await centre(arm(0));
+    await page.mouse.move(hx, hy);
     await page.mouse.down();
-    await page.mouse.move(first.x - 200, first.y + 10, { steps: 6 });
+    await page.mouse.move(hx, hy - 25, { steps: 4 });
     await page.mouse.up();
-    for (let i = 2; i <= 8; i++) {
-      await page.getByText(`Card ${i} of 8`).waitFor();
+    await page.waitForTimeout(800);
+    await page.getByText("Card 1 of 6").waitFor(); // not high enough, so it drops again
+    await page.mouse.move(...(await centre(arm(0))));
+    await page.mouse.down();
+    await page.mouse.move(hx + 20, hy - 130, { steps: 6 });
+    await page.mouse.up();
+    await page.getByText("Card 2 of 6").waitFor();
+    await page.mouse.click(...(await centre(arm(1))));
+    for (let i = 3; i <= 6; i++) {
+      await page.getByText(`Card ${i} of 6`).waitFor();
       assert.equal(await nextButton.isDisabled(), true);
       await pick(i % 2 ? "Red flag" : "Green flag");
     }
-    await page.getByRole("button", { name: /twenty minutes early.*Red flag/ }).click();
-    await page.getByRole("button", { name: /twenty minutes early.*Green flag/ }).waitFor();
+    await page.getByText("All signals given").waitFor();
+    const rows = await page.locator("main li:visible button").allInnerTexts();
+    assert.match(rows[0], /Red flag/);
+    assert.match(rows[1], /Green flag/);
+    await page.getByRole("button", { name: `${card} Red flag` }).click();
+    await page.getByRole("button", { name: `${card} Green flag` }).waitFor();
     await nextButton.click();
 
-    // The phone: the answers below add up to ENFP, and any side can be changed.
-    for (const [i, name] of ["On my way!", "I'm here for you", "Sure, I'll wing it", "Open", "Open", "You look lovely", "Swipe away", "Keep it free"].entries()) {
-      await page.getByText(`Notification ${i + 1} of 8`).waitFor();
-      assert.equal(await nextButton.isDisabled(), true);
-      await pick(name);
-    }
-    await page.getByText("ENFP", { exact: true }).waitFor();
-    await pick("Introvert");
-    await page.getByText("INFP", { exact: true }).waitFor();
+    // The phone: the label shows while sliding, opening everything and snoozing everything give opposite types.
+    const note = page.locator(".note-in:visible");
+    const play = async (way) => {
+      for (let i = 1; i <= 8; i++) {
+        await page.getByText(`Notification ${i} of 8`).waitFor();
+        assert.equal(await nextButton.isDisabled(), true);
+        if (i > 1) { await pick(way); continue; }
+        await page.waitForTimeout(500);
+        const r = await note.boundingBox();
+        const [x, y, to] = [r.x + r.width / 2, r.y + 25, way === "Open" ? 60 : -60];
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + to, y, { steps: 5 });
+        assert.equal(await note.locator("span", { hasText: new RegExp(`^${way}$`) }).first().evaluate((e) => getComputedStyle(e).opacity), "1", `${way} shows while sliding`);
+        await page.mouse.move(x + to * 2, y, { steps: 5 });
+        await page.mouse.up();
+      }
+      await page.getByText("Your type looks like").waitFor();
+      return page.locator("main p[role=status]:visible").innerText();
+    };
+    const opened = await play("Open");
+    assert.match(opened, /^E[SN][TF]J$/);
+    await pick("Play again with new messages");
+    const snoozed = await play("Snooze");
+    assert.match(snoozed, /^I[SN][TF]P$/);
+    await pick("Extrovert");
+    await page.getByText(`E${snoozed.slice(1)}`, { exact: true }).waitFor();
     await nextButton.click();
-    await page.getByRole("slider").fill("20");
-    assert.equal(await page.getByRole("button", { name: "Finish" }).isDisabled(), true);
+
+    // The battery fills only while it's held.
+    const battery = page.getByRole("slider");
+    const level = async () => Number(await battery.getAttribute("aria-valuenow"));
+    const finish = page.getByRole("button", { name: "Finish" });
     await pick("Quickly");
-    assert.equal(await page.getByRole("button", { name: "Finish" }).isEnabled(), true);
+    assert.equal(await finish.isDisabled(), true, "it has to be charged first");
+    await battery.scrollIntoViewIfNeeded();
+    await page.mouse.move(...(await centre(battery)));
+    await page.mouse.down();
+    await page.waitForTimeout(1200);
+    await page.mouse.up();
+    const held = await level();
+    assert.ok(held > 15 && held < 70, `filled to ${held}`);
+    await page.waitForTimeout(400);
+    assert.equal(await level(), held, "stops when let go");
+    assert.equal(await finish.isEnabled(), true);
+    await pick("Empty it");
+    assert.equal(await level(), 0);
+    await battery.press("ArrowUp");
+    assert.equal(await level(), 5, "the keyboard works too");
+  });
+
+  await step("someone else on the same browser gets different cards", async (page) => {
+    const seen = { title: new Set(), fact: new Set(), items: new Set() };
+    for (let i = 0; i < 3; i++) {
+      await signIn(page, await account({ status: "questions" }), "/auth?mode=signin");
+      await at(page, "/onboarding/questions");
+      await page.locator("button.item:visible").first().waitFor();
+      seen.title.add(await page.locator("h1:visible").innerText());
+      seen.fact.add(await page.locator("aside:visible").innerText());
+      seen.items.add((await page.locator("button.item:visible").allInnerTexts()).join());
+      await page.getByRole("button", { name: "Sign out" }).click();
+      await at(page, "/");
+    }
+    assert.deepEqual([seen.title.size, seen.fact.size, seen.items.size], [3, 3, 3]);
+  });
+
+  await step("the selfie can be skipped, and a profile can be deleted", async (page) => {
+    const user = await account({ status: "onboarding" });
+    const photo = (position) => ({ user_id: user.id, position, path_display: "x", path_thumb: "x", signed_url: `${APP}/icon.svg`, signed_url_expires_at: "2099-01-01" });
+    assert.ifError((await admin.from("photos").insert([photo(1), photo(2)])).error);
+    await signIn(page, user);
+    await at(page, "/onboarding/selfie");
+    await snap(page, "selfie-skip");
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    await at(page, "/onboarding/questions");
+    await page.goto("/me");
+    await page.getByRole("link", { name: "Get photo verified" }).click();
+    await page.getByRole("heading", { name: "Take a live selfie" }).waitFor();
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    await at(page, "/onboarding/questions");
+    await page.goto("/me");
+    await page.getByRole("button", { name: "Delete my profile" }).click();
+    await page.getByRole("button", { name: "Keep my profile" }).click();
+    assert.ok((await admin.from("profiles").select("id").eq("id", user.id).single()).data);
+    await page.getByRole("button", { name: "Delete my profile" }).click();
+    await page.getByRole("button", { name: "Yes, delete everything" }).click();
+    await at(page, "/");
+    assert.equal((await admin.from("profiles").select("id").eq("id", user.id)).data.length, 0);
+    await page.goto("/me");
+    await at(page, "/auth");
   });
 
   await step("an old saved copy of someone's progress doesn't send them back", async (page) => {
@@ -340,7 +463,7 @@ try {
       localStorage.setItem("brewmance-cache", JSON.stringify(saved));
     });
     await page.reload();
-    await page.getByRole("button", { name: "Umbrella" }).waitFor();
+    await page.locator("button.item:visible").first().waitFor();
     assert.equal(new URL(page.url()).pathname, "/onboarding/questions");
   });
 
@@ -479,14 +602,23 @@ try {
     await page.getByRole("button", { name: "Continue" }).click();
     await at(page, "/onboarding/details");
     assert.equal(await page.evaluate(() => fetch("/api/me").then((r) => r.json()).then((m) => m.profile.display_name + m.profile.badge_photo_verified)), "Judge Twotrue");
-    await page.goto("/auth");
+    // "Get started" must never carry on quietly with the judge's profile.
+    await page.goto("/");
+    await page.getByRole("button", { name: "Leave judge pass" }).waitFor();
+    await page.getByRole("link", { name: "Get started" }).click();
     await page.getByText("You're using a judge pass").waitFor();
     await snap(page, "judge-notice");
     await page.goto("/auth/reset");
     await page.getByText("This link has expired").waitFor();
     await page.goto("/auth");
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await at(page, "/");
+    await page.getByRole("button", { name: "Leave and create an account" }).click();
+    await page.getByRole("heading", { name: "Create your account" }).waitFor();
+    assert.equal(await page.evaluate(() => fetch("/api/me").then((r) => r.status)), 401, "signed out of the judge pass");
+    const user = await account({ status: "waiting" });
+    await signIn(page, user);
+    await at(page, "/match");
+    await page.goto("/auth"); // already signed in, so straight on to their own step
+    await at(page, "/match");
   });
   assert.deepEqual(problems, [], "no page errors");
   console.log("ALL PASSED");

@@ -1,8 +1,8 @@
 # 14 · Connection points
 
-Docs version: v0.8.0 · Last updated: 2026-12-20
+Docs version: v0.9.0 · Last updated: 2026-12-20
 
-What Brewmance asks people, and why. The list comes from the team. **The scenes, options and wording are placeholders** until Daniyal confirms them, and can be changed in the database without code changes (`question_bank`).
+What Brewmance asks people, and why. The list comes from the team. **The scenes, options and wording are placeholders** until Daniyal confirms them, and can be changed without touching code (see "Changing the cards").
 
 ## Hard points: the facts
 Asked at `/onboarding/details`, after the basics. Saved in `profile_details`.
@@ -28,28 +28,47 @@ Asked at `/onboarding/questions`. The AI turns the answers into the vibe profile
 
 | Question | `kind` | How it works |
 |---|---|---|
-| **Briefcase** | `briefcase` | Pack 5 to 10 of 20 items. Then answer scenes from the trip using only what's packed |
+| **Briefcase** | `briefcase` | Pack 5 to 10 of 20 items, anywhere in the case. Then answer scenes from the trip using only what's packed |
 | **Three tabs** | `tabs` | Movies, a political topic, and a hot topic they'd defend till death. **At least one**, so nobody has to share political views |
 | **Perfect second date** | `pick_one` with `art` | Eight couple silhouettes, drawn in `components/date-scene.tsx` |
-| **Red flag or green flag** | `flags` | Eight cards. Slide left for a red flag, right for a green one, or use the buttons. Any card can be changed afterwards |
-| **Your phone at 9pm** | `phone` | Eight notifications arrive one by one on a fake phone. Open, snooze, swipe away or send a one-tap reply |
-| **Social battery** | `battery` | Its size (0 to 100) and how fast it drains (1 to 5). Solid colour is the charge, and the faded part shows how fast it goes |
+| **Red flag or green flag** | `flags` | Six cards. Lift the Guard's red or green flag, or use the buttons. Any card can be changed afterwards |
+| **Your phone at 9pm** | `phone` | Eight notifications arrive one by one on a fake phone. Slide right to open or left to snooze, dismiss it, or send a one-tap reply |
+| **Social battery** | `battery` | Its size (0 to 100, press and hold to fill it) and how fast it drains (1 to 5). Solid colour is the charge, and the faded part shows how fast it goes |
 
-**The more they pack, the more scenes they get.** Each scene has a `min_items`:
+**The more they pack, the more scenes they get:** 2 scenes with 5 or 6 items, 3 with 7 or 8, and 4 with 9 or 10.
 
-| Items packed | 5 | 6 | 7 or 8 | 9 or 10 |
-|---|---|---|---|---|
-| Scenes | 2 | 3 | 4 | 5 |
+### Random cards
+Everybody is dealt their own cards, so signing up twice never feels like the same form.
+
+| Pool | Cards | Each person gets | Sign-ups before this browser repeats one |
+|---|---|---|---|
+| Red and green flags | 315 | 6 | 52 |
+| Briefcase scenes | 203 | 4 | 50 |
+| Phone notifications | 400 (100 for each pair of letters) | 8 (2 for each pair) | 50 |
+| Trips, second-date situations, and questions on each topic tab | 50 of each | 1 of each | 50 |
+| Things to pack | 32 | 20 to choose from | Overlap every time |
+
+- **The second-date pictures and the battery question don't change.** "Play again" and "Ask me something else" also use up cards.
+- `lib/deal.ts` deals them in the browser and remembers what it has shown. On another device the cards are random, so an overlap is possible but a repeated set isn't realistic.
+- The cards are saved with the answer (`deal`). The server checks that they're a full, real hand before anything reaches the AI.
+
+### Changing the cards
+1. Edit the text files in `supabase/questions/`: one card per line.
+2. From `apps/web`, check them: `node ../../scripts/load_questions.mjs`. It also prints how many sign-ups each pool lasts.
+3. Load them: `node --env-file=.env.local ../../scripts/load_questions.mjs --apply`.
+
+Saved profiles aren't affected. Someone halfway through a question whose card was edited is dealt a new one. A new database needs step 3 once, after the migrations.
 
 **Introvert or extrovert:** The AI returns `social_energy` from 0 (introvert) to 100 (extrovert). It starts from the battery, and the other answers shift it a little. It also picks a `social_type` from the team's list: social, thinking or restrained introvert, sensory or ideas extrovert, or a bit of both (`lib/social.ts`). A type that contradicts the number is dropped. Both are saved in `personalities.traits` and shown at the bottom of the profile.
 
 **"Anxious introvert" is left out.** It's close to guessing someone's mental health, and a match may read the profile. The team can add it back in `lib/social.ts` and the prompt.
 
-**The phone game's type:** each action adds 2 points to one side of E/I, S/N, T/F or J/P, or 3 if it took under 4 seconds. If a scale ties, the later action decides. The points for each action are in `question_bank`, the sum is `guessType()` in `lib/answers.ts`. People can accept the type or change any side. The AI gets both versions as a soft hint and must never write the letters. `traits.personality_type` saves both as `{ chosen, guess }`.
+**The phone game's type:** each action adds 2 points to one side of E/I, S/N, T/F or J/P, or 3 if it took under 4 seconds. If a scale ties, the later action decides. Opening counts for the first side and snoozing or dismissing for the other. The points are in `question_bank`, the sum is `guessType()` in `lib/answers.ts`. People can accept the type or change any side. The AI gets both versions as a soft hint and must never write the letters. `traits.personality_type` saves both as `{ chosen, guess }`.
 
 **Politics:** a match can read the vibe profile, so the political answer is **never sent to an AI model** (`PRIVATE_TABS` in `lib/answers.ts`). It's saved for the matching algorithm only. If someone answers only that tab, the AI works from the other questions.
 
 ## For the algorithm session
 - `traits.social_energy`, `traits.social_type`, `traits.personality_type` and everything in `profile_details` are ready to use for scoring.
-- To change questions or scenes, update `question_bank` in a new migration and raise `version`, so saved vibe profiles are rebuilt.
+- People no longer answer the same cards, so compare what the answers say about them (`traits`, the summary's embedding), not the cards themselves.
+- `traits.title` and `traits.order` are for fun. Don't score them.
 - A new kind of question also needs a case in `lib/answers.ts` and `components/question-input.tsx`, and the `question_kind` check updated.

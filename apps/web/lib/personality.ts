@@ -23,7 +23,11 @@ How to read the answers:
 - If choices pull in different directions, that contrast is often the most interesting thing about them. Say it.
 - These are light guesses from a game. Be confident but kind, never clinical. Present quieter traits as strengths: someone who likes time alone isn't lonely or antisocial.
 
+Voice: a sharp, funny friend who notices things, not a horoscope. Write the way people talk: short sentences, everyday words, contractions, a little teasing, no dashes joining clauses. Make one observation, one gentle tease, and say what would be fun about sitting across from them. Say one thing they might not have noticed about themselves. Every person gets different cards, so react to what's unusual about this set. Never open with "You're the kind of person", "You're the type" or "You have a", and don't lean on the words adventure, cosy, balance, vibe or journey.
+
 Write:
+- "title": a playful nickname for them, 2 to 5 words, under 40 characters, specific enough that a friend would laugh and agree. For example "Captain of the Slow Morning" or "Unofficial Minister of Snacks". Never copy these examples, and never mock them.
+- "order": the coffee shop order that suits their personality and why, in one line under 110 characters. For example "A cortado: small, strong and gone before anyone asks for a sip." Non-alcoholic, and never copy the example.
 - "summary": 2 or 3 sentences in the second person ("You..."), under 400 characters. Describe the person, not their list: mention at most one item they picked, and only if it makes a point. Avoid lines that would suit anybody, such as "you know what you like" or "you're easy company".
 - "social_energy": a whole number from 0 (very introverted) to 100 (very extroverted). Start from the social battery: a small one that drains quickly is introverted, a big one that hardly drains is extroverted. Let the other answers shift it a little.
 - "social_type": the one that fits best, or null if you can't tell:
@@ -46,9 +50,11 @@ Before you answer, check your draft:
 - The summary names no more than one thing they picked or wrote about. If it names more, rewrite it around what those things have in common.
 - It sounds like a friend talking, not a list of habits.
 - No talking point mentions anything they picked or wrote about.
-Return only JSON: {"summary": string, "social_energy": number, "social_type": string or null, "talking_points": [string, string, string]}`;
+Return only JSON: {"title": string, "order": string, "summary": string, "social_energy": number, "social_type": string or null, "talking_points": [string, string, string]}`;
 
 const vibe = z.object({
+  title: z.string().trim().min(3).max(60),
+  order: z.string().trim().min(5).max(160),
   summary: z.string().trim().min(20).max(700),
   social_energy: z.number().int().min(0).max(100).nullable(),
   social_type: z.enum(SOCIAL_TYPE_IDS).nullable().catch(null),
@@ -59,7 +65,7 @@ type Vibe = z.infer<typeof vibe>;
 const TEMPLATE = "template";
 
 /** Saved when no AI model can answer. We say so instead of inventing insights, and the profile page offers a retry. */
-const BREWING: Vibe = { summary: "Your vibe profile is still brewing.", social_energy: null, social_type: null, talking_points: [] };
+const BREWING: Vibe = { title: "", order: "", summary: "Your vibe profile is still brewing.", social_energy: null, social_type: null, talking_points: [] };
 
 /** Builds or reuses a user's vibe profile. Calls the AI only if the answers or prompt changed. */
 export async function buildPersonality(userId: string) {
@@ -87,7 +93,7 @@ export async function buildPersonality(userId: string) {
   // If only the prompt changed and the AI is down, the older real profile still fits these answers.
   const keep = fresh || (!made && saved?.answers_hash === answers_hash && saved.llm_model !== TEMPLATE);
   if (!row || !keep) {
-    const { summary, social_energy, social_type, talking_points } = made?.data ?? BREWING;
+    const { title, order, summary, social_energy, social_type, talking_points } = made?.data ?? BREWING;
     // For the matching algorithm: the phone game's guess, and the type they settled on.
     const phone = answers[questions!.findIndex((q) => q.kind === "phone")]?.value as { type: string; guess: string } | undefined;
     const personality_type = phone ? { chosen: phone.type, guess: phone.guess } : null;
@@ -98,7 +104,7 @@ export async function buildPersonality(userId: string) {
         .upsert({
           user_id: userId,
           summary,
-          traits: { social_energy, social_type: socialType(social_type, social_energy), personality_type, talking_points },
+          traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, talking_points },
           embedding: null,
           answers_hash,
           prompt_version: config.promptVersion,

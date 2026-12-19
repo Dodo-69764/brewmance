@@ -12,7 +12,7 @@ export default function DetailsPage() {
   if (!me || saved.data === undefined || saved.isFetching)
     return <Loading error={error ?? (saved.isFetching ? null : saved.error)} retry={() => (error ? refetch() : saved.refetch())} />;
   return (
-    <Screen step="About you" back="/onboarding/basics" fact="salt" title="A little more about you" intro="These are the facts we match on. Tick the ones your match must share.">
+    <Screen step="About you" back="/onboarding/basics" fact title="A little more about you" intro="These are the facts we match on. Tick the ones your match must share.">
       <DetailsForm
         key={saved.dataUpdatedAt}
         saved={saved.data}

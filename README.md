@@ -65,7 +65,8 @@ brewmance/
 │   ├── CHANGELOG.md           # What changed in each docs version
 │   └── diagrams.html          # Every diagram rendered in one page (open in a browser)
 ├── supabase/
-│   └── migrations/            # 0001_init.sql, then follow-ups
+│   ├── migrations/            # 0001_init.sql, then follow-ups
+│   └── questions/             # Every question card, one per line. Load with scripts/load_questions.mjs
 ├── apps/web/                  # Next.js app
 ├── services/ml/               # FastAPI ML service for the HF Space
 └── scripts/                   # Seeding and calibration scripts
@@ -76,7 +77,7 @@ brewmance/
 ## Before you start (people do these, not Claude Code)
 
 1. **GitHub:** create the repo `brewmance` and push this folder as the first commit.
-2. **Supabase:** create a free project. Copy the project URL, the anon key and the service-role key.
+2. **Supabase:** create a free project. Copy the project URL, the anon key and the service-role key. After the migrations, load the question cards (`docs/14-connection-points.md`, "Changing the cards").
 3. **Groq:** create a free API key at console.groq.com. **Google AI Studio:** create an API key and check which Gemma 4 models and rate limits your key has.
 4. **Hugging Face:** create an account. Accept the **EmbeddingGemma** licence on its model page. Create a read token, a write token and a new **Gradio Space** called `brewmance-ml` on free ZeroGPU.
 5. **Google sign-in:** in Google Cloud, set up Google Auth Platform (External), create a **Web application** client with the redirect URI `https://<project>.supabase.co/auth/v1/callback`, and paste its ID and secret into Supabase. All settings are in `docs/12-auth.md`.

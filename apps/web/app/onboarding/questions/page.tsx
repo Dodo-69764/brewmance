@@ -7,10 +7,12 @@ import { DidYouKnow } from "@/components/did-you-know";
 import { Guard } from "@/components/guard";
 import { QuestionInput, SceneInput } from "@/components/question-input";
 import { Actions, Alert, Button, Loading, Screen } from "@/components/ui";
-import { cleanAnswer, limits, packedItems, type Question, type Scene, sceneChoice, scenesFor } from "@/lib/answers";
+import { cleanAnswer, dealOf, limits, narrow, packedItems, type Question, type Scene, sceneChoice, scenesFor, withDeal } from "@/lib/answers";
 import { previousStep } from "@/lib/auth/next-step";
+import { deal, dealTab, keepOrDeal } from "@/lib/deal";
 import { api, message } from "@/lib/fetcher";
 import { useStep } from "@/lib/hooks";
+import { guardSays } from "@/lib/says";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/types";
 
@@ -21,10 +23,8 @@ async function loadQuestions() {
     supabase.from("answers").select("question_id, value"),
   ]);
   if (questions.error || answers.error) throw new Error("We couldn't load the questions.");
-  return {
-    questions: questions.data as Question[],
-    saved: Object.fromEntries(answers.data.map((a) => [a.question_id, a.value])) as Record<string, Json>,
-  };
+  const pools = questions.data as Question[];
+  return { pools, hands: Object.fromEntries(pools.map((q) => [q.id, keepOrDeal(q, answers.data.find((a) => a.question_id === q.id)?.value)])) as Record<string, Json> };
 }
 
 /** One screen: a question, or one of the briefcase's scenes. */
@@ -45,18 +45,9 @@ function isAnswered({ q, scene }: Slide, value?: Json) {
   return packedItems(value).length >= min && packedItems(value).length <= max;
 }
 
-const SAYS: Record<string, string> = {
-  briefcase: "Pack light, or pack everything. Both tell me something.",
-  tabs: "Go on, I can keep a secret.",
-  flags: "Trust your gut.",
-  phone: "Mine's on silent. It's a coffee thing.",
-  battery: "Mine runs on caffeine.",
-  pick_one: "Ooh, good choices.",
-};
-
 export default function QuestionsPage() {
   const { me, error, refetch } = useStep("/onboarding/questions");
-  const query = useQuery({ queryKey: ["questions", me?.profile?.id], queryFn: loadQuestions, enabled: !!me });
+  const query = useQuery({ queryKey: ["questions", me?.profile?.id], queryFn: loadQuestions, enabled: !!me, staleTime: Infinity, meta: { private: true } });
   const router = useRouter();
   const client = useQueryClient();
   const [index, setIndex] = useState(0);
@@ -67,15 +58,19 @@ export default function QuestionsPage() {
   if (!me?.profile || !query.data) {
     return <Loading error={error ?? query.error} retry={() => (error ? refetch() : query.refetch())} />;
   }
-  const { questions, saved } = query.data;
-  const valueOf = (item: Question) => edits[item.id] ?? saved[item.id];
+  const { pools, hands } = query.data;
+  const valueOf = (item: Question) => edits[item.id] ?? hands[item.id];
+  const questions = pools.map((p) => narrow(p, dealOf(valueOf(p))));
   const slides = slidesFor(questions, valueOf);
   const slide = slides[index];
   if (!slide) return <Loading error={new Error("There are no questions yet.")} />;
   const userId = me.profile.id;
   const { q, scene } = slide;
   const value = valueOf(q);
-  const change = (v: Json) => setEdits({ ...edits, [q.id]: v });
+  const hand = dealOf(value);
+  const change = (v: Json) => setEdits({ ...edits, [q.id]: withDeal(v, hand) });
+  const pool = pools.find((p) => p.id === q.id)!;
+  const dealAgain = (tab?: string) => setEdits({ ...edits, [q.id]: tab ? withDeal(value!, dealTab(pool, hand, tab)) : withDeal({}, deal(pool)) });
   const last = index === slides.length - 1;
   const earlier = me.signup_open ? previousStep("/onboarding/questions", me.profile.is_judge) : "/me";
   const back = index > 0 ? () => setIndex(index - 1) : earlier;
@@ -86,7 +81,7 @@ export default function QuestionsPage() {
     try {
       const { error } = await supabaseBrowser()
         .from("answers")
-        .upsert({ user_id: userId, question_id: q.id, value, answered_at: new Date().toISOString() });
+        .upsert({ user_id: userId, question_id: q.id, value: value!, answered_at: new Date().toISOString() });
       if (error) throw new Error("We couldn't save that answer. Please try again.");
       if (last) {
         await query.refetch();
@@ -108,7 +103,7 @@ export default function QuestionsPage() {
         <Guard pose="brewing" className="w-80 lg:w-[28rem]" />
         <h1 className="mt-4 text-4xl font-extrabold lg:text-6xl tracking-tight text-espresso">Reading your vibe…</h1>
         <p className="mt-2 text-lg text-mocha">Good coffee takes a moment. It usually takes a few seconds, but can take up to a minute.</p>
-        <DidYouKnow fact="bach" className="mt-8" />
+        <DidYouKnow screen="Reading your vibe" className="mt-8" />
       </main>
     );
   }
@@ -117,12 +112,13 @@ export default function QuestionsPage() {
     <Screen
       step="Questions"
       back={back}
-      fact={scene ? undefined : "blessing"}
+      fact={!scene}
+      alone={q.kind === "flags"}
       title={scene ? scene.text : q.prompt}
       intro={`Question ${questions.indexOf(q) + 1} of ${questions.length}${scene ? `. Scene ${slide.n} of ${slide.scenes}: pick something you packed.` : ""}`}
-      says={scene ? undefined : SAYS[q.kind]}
+      says={guardSays(q, hand, { scene: scene?.id, lastPacked: q.kind === "briefcase" ? packedItems(value).at(-1) : undefined })}
     >
-      {scene ? <SceneInput q={q} scene={scene} value={value} onChange={change} /> : <QuestionInput key={q.id} q={q} value={value} onChange={change} />}
+      {scene ? <SceneInput q={q} scene={scene} value={value} onChange={change} /> : <QuestionInput key={q.id} q={q} value={value} onChange={change} onDeal={dealAgain} />}
       {problem && <Alert>{problem}</Alert>}
       <Actions>
         <Button onClick={save} disabled={busy || !isAnswered(slide, value)}>{busy ? "Saving…" : last ? "Finish" : "Next"}</Button>

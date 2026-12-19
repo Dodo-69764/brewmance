@@ -1,6 +1,6 @@
 # 07 · API
 
-Docs version: v0.8.0 · Last updated: 2026-12-20
+Docs version: v0.9.0 · Last updated: 2026-12-20
 
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
@@ -9,12 +9,14 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 |---|---|---|---|
 | GET | `/auth/callback` | Finishes Google sign-in and reset links, then redirects to the right step | `?next=` accepts only our own pages |
 | GET | `/api/me` | Own profile, photos and the next step | Uses `lib/auth/next-step.ts` |
+| DELETE | `/api/me` | Deletes my photo files and account. The database removes everything else with it | Can't be undone. `/me` asks twice. If they have a match when this is built in, the other person must go back to `waiting` |
 | POST | `/api/judge/redeem` | `{code, terms, basics}` → checks a judge code, signs in anonymously, creates the judge profile (`is_judge`, badges granted) | Decrements `uses_left` |
 | GET | `/api/basics` | My own basics, to fill the form in again | The only way to read a date of birth back |
 | PUT | `/api/basics` | Creates the profile, or corrects it until matching starts | 18+ enforced here and by the DB. Changing the date of birth or gender after the selfie check resets it |
 | GET, PUT | `/api/details` | My own connection points and must-haves | The only way to read them. Editable until matching starts |
 | POST | `/api/photos/register` | After the browser uploads to Storage: calls ML `/v1/faces/embed`, saves the photo row + embedding + signed URL | Refuses photos with 0 or >1 faces |
-| POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored |
+| POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored. Also open to people who skipped it |
+| POST | `/api/verify/skip` | Goes on to the questions without a selfie or badges | Needs 2 photos |
 | POST | `/api/answers/complete` | Called when the questions are done: hashes the answers, builds the personality if changed (AI + embed). Mock payment and `runMatching(signup)` are added with matching | Idempotent. Every answer is checked against `question_bank` |
 | GET | `/api/match/current` | Current match + partner card (profile, photos, personality, why_text, icebreakers) or waiting/cooldown state | Also lazily expires matches older than 48 h |
 | POST | `/api/match/:id/respond` | `{response: 'accept' \| 'reject'}` | On reject: cooldown + re-match the other person |

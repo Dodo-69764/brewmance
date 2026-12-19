@@ -19,7 +19,8 @@ export const POST = route(async (req: Request) => {
   const { selfie, detected_city } = await readBody(req, body);
   const db = supabaseAdmin();
   const profile = must(await db.from("profiles").select("*").eq("id", userId).maybeSingle());
-  if (profile?.status !== "onboarding") throw new ApiError(409, "You've already done this step");
+  // "questions" without the badge means they skipped the selfie and came back for it.
+  if (!profile || !(profile.status === "onboarding" || (profile.status === "questions" && !profile.badge_photo_verified))) throw new ApiError(409, "You've already done this step");
 
   const [photos, city] = await Promise.all([
     db.from("photos").select("id, face_embedding").eq("user_id", userId).then(must),
@@ -55,6 +56,8 @@ export const POST = route(async (req: Request) => {
     threshold: config.faceMatchThreshold,
     ageTolerance: config.ageToleranceYears,
   });
+  // A failed try doesn't undo the questions of someone who skipped this step.
+  const status = result.status === "onboarding" ? profile.status : result.status;
   must(
     await db.from("verifications").insert({
       user_id: userId,
@@ -82,13 +85,13 @@ export const POST = route(async (req: Request) => {
         badge_photo_verified: result.photoBadge,
         badge_age_verified: result.ageBadge,
         city_verified: result.cityMatch === true,
-        status: result.status,
+        status,
       })
       .eq("id", userId)
-      .eq("status", "onboarding"),
+      .eq("status", profile.status),
   );
   return Response.json({
-    status: result.status,
+    status,
     photo_badge: result.photoBadge,
     age_badge: result.ageBadge,
     photos_matched: result.matched,

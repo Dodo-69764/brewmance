@@ -1,6 +1,6 @@
 # 05 · Verification
 
-Docs version: v0.8.0 · Last updated: 2026-12-20
+Docs version: v0.9.0 · Last updated: 2026-12-20
 
 Everything comes from **one live selfie** taken in the app, plus the browser's location. There's no OCR and no ID card in the 72-hour build.
 
@@ -35,6 +35,11 @@ else:                             stay 'onboarding', show "retake selfie / chang
 ```
 
 > **Open point:** must users have the green badge to match, or only the blue one? The default in this build is **blue required, green shown as extra trust**. Confirm in the algorithm session.
+
+## Skipping the selfie
+"Skip for now" (`POST /api/verify/skip`) goes on to the questions with no badges. The selfie stays open from the profile ("Get photo verified") until matching starts, and a failed late try doesn't undo anything.
+
+> **For the team to confirm:** people without the blue badge still **aren't matched**. The selfie is also our only check for under-18s, so matching without it would let anyone type a false date of birth.
 
 ## Thresholds: calibrate, don't guess
 - ArcFace-style similarity scores **aren't percentages**. The same person often scores roughly 0.4–0.7, and 0.8 would reject real users.

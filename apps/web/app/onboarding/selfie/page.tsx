@@ -88,6 +88,22 @@ export default function SelfiePage() {
     }
   }
 
+  async function skip() {
+    setBusy(true);
+    setProblem("");
+    try {
+      // Already skipped once: the questions are open, so there's nothing to change.
+      if (me!.profile?.status === "onboarding") await api("/api/verify/skip", { method: "POST" });
+      stop();
+      setCamera("off");
+      await goNext(null, { keepHistory: true });
+    } catch (e) {
+      setProblem(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function capture() {
     const v = video.current!;
     v.pause();
@@ -141,11 +157,11 @@ export default function SelfiePage() {
   }
 
   return (
-    <Screen step="Selfie" back="/onboarding/photos" fact="petition" title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
+    <Screen step="Selfie" back="/onboarding/photos" fact title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-espresso lg:aspect-[4/3]">
         <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
         <div aria-hidden className="pointer-events-none absolute inset-x-[16%] inset-y-[12%] rounded-[50%] lg:inset-x-[31%] lg:inset-y-[7%] border-2 border-dashed border-milk/70" />
-        {busy && (
+        {busy && camera === "on" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-milk/90 font-bold text-espresso">
             <Guard pose="brewing" className="w-56" />
             <p role="status">Checking your selfie…</p>
@@ -153,6 +169,7 @@ export default function SelfiePage() {
         )}
       </div>
       <p className="text-sm text-mocha">We also ask for your location once, to confirm your city. Only the city name is saved.</p>
+      <p className="text-sm text-mocha">You can skip this and do it later from your profile. Until then you won&apos;t have the Photo verified badge, and we only match people who do.</p>
       {problem && <Alert>{problem}</Alert>}
       <Actions>
         {camera === "on" ? (
@@ -160,6 +177,7 @@ export default function SelfiePage() {
         ) : (
           <Button onClick={start} disabled={camera === "starting"}>{camera === "starting" ? "Starting camera…" : "Turn on camera"}</Button>
         )}
+        <Button variant="outline" onClick={skip} disabled={busy}>Skip for now</Button>
       </Actions>
     </Screen>
   );

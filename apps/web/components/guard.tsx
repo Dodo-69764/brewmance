@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /** True after `ms` without any input. Any movement, tap, key or scroll resets it. */
-export function useIdle(ms = 30_000) {
+export function useIdle(ms = 15_000) {
   const [idle, setIdle] = useState(false);
   useEffect(() => {
     let timer = setTimeout(() => setIdle(true), ms);
@@ -67,6 +67,10 @@ const POSES = {
   /** Everyday. The only pose that goes cold. */
   hot: {
     face: <><g className="guard-eyes"><Eyes /></g><path d="M-12 13q12 14 24 0" fill="none" /><Cheeks /></>,
+  },
+  /** On the platform with a flag in each hand. components/conductor.tsx draws his arms. */
+  conductor: {
+    face: <><g className="guard-eyes"><Eyes /></g><path d="M-8 14q8 7 16 0" fill="none" /><Cheeks /></>,
   },
   /** Something is on its way: loading, or Gemma reading the answers. */
   brewing: {
@@ -180,11 +184,11 @@ export type Pose = keyof typeof POSES;
  * The Guard: Brewmance's mascot, a coffee cup with a conductor's cap and cupid's wings.
  * Decorative, so hidden from screen readers. The app icon (app/icon.svg) is a still copy.
  */
-export function Guard({ pose = "hot", cold = false, className }: { pose?: Pose; cold?: boolean; className?: string }) {
+export function Guard({ pose = "hot", cold = false, front: held, className }: { pose?: Pose; cold?: boolean; /** Drawn over him instead of what the pose holds. */ front?: React.ReactNode; className?: string }) {
   const { face, back, front }: { face: React.ReactNode; back?: React.ReactNode; front?: React.ReactNode } = POSES[pose];
   const chilly = cold && pose === "hot";
   return (
-    <svg viewBox={pose === "hot" || pose === "drinking" ? "0 4 232 244" : "-74 -8 380 264"} className={`guard guard-${pose} ${chilly ? "guard-cold" : ""} ${className ?? ""}`} aria-hidden>
+    <svg viewBox={pose === "hot" || pose === "drinking" ? "0 4 232 244" : pose === "conductor" ? "-96 -4 424 258" : "-74 -8 380 264"} className={`guard guard-${pose} ${chilly ? "guard-cold" : ""} ${className ?? ""}`} aria-hidden>
       <g stroke={ROAST} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round">
         {pose === "match" && <ellipse cx={116} cy={250} rx={40} ry={4} fill="var(--color-mist)" stroke="none" />}
         <g className="guard-body">
@@ -209,7 +213,7 @@ export function Guard({ pose = "hot", cold = false, className }: { pose?: Pose; 
             <Heart at="translate(0 -13) scale(.85)" />
           </g>
           <g className="guard-hot" transform="translate(116 164)">{face}</g>
-          {front}
+          {held ?? front}
           {pose === "hot" && (
             <>
               <path className="guard-chill" transform="translate(116 164)" fill="none" d="M-31-8l13 8-13 8M31-8l-13 8 13 8M-14 22l7-6 7 6 7-6 7 6" />

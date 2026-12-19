@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import type { Fact } from "@/lib/facts";
 import { Companion } from "./companion";
 import { DidYouKnow } from "./did-you-know";
 import { Guard, type Pose } from "./guard";
+import { SignOutLink } from "./sign-out-link";
 import { StepLine, STOPS } from "./step-line";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
@@ -81,8 +81,10 @@ type ScreenProps = {
   /** Something for him to say. */
   says?: string;
   back?: string | (() => void) | null;
-  /** A small coffee fact, for sign-up and sign-in screens. */
-  fact?: Fact;
+  /** Shows a random coffee fact, for sign-up and sign-in screens. */
+  fact?: boolean;
+  /** Leaves the Guard off the stub, for screens where he's busy somewhere else. */
+  alone?: boolean;
   /** `panel`: a ticket, with the Guard and title on its stub. `wide`: the whole width, for screens with their own cards. `big`: a ticket with a large Guard, for screens with little to show. */
   layout?: "panel" | "wide" | "big";
   children?: ReactNode;
@@ -91,7 +93,7 @@ type ScreenProps = {
 const TONES = ["bg-peach", "bg-blush", "bg-mint"];
 
 /** Every screen inside the app is a train ticket like the landing page's. On computers its stub is on the left, on phones on top. */
-export function Screen({ title, intro, step, art, says, back, fact, layout = art && !step ? "big" : "panel", children }: ScreenProps) {
+export function Screen({ title, intro, step, art, says, back, fact, alone, layout = art && !step ? "big" : "panel", children }: ScreenProps) {
   const wide = layout === "wide";
   const heading = (
     <div>
@@ -103,7 +105,10 @@ export function Screen({ title, intro, step, art, says, back, fact, layout = art
     <main className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-5 pb-8 lg:px-10 lg:pb-12">
       <header className="flex min-h-[4.5rem] items-center justify-between py-3">
         <Wordmark />
-        {back && <BackButton to={back} />}
+        <div className="flex items-center gap-2 sm:gap-5">
+          <SignOutLink />
+          {back && <BackButton to={back} />}
+        </div>
       </header>
       {step && <StepLine step={step} />}
       {wide ? (
@@ -121,9 +126,9 @@ export function Screen({ title, intro, step, art, says, back, fact, layout = art
               <div className="grid h-full place-items-center"><Guard pose={art} className={art === "hot" || !art ? "w-40 lg:w-72" : "w-60 lg:w-[26rem]"} /></div>
             ) : (
               <div className={cx("flex gap-4 lg:sticky lg:top-8 lg:flex-col lg:items-start lg:gap-6", art ? "flex-col" : "items-center")}>
-                <Companion pose={art ?? "hot"} says={says} size={art ? "big" : "beside"} />
+                {!alone && <Companion pose={art ?? "hot"} says={says} size={art ? "big" : "beside"} />}
                 {heading}
-                {fact && <DidYouKnow fact={fact} className="max-lg:hidden" />}
+                {fact && <DidYouKnow screen={title} className="max-lg:hidden" />}
               </div>
             )}
           </div>
@@ -133,7 +138,7 @@ export function Screen({ title, intro, step, art, says, back, fact, layout = art
           </div>
         </div>
       )}
-      {fact && !wide && <DidYouKnow fact={fact} className="mx-auto mt-6 lg:hidden" />}
+      {fact && !wide && <DidYouKnow screen={title} className="mx-auto mt-6 lg:hidden" />}
     </main>
   );
 }

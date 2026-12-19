@@ -1,0 +1,261 @@
+# The changing part of the other questions. Each person gets one line from each section at random.
+
+[trips]
+You're handed an empty briefcase for a mystery trip. What goes in?
+A night train leaves for the mountains in an hour. What goes in?
+You've won a week in a city you can't pronounce. What goes in?
+A friend says "pack, don't ask". What goes in?
+You're spending a month in a lighthouse. What goes in?
+You're crossing the country by the slowest train there is. What goes in?
+You've been invited to a wedding of people you've never met. What goes in?
+You're leaving for a tiny island with one café. What goes in?
+You have a free ticket to anywhere, leaving tonight. What goes in?
+You're joining a circus for ten days. What goes in?
+You're going to see snow for the first time. What goes in?
+You're house-sitting a castle. What goes in?
+You're taking a road trip with two people you just met. What goes in?
+You're off to find the best tea in the world. What goes in?
+You're spending a weekend with no internet. What goes in?
+You're going back to the town you grew up in. What goes in?
+You're sleeping under the stars for three nights. What goes in?
+You're a secret agent with a very boring mission. What goes in?
+You've been asked to run a small hotel for a week. What goes in?
+You're going to sea on a cargo ship. What goes in?
+You're visiting a friend you haven't seen for ten years. What goes in?
+You're travelling back to 1970 for a weekend. What goes in?
+You're going to Hunza in cherry blossom season. What goes in?
+You're chasing a comet through the desert. What goes in?
+You've rented a tree house with no plan at all. What goes in?
+You're following a food festival from city to city. What goes in?
+You're spending ten days in total silence. What goes in?
+You're walking from one sea to another. What goes in?
+You're moving to a new city with one case. What goes in?
+You're on the first train to Gwadar to see the sea. What goes in?
+You're the guest of a very grand aunt. What goes in?
+You're going to a village where nobody owns a phone. What goes in?
+You're looking for a lost film by a lake. What goes in?
+You're taking your grandparents on their dream trip. What goes in?
+You're camping with a school class. What goes in?
+You're staying above a noisy jazz bar. What goes in?
+You're crossing three borders in three days. What goes in?
+You're off to a writers' cabin in the rain. What goes in?
+You're travelling with someone you secretly like. What goes in?
+You're going to watch the last match of the season far away. What goes in?
+You've got one week to do nothing at all. What goes in?
+You're helping on an olive farm. What goes in?
+You're in a boat race you didn't train for. What goes in?
+You're visiting every bookshop in Lahore. What goes in?
+You're spending Eid with a friend's huge family. What goes in?
+You're going up in a hot-air balloon at dawn. What goes in?
+You're taking a bus with no timetable. What goes in?
+You've been sent to find a missing cat in Istanbul. What goes in?
+You're spending the longest night of the year in the north. What goes in?
+You can leave everything behind except one briefcase. What goes in?
+
+[dates]
+Pick your perfect second date
+It's pouring on your second date. Where do you go?
+You have 1,000 rupees for a second date. What do you do?
+Your second date starts at 6am. What is it?
+The first date was a bit awkward. What fixes it on the second?
+They say "surprise me". Where do you take them?
+You both had a terrible week. What's the second date?
+It's the hottest day of the year. What's the plan?
+You only have ninety minutes. How do you spend them?
+Nobody has a car. What do you do?
+They said they're shy. What do you choose?
+They said they're never bored. What do you choose?
+You want to talk all night. Where?
+You want to hardly talk at all. What do you do?
+Your phones are off until midnight. What happens?
+It's the one your friends will ask about. What did you do?
+You're choosing for them, not for you. What is it?
+You're new in town, and so are they. What do you do?
+It has to end with a good laugh. What is it?
+It's winter, and you can see your breath. Where do you go?
+You're both very hungry. What's the plan?
+You want to find out what they're really like. What do you pick?
+They've had a hundred normal dates. What do you suggest?
+It's a Tuesday. What's the second date?
+You can stay out until sunrise. What do you do?
+You get one photo from it. What's in the photo?
+You'd do it again every year. What is it?
+You want to show them your favourite side of you. What do you pick?
+Your plan A fell through. What's plan B?
+They're leaving for a month tomorrow. What do you do tonight?
+Neither of you has slept well. What's gentle enough?
+It's Friday and the whole city is out. Where are you two?
+It's a public holiday and everything is shut. What do you do?
+You promised "nothing fancy". What is it?
+You promised "something fancy". What is it?
+They told you one thing about their childhood. What feels right?
+There's a power cut across town. What's the second date?
+You have to be home by nine. What do you do?
+You want them to remember the sound of it. What do you pick?
+You want them to remember the taste of it. What do you pick?
+You both hate small talk. What do you do?
+It's your turn to be brave. What do you suggest?
+You want to see how they handle chaos. What do you pick?
+You want to see how they handle quiet. What do you pick?
+It's the day after your birthday. What would you love?
+You beat them at something on the first date. What's the rematch?
+They beat you at something on the first date. What's next?
+A friend dares you to skip the restaurant. What do you do?
+It's spring and everything smells good. Where do you go?
+You'd like to hold hands. Where does that happen?
+
+[movies]
+A movie you could talk about for hours, and why
+A movie you'd show someone to explain yourself
+A movie you loved at twelve and still defend
+A movie whose ending you'd change
+A movie that made you cry when you didn't expect it
+A movie you'd watch again tonight
+A movie you pretend to like
+A movie everyone loves and you don't
+A character you'd like to have chai with
+A villain who had a point
+The movie you quote the most
+A movie with a soundtrack you still play
+A movie that changed your mind about something
+A movie world you'd move to
+A movie you'd never watch with your parents
+The best first five minutes of any movie
+A love story that felt real to you
+A love story that should have ended sooner
+A movie you've seen more times than you'll admit
+A movie that scared you for days
+A movie you watched at exactly the right time
+A movie you'd save if only one could survive
+A scene you can describe from memory
+A drama or series you'd erase from memory to see again
+A Pakistani film or drama everyone should see
+A movie that's better than the book
+A book that deserves a better movie
+A side character who should get their own film
+The movie you put on when you're ill
+A movie you walked out of, or wanted to
+A cartoon that's secretly for adults
+A movie you'd use to test a new friend
+The funniest scene you've ever seen
+A movie that makes you want to travel
+A movie that made you call somebody
+A movie you only understood years later
+A bad movie you love with no shame
+A movie friendship you're jealous of
+A film that got your job or city completely wrong
+A movie you'd watch on a first night in a new home
+The actor whose films you'd watch blind
+A documentary you can't stop recommending
+A movie that was ruined by its hype
+A movie with a home you'd live in
+The last film that surprised you
+A movie you'd make a sequel to
+A movie that deserved no sequel
+A film character people say you're like
+A movie that smells like your childhood
+The film you'd play on a long train ride
+
+[political]
+A political or social issue you care about
+One law you'd change tomorrow
+Something your city should fix first
+A public service you'd put more money into
+A problem people talk about too little
+A problem people talk about too much
+An issue you changed your mind about
+One thing schools should teach
+A local issue that makes you want to act
+Something your generation sees differently
+An issue you'd happily hear the other side of
+One thing you'd ask a leader over tea
+A cause you'd give your time to
+Something that should be free for everyone
+A rule that makes no sense to you
+A change you'd like to see in ten years
+Something other countries do better
+Something Pakistan does better than most
+An issue you wish people argued about more kindly
+A right you never want to take for granted
+One thing that would make your street better
+Something that should be taught by every parent
+The issue you'd put on the front page
+A tax you wouldn't mind paying
+A promise you'd like politicians to keep
+What you'd do in your first week as mayor
+Something worth protecting in your city
+An issue that affects somebody you love
+A small rule that would improve daily life
+Something about work that should change
+Something about healthcare that should change
+Something about transport that should change
+Something about the internet that should change
+An environmental issue you think about
+An idea that sounds odd but might work
+A debate you'd love to watch
+A question you'd put to the whole country
+Something that's fairer than it used to be
+Something that still isn't fair
+What makes you trust a leader
+What makes you stop trusting a leader
+A campaign you admired
+Something people your age should vote on
+A public space every city needs
+An issue you find hard to make up your mind about
+Something you'd ask your grandparents' generation
+Something you'd tell the next generation
+A headline you'd love to read
+A subject you avoid at family dinners
+What being a good neighbour means to you
+
+[hot_topic]
+An opinion you'd defend till death, however small
+A food opinion that has cost you friends
+The correct way to make chai
+Something popular that you just don't get
+Something unpopular that deserves better
+The most overrated place in your city
+The most underrated place in your city
+A word people should stop using
+The best season, and why the others lose
+The only acceptable pizza topping
+A habit that says everything about a person
+Biryani with or without potatoes, and why
+Coffee or chai, and you must choose
+A rule every group chat should have
+The best seat on any train
+Something that's always worth the money
+Something that's never worth the money
+The right time to arrive at a wedding
+The correct temperature for a room
+The snack that beats all snacks
+A trend you hope comes back
+A trend you hope never comes back
+The best meal of the day
+A song that should never be played again
+A song that should be played at everything
+What counts as "on time"
+Whether a hot dog is a sandwich, and how you know
+Mangoes: which kind wins
+The best invention nobody thanks
+The worst invention we all use
+Something everyone does wrong at airports
+The perfect length for a film
+The right number of pillows
+How long you may wait before replying
+Whether cats or dogs run the house
+Something adults should still be allowed to do
+The best smell in the world
+The best sound in the world
+The sport that's most fun to watch
+The sport that should not be a sport
+The perfect day of the week
+Something worth waking up early for
+Something nobody should do before 9am
+The best thing about getting older
+The best biscuit to dip in tea
+The correct way to eat a samosa
+What every home must have
+The most useful school subject
+The most useless piece of advice
+What makes a good goodbye

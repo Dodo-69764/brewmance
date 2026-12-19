@@ -1,6 +1,6 @@
 # 03 · User flows
 
-Docs version: v0.8.0 · Last updated: 2026-12-20
+Docs version: v0.9.0 · Last updated: 2026-12-20
 
 ## 1. Full journey (overview)
 
@@ -17,6 +17,7 @@ flowchart TD
     AGE -- Yes --> CP["Connection points<br/>and must-haves"]
     CP --> P["Upload 2–6 photos<br/>(resized in browser)"]
     P --> V["Live selfie + location check<br/>(see flow 2)"]
+    V -- "Skip for now: no badge,<br/>no matching until it's done" --> Q
     V --> U18{"Estimated age<br/>under 18?"}
     U18 -- Yes --> BL(["Blocked: 'CNIC verification<br/>needed, coming soon'"])
     U18 -- No --> Q["Questions: briefcase + scenes,<br/>topics, second date, red/green flags,<br/>phone at 9pm, social battery"]
@@ -169,6 +170,8 @@ flowchart TD
 ```
 
 Until matching starts, people can also go **back** to any earlier step and correct it. Changing photos, date of birth or gender after the selfie check means taking the selfie again.
+
+Every screen has **Sign out** at the top ("Leave judge pass" for judges). "Get started" and "Find my match" open `/auth`, which asks judges whether to carry on or leave the pass, so a normal sign-up never continues a judge's profile. Anyone else who is already signed in goes on to their next step.
 
 Once matching starts, `?next=` takes people back to the page they first asked for. See `12-auth.md`.
 

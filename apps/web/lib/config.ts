@@ -15,5 +15,5 @@ export const config = {
   matchExpiryHours: num("MATCH_EXPIRY_HOURS", 48),
   groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
   gemmaModel: process.env.GEMMA_MODEL || "gemma-4-26b-a4b-it",
-  promptVersion: process.env.PROMPT_VERSION || "p4",
+  promptVersion: process.env.PROMPT_VERSION || "p5",
 };

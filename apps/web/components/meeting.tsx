@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CupStop, Guard, Heart, type Pose, useIdle } from "./guard";
 import { Track, Train } from "./train";
+import { useSession } from "@/lib/hooks";
+import { SignOutLink } from "./sign-out-link";
 import { LinkButton, Wordmark } from "./ui";
 
 /** Each step is a train ticket. It rises whole from behind the tracks, then tears in two and the halves leave in a V. `at` is the scroll position where it rests. */
@@ -34,6 +36,7 @@ export function Meeting() {
   const [stop, setStop] = useState(-1); // -1 is the headline, then one for each ticket, then the finale
   const [met, setMet] = useState(false);
   const cold = useIdle();
+  const session = useSession();
 
   useEffect(() => {
     const el = section.current!;
@@ -123,7 +126,10 @@ export function Meeting() {
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 lg:px-10">
           <header className="flex items-center justify-between py-5">
             <Wordmark />
-            <Link href="/auth?mode=signin" className="inline-flex min-h-11 items-center font-bold text-espresso underline-offset-4 hover:underline">Sign in</Link>
+            <div className="flex items-center gap-5">
+              <SignOutLink />
+              <Link href="/auth?mode=signin" className="inline-flex min-h-11 items-center font-bold text-espresso underline-offset-4 hover:underline">{session ? "Continue" : "Sign in"}</Link>
+            </div>
           </header>
           <div className="pt-2 lg:pt-6">
             <div inert={moving} className="headline">
@@ -135,7 +141,7 @@ export function Meeting() {
                 <div className="max-w-md shrink-0 lg:max-w-sm lg:pb-2">
                   <p className="mt-4 text-lg text-mocha sm:text-xl lg:mt-0">AI matchmaking that sets up first dates at local coffee spots.</p>
                   <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                    <LinkButton href="/start">Get started</LinkButton>
+                    <LinkButton href="/auth">Get started</LinkButton>
                     <LinkButton href="/judge" variant="outline">I have a judge pass</LinkButton>
                   </div>
                 </div>

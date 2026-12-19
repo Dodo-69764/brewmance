@@ -37,3 +37,16 @@ export const GET = route(async () => {
     },
   });
 });
+
+/** Deletes my account, photos, answers and matches for good. Everything else in the database goes with the account. */
+export const DELETE = route(async () => {
+  const id = await requireUserId();
+  const db = supabaseAdmin();
+  const bucket = db.storage.from("photos");
+  // Files first: without the account nobody could ask for them to be removed again.
+  const files = must(await bucket.list(id, { limit: 1000 }));
+  if (files?.length) must(await bucket.remove(files.map((f) => `${id}/${f.name}`)));
+  const { error } = await db.auth.admin.deleteUser(id);
+  if (error) throw error;
+  return Response.json({ deleted: true });
+});

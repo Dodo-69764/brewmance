@@ -1,8 +1,23 @@
 # Docs changelog
 
-Docs version: v0.8.0 · Last updated: 2026-12-20
+Docs version: v0.9.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.9.0] - 2026-12-20
+
+### Added
+- Random cards from large pools, the text files they come from and how to change them (`14-connection-points.md`).
+- 41 more coffee facts, shown at random (`15-coffee-facts.md`).
+- Skipping the selfie (`05-verification.md`), deleting a profile (`07-api.md`), and signing out from every screen (`03-user-flows.md`).
+
+### Changed
+- The briefcase, flag, phone and battery games (`13-design.md`).
+- Vibe prompt `p5`, with a nickname and a coffee order (`06-matching.md`).
+- The Guard's coffee goes cold after 15 seconds instead of 30.
+
+### Fixed
+- "Get started" no longer carries on with a judge's profile.
 
 ## [0.8.0] - 2026-12-20
 

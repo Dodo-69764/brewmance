@@ -30,7 +30,7 @@ export default function BasicsPage() {
     return <Loading error={error ?? (saved.isFetching ? null : saved.error)} retry={() => (error ? refetch() : saved.refetch())} />;
   const judge = me.profile?.is_judge;
   return (
-    <Screen step="Basics" fact="pair" title="The basics" intro="Get these right and we'll handle the rest.">
+    <Screen step="Basics" fact title="The basics" intro="Get these right and we'll handle the rest.">
       <BasicsForm
         key={saved.dataUpdatedAt}
         saved={saved.data}

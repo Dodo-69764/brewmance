@@ -7,7 +7,7 @@ import { TermsCheckbox } from "@/components/terms-checkbox";
 import { Actions, Alert, Button, control, Field, LinkButton, Loading, Screen } from "@/components/ui";
 import { authMessage, CALLBACK_ERRORS } from "@/lib/auth/messages";
 import { safeNext } from "@/lib/auth/next-step";
-import { useGoNext, useSignOut } from "@/lib/hooks";
+import { useGoNext, useSession, useSignOut } from "@/lib/hooks";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
 const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "true";
@@ -17,12 +17,12 @@ const Divider = () => (
 );
 
 function JudgeNotice() {
-  const signOut = useSignOut();
+  const signOut = useSignOut("/auth");
   return (
-    <Screen art="hot" title="You're using a judge pass" intro="To sign in with your own account, sign out of the judge pass first. You won't be able to get back to this judge profile.">
+    <Screen art="hot" title="You're using a judge pass" intro="To try it as a normal user, leave the judge pass first and create an account. You won't be able to get back to this judge profile.">
       <Actions>
         <LinkButton href="/start">Continue as a judge</LinkButton>
-        <Button variant="outline" onClick={signOut}>Sign out</Button>
+        <Button variant="outline" onClick={signOut}>Leave and create an account</Button>
       </Actions>
     </Screen>
   );
@@ -33,7 +33,7 @@ function AuthForm() {
   const next = safeNext(params.get("next"));
   const [note, setNote] = useState(CALLBACK_ERRORS[params.get("error") ?? ""] ?? "");
   const [busy, setBusy] = useState(false);
-  const [judge, setJudge] = useState(false);
+  const session = useSession();
   const goNext = useGoNext();
   // The address holds the tab, so links can open either one and Next.js can't bring back an old choice.
   const mode = params.get("mode") ?? (next ? "signin" : "signup");
@@ -44,9 +44,13 @@ function AuthForm() {
     window.history.replaceState(null, "", `/auth?${query}`);
   };
 
+  // Someone who's already signed in goes on to their next step. If that session has ended, they get the form.
+  const signedIn = !!session && !session.judge;
+  const failed = params.has("error");
   useEffect(() => {
-    supabaseBrowser().auth.getSession().then(({ data }) => setJudge(!!data.session?.user.is_anonymous));
-  }, []);
+    if (signedIn && !busy && !failed) goNext(next).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the session changes; signing in below moves on by itself
+  }, [signedIn]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -90,9 +94,9 @@ function AuthForm() {
     }
   }
 
-  if (judge) return <JudgeNotice />;
+  if (session?.judge) return <JudgeNotice />;
   return (
-    <Screen back="/" fact={signup ? "plug" : "suspended"} title={signup ? "Create your account" : "Welcome back"}>
+    <Screen back="/" fact title={signup ? "Create your account" : "Welcome back"}>
       {googleEnabled && (
         <>
           <Button variant="outline" onClick={google} disabled={busy}>
