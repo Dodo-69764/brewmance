@@ -71,14 +71,14 @@ export function useSignOut() {
 /** My saved vibe profile, or null before the questions are done. Reading it never calls Gemma. */
 export const usePersonality = (userId?: string) =>
   useQuery({
-    queryKey: ["personality", userId],
+    queryKey: ["personality", userId, 2], // bump when the shape of Vibe changes, because browsers save a copy
     enabled: !!userId,
-    staleTime: Infinity,
+    staleTime: (q) => (q.state.data?.ready ? Infinity : 0), // an unfinished copy saved by the browser must not stick
     queryFn: async (): Promise<Vibe | null> => {
       const { data, error } = await supabaseBrowser()
-        .from("personalities").select("summary, traits").eq("user_id", userId!).maybeSingle();
+        .from("personalities").select("summary, traits, llm_model").eq("user_id", userId!).maybeSingle();
       if (error) throw new Error("We couldn't load your vibe profile.");
       const points = (data?.traits as { talking_points?: string[] } | undefined)?.talking_points;
-      return data && { summary: data.summary, talking_points: points ?? [] };
+      return data && { ready: data.llm_model !== "template", summary: data.summary, talking_points: points ?? [] };
     },
   });

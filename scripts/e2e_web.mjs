@@ -151,6 +151,8 @@ try {
     console.log("   ", JSON.stringify(r.json));
     const first = await saved();
     assert.notEqual(first.llm_model, "template", "Gemma answered");
+    assert.equal(r.json.ready, true);
+    assert.doesNotMatch(r.json.traits.talking_points.join(" "), /\bpack|for an hour/i, "talking points don't repeat the questions");
     assert.equal(JSON.parse(first.embedding).length, 768);
     await answer("briefcase", ["camera", "plant", "map", "novel", "umbrella"]);
     assert.equal((await complete()).status, 200);

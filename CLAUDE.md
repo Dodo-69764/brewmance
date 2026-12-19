@@ -34,7 +34,7 @@ apps/web/lib/supabase/   client.ts (browser) · server.ts (SSR) · admin.ts (ser
 apps/web/proxy.ts        session refresh + protected pages (Next.js 16's middleware)
 apps/web/lib/auth/       next-step.ts (the only place that routes people) · sign-in messages
 apps/web/lib/ml.ts       typed client for the ML service
-apps/web/lib/gemma.ts    Gemma calls (JSON + zod + one retry + template fallback)
+apps/web/lib/gemma.ts    Gemma calls (JSON + zod + retries within a time budget; returns null if Gemma is unavailable)
 apps/web/lib/matching/   run.ts (plumbing) · score.ts (placeholder, swap later)
 apps/web/lib/images/     resize.ts (canvas → WebP 1080 + 320)
 services/ml/app/         main.py · faces.py · text.py · auth.py

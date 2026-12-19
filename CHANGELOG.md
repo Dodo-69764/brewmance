@@ -11,7 +11,7 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - Face-match calibration, database type generation, deployment and end-to-end test scripts.
 - Sign-in: Google button, sign up/sign in tabs, reset password, a required 18+ and Terms checkbox, clear error messages, and draft Terms and Privacy pages.
 - People return to the page they asked for, or resume at the right sign-up step.
-- Vibe profiles: Gemma turns the answers into a short summary and three talking points, shown on the profile page. The prompt is a placeholder.
+- Vibe profiles: Gemma reads what the answers suggest about a person and writes a short summary and three questions a date could ask, shown on the profile page. If Gemma is busy, the app says so and offers a retry. The prompt is a placeholder.
 - Branch, version and commit rules, with automatic checks on GitHub.
 
 ### Security

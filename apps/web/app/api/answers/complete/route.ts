@@ -2,7 +2,7 @@ import { ApiError, must, requireUserId, route } from "@/lib/api";
 import { buildPersonality } from "@/lib/personality";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export const maxDuration = 120; // two Gemma attempts plus one embedding
+export const maxDuration = 120; // up to 60s of Gemma retries plus one embedding
 
 /** Safe to repeat. The mock payment and matching steps will be added here. */
 export const POST = route(async () => {

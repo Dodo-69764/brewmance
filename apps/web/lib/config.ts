@@ -14,5 +14,5 @@ export const config = {
   matchCooldownHours: num("MATCH_COOLDOWN_HOURS", 24),
   matchExpiryHours: num("MATCH_EXPIRY_HOURS", 48),
   gemmaModel: process.env.GEMMA_MODEL || "gemma-4-26b-a4b-it",
-  promptVersion: process.env.PROMPT_VERSION || "p0",
+  promptVersion: process.env.PROMPT_VERSION || "p1",
 };

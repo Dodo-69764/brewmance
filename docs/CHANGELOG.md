@@ -1,8 +1,16 @@
 # Docs changelog
 
-Docs version: v0.2.0 · Last updated: 2026-12-19
+Docs version: v0.3.0 · Last updated: 2026-12-19
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.3.0] - 2026-12-19
+
+### Changed
+- Vibe profiles interpret the answers as a set instead of listing them, and talking points are new questions (prompt `p1`).
+
+### Decided
+- If Gemma is unavailable, the app says so and offers a retry. It never shows made-up insights or uses them for matching.
 
 ## [0.2.0] - 2026-12-19
 

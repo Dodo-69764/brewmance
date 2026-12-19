@@ -1,6 +1,6 @@
 # 08 · Caching and images
 
-Docs version: v0.2.0 · Last updated: 2026-12-19
+Docs version: v0.3.0 · Last updated: 2026-12-19
 
 ## Images: sharp for users, small in storage
 Supabase's image transformations are a paid feature, so **all resizing happens in the browser before upload**.
@@ -24,6 +24,7 @@ A fresh signed URL has a new token every time, so the browser treats it as a new
 - `QueryClient` defaults: `staleTime: 5 min`, `gcTime: 24 h`.
 - **Persist** the cache to `localStorage` with `@tanstack/query-sync-storage-persister` + `PersistQueryClientProvider`, with a `buster` set to the app version.
 - Long-lived queries (`staleTime: Infinity`): `['me']`, `['personality']`, `['match','current']`, `['cities']`, `['questions']`.
+  A vibe profile that's still brewing is re-read from the database on each visit, so an unfinished copy never sticks.
 - **Invalidate on events, not timers.** Match accepted/rejected, booking confirmed and Realtime messages invalidate `['match','current']` / `['booking']`.
 - Realtime: subscribe to `matches` and `bookings` rows for the current user and call `queryClient.invalidateQueries` on change.
 - **Sign-out clears the cache** in memory and in `localStorage`. The cache is also dropped when a different person signs in (see `12-auth.md`).

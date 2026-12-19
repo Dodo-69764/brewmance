@@ -1,6 +1,6 @@
 # 11 · Open questions (for the algorithm and questions session)
 
-Docs version: v0.2.0 · Last updated: 2026-12-19
+Docs version: v0.3.0 · Last updated: 2026-12-19
 
 ## The differentiator (main agenda)
 1. **Quirky questions:** the final set (how many, which formats: pick-many like the briefcase, either/or, a first-date topic, a recent movie, scenarios). What does each question *measure*?

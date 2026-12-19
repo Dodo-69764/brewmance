@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.2.0 · Last updated: 2026-12-19
+Docs version: v0.3.0 · Last updated: 2026-12-19
 
 > ⏳ **The scoring algorithm and the quirky questions are deliberately NOT designed yet.** They set Brewmance apart and get a full session of their own. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
 
@@ -63,5 +63,8 @@ runMatching(userId, trigger):
 | `explainMatch` | both summaries | `{why_text, icebreakers:[3]}` | `matches` | never (once per match) |
 
 - Model: `GEMMA_MODEL` (e.g. `gemma-4-26b-a4b-it`) through the Google Gen AI SDK with `GEMINI_API_KEY`.
-- Ask for **JSON only**, validate with zod, retry once on invalid output, then fall back to a plain template. A template result is replaced the next time the answers are submitted.
+- Ask for **JSON only**, validate with zod, and retry once on invalid output.
+- The free tier is often overloaded (503) or rate-limited (429) for a few seconds. Keep retrying every 5 seconds, for up to 60 seconds.
+- **Never invent insights.** If Gemma still can't answer, save a placeholder row (`llm_model = 'template'`, no embedding) and show "Your vibe profile is still brewing" with a **Try again** button. Matching must skip people without an embedding.
+- **The vibe prompt (`PROMPT_VERSION` p1) reads the choices as a set.** For example, headphones + laptop + power bank suggest someone who enjoys their own company. It describes the person without listing their picks, and the talking points are new questions a date could ask, never the onboarding questions again. It's still a placeholder until the algorithm session.
 - The free tier is rate-limited: **never call Gemma on page load**, only on the events above.

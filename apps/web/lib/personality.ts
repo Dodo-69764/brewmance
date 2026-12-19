@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { ApiError, must } from "./api";
-import { cleanAnswer, type CleanAnswer } from "./answers";
+import { cleanAnswer } from "./answers";
 import { config } from "./config";
 import { gemmaJson } from "./gemma";
 import { embedText, MlUnavailable } from "./ml";
@@ -10,13 +10,23 @@ import { supabaseAdmin } from "./supabase/admin";
 
 // Placeholder prompt. The team designs the real one, with a trait schema, in the
 // algorithm session (docs/11). Bump PROMPT_VERSION whenever it changes.
-const PROMPT = `You write short "vibe profiles" for Brewmance, an app that sets up first dates at coffee shops.
-From one person's answers to playful questions, write how they come across.
+const PROMPT = `You write "vibe profiles" for Brewmance, an app that sets up first dates at coffee shops.
+You get one person's answers to playful questions. Work out what their choices say about them, the way a perceptive friend would.
+
+How to read the answers:
+- Look at the picks as a set. What do they have in common? What kind of trip did this person imagine, and is it just for them or for a group?
+- For example, headphones, a laptop and a power bank together suggest someone who enjoys their own company and likes being self-sufficient. Snacks for everyone, cards and a speaker suggest someone who brings people together.
+- If choices pull in different directions, that contrast is often the most interesting thing about them. Say it.
+- These are light guesses from a game. Be confident but kind, never clinical. Present quieter traits as strengths: someone who likes time alone isn't lonely or antisocial.
+
+Write:
+- "summary": 2 or 3 sentences in the second person ("You..."), under 400 characters. Describe the person, not their list: mention at most one item they picked, and only if it makes a point. Avoid lines that would suit anybody, such as "you know what you like" or "you're easy company".
+- "talking_points": exactly 3 questions a date could ask them, each natural, short and under 90 characters. Each must lead somewhere new that fits their personality. Never repeat the questions they were asked, never ask what they packed or why, and don't just hand their topic back to them.
+
 Rules:
-- "summary": 2 or 3 warm, specific sentences in the second person ("You..."), under 400 characters.
-- "talking_points": exactly 3 things they would enjoy talking about, each under 60 characters.
-- Use only what the answers suggest. Don't guess age, gender, religion, ethnicity, health, politics or income.
+- Use only what the answers suggest. Don't guess age, gender, religion, ethnicity, health, politics, job or income.
 - Leave out names, contact details and anything rude or sexual.
+- Use plain, warm English.
 Return only JSON: {"summary": string, "talking_points": [string, string, string]}`;
 
 const vibe = z.object({
@@ -27,15 +37,8 @@ type Vibe = z.infer<typeof vibe>;
 
 const TEMPLATE = "template";
 
-/** Used only when Gemma is unavailable. Replaced the next time the answers are submitted. */
-function template(answers: CleanAnswer[]): Vibe {
-  const picks = answers.filter((a) => Array.isArray(a.value)).flatMap((a) => a.labels);
-  const seen = picks.length ? ` You'd bring ${picks.slice(0, 3).join(", ").toLowerCase()} along for the ride.` : "";
-  return {
-    summary: `You know what you like and you're happy to share it.${seen} You'd make easy company over a coffee.`,
-    talking_points: ["What you'd pack for a mystery trip", "A topic you could talk about for an hour", "Your usual coffee order"],
-  };
-}
+/** Saved when Gemma is unavailable. We say so instead of inventing insights, and the profile page offers a retry. */
+const BREWING: Vibe = { summary: "Your vibe profile is still brewing.", talking_points: [] };
 
 /** Builds or reuses a user's vibe profile. Calls Gemma only if the answers or prompt changed. */
 export async function buildPersonality(userId: string) {
@@ -58,9 +61,12 @@ export async function buildPersonality(userId: string) {
     saved.llm_model !== TEMPLATE;
 
   let row = saved;
-  if (!row || !fresh) {
-    const made = await gemmaJson(vibe, PROMPT, answers.map((a) => ({ question: a.prompt, answer: a.labels })));
-    const { summary, talking_points } = made ?? template(answers);
+  let made: Vibe | null = null;
+  if (!fresh) made = await gemmaJson(vibe, PROMPT, answers.map((a) => ({ question: a.prompt, answer: a.labels })));
+  // If only the prompt changed and Gemma is down, the older real profile still fits these answers.
+  const keep = fresh || (!made && saved?.answers_hash === answers_hash && saved.llm_model !== TEMPLATE);
+  if (!row || !keep) {
+    const { summary, talking_points } = made ?? BREWING;
     // Saved before embedding, so a sleeping ML service never costs a second Gemma call.
     row = must(
       await db
@@ -80,7 +86,9 @@ export async function buildPersonality(userId: string) {
     )!;
   }
 
-  if (!row.embedding) {
+  const ready = row.llm_model !== TEMPLATE;
+  // Never embed the placeholder: matching would compare people on text that isn't about them.
+  if (ready && !row.embedding) {
     try {
       const { embedding, model } = await embedText(row.summary);
       must(
@@ -96,5 +104,5 @@ export async function buildPersonality(userId: string) {
       console.error("ML service:", e.message);
     }
   }
-  return { summary: row.summary, traits: row.traits };
+  return { ready, summary: row.summary, traits: row.traits };
 }

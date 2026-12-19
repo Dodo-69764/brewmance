@@ -29,7 +29,8 @@ export type PublicProfile = {
   is_demo: boolean;
   is_judge: boolean;
 };
-export type Vibe = { summary: string; talking_points: string[] };
+/** `ready` is false while Gemma hasn't managed to write the profile yet. */
+export type Vibe = { ready: boolean; summary: string; talking_points: string[] };
 export type Me = { profile: PublicProfile | null; photos: Photo[]; next: string };
 
 export const message = (e: unknown) =>
