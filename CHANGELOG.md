@@ -15,6 +15,7 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - The Line: a new look for every screen, with a train-line sign-up, a logo and an app icon.
 - The Guard, a coffee cup mascot with a conductor's cap and cupid's wings. He goes cold when nobody's around.
 - Friendly pages for errors and missing pages.
+- Landing page buttons tested at phone, tablet and desktop widths.
 - Branch, version and commit rules, with automatic checks on GitHub.
 
 ### Security

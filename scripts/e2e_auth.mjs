@@ -76,6 +76,17 @@ try {
     }
   });
 
+  await step("landing page buttons work at every width", async (page) => {
+    for (const width of [360, 390, 768, 1024, 1280, 1568, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const [name, path] of [["Get started", "/auth"], ["I have a judge pass", "/judge"], ["Brewmance", "/"]]) {
+        await page.goto("/");
+        await page.getByRole("link", { name }).click({ timeout: 3000 });
+        await at(page, path);
+      }
+    }
+  });
+
   const email = `e2e-${randomUUID()}@example.com`;
   await step("email sign-up needs the checkbox, then starts at basics", async (page) => {
     await page.goto("/auth");

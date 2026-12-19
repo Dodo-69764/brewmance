@@ -37,8 +37,8 @@ export default function Home() {
           <LinkButton href="/judge" variant="outline">I have a judge pass</LinkButton>
         </div>
 
-        {/* Two lines arrive from opposite sides, then travel together. */}
-        <div className="relative h-72 sm:h-80 lg:-mt-36">
+        {/* Two lines arrive from opposite sides, then travel together. The art overlaps the buttons on wide screens, so it must ignore clicks. */}
+        <div className="pointer-events-none relative h-72 sm:h-80 lg:-mt-36">
           <div aria-hidden className="absolute top-44 bottom-0 left-[37px] w-screen rounded-tl-[44px] border-t-[14px] border-l-[14px] border-green sm:top-52" />
           <div aria-hidden className="absolute top-56 right-[calc(100%-27px)] bottom-0 w-screen rounded-tr-[20px] border-t-[14px] border-r-[14px] border-signal sm:top-64" />
           <Guard cold={cold} className="absolute right-6 bottom-[calc(100%-11.2rem)] w-32 sm:bottom-[calc(100%-13.2rem)] sm:w-40 lg:right-0 lg:w-60" />
