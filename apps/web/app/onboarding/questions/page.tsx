@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Guard } from "@/components/guard";
 import { Alert, Button, control, Loading, Screen } from "@/components/ui";
 import { MAX_TEXT } from "@/lib/answers";
 import { api, message } from "@/lib/fetcher";
@@ -55,7 +56,7 @@ function QuestionInput({ q, value, onChange }: { q: Question; value?: Json; onCh
           const on = picked.includes(o.id);
           return (
             <button key={o.id} type="button" aria-pressed={on} disabled={!on && q.kind === "pick_many" && picked.length >= max} onClick={() => toggle(o.id)}
-              className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-40 ${on ? "border-espresso bg-espresso text-cream" : "border-latte bg-foam text-ink hover:bg-oat/50"}`}>
+              className={`min-h-11 rounded-lg border px-4 text-base font-semibold transition-colors disabled:opacity-40 ${on ? "border-green bg-green text-white" : "border-steel bg-foam text-ink hover:bg-mist/50"}`}>
               {o.emoji && <span aria-hidden>{o.emoji} </span>}{o.label}
             </button>
           );
@@ -107,12 +108,22 @@ export default function QuestionsPage() {
     }
   }
 
+  if (busy && last) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-5 text-center" role="status">
+        <Guard pose="brewing" className="w-80" />
+        <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-espresso">Reading your vibe…</h1>
+        <p className="mt-2 text-lg text-mocha">Good coffee takes a moment. This can take up to a minute.</p>
+      </main>
+    );
+  }
+
   return (
     <Screen step={4} title={q.prompt} intro={`Question ${index + 1} of ${questions.length}`}>
       <QuestionInput key={q.id} q={q} value={value} onChange={(v) => setEdits({ ...edits, [q.id]: v })} />
       {problem && <Alert>{problem}</Alert>}
       <div className="mt-auto space-y-3">
-        <Button onClick={save} disabled={busy || !isAnswered(q, value)}>{busy ? (last ? "Reading your vibe…" : "Saving…") : last ? "Finish" : "Next"}</Button>
+        <Button onClick={save} disabled={busy || !isAnswered(q, value)}>{busy ? "Saving…" : last ? "Finish" : "Next"}</Button>
         {index > 0 && <Button variant="quiet" onClick={() => setIndex(index - 1)}>Back</Button>}
       </div>
     </Screen>

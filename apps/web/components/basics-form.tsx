@@ -81,7 +81,7 @@ export function BasicsForm({ submitLabel, onSubmit, askTerms, children }: {
           {cities.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </Field>
-      <p className="rounded-xl bg-oat/50 px-4 py-3 text-sm">
+      <p className="rounded-lg bg-mist/50 px-4 py-3 text-sm">
         Check these carefully. Your date of birth, gender, who you&apos;re looking for and city can&apos;t be changed later.
       </p>
       {askTerms && <TermsCheckbox />}

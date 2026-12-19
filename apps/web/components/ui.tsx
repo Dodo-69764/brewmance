@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { Guard, type Pose } from "./guard";
+import { StepLine } from "./step-line";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 const base =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-6 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 const variants = {
-  primary: "bg-rose text-white hover:bg-[#a2344c]",
-  outline: "border border-espresso/30 text-espresso hover:bg-oat/50",
+  primary: "bg-signal text-white hover:bg-[#a5151e]",
+  outline: "border border-espresso/30 text-espresso hover:bg-mist/50",
   quiet: "text-mocha underline-offset-4 hover:underline",
 };
 type Variant = keyof typeof variants;
@@ -20,7 +22,7 @@ export const LinkButton = ({ variant = "primary", className, ...p }: ComponentPr
 );
 
 export const control =
-  "min-h-12 w-full rounded-xl border border-latte bg-foam px-4 text-base text-ink placeholder:text-mocha/70";
+  "min-h-12 w-full rounded-lg border border-steel bg-foam px-4 text-base text-ink placeholder:text-mocha/70";
 
 export function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
@@ -28,38 +30,35 @@ export function Field({ label, error, hint, children }: { label: string; error?:
       <span className="text-sm font-medium text-espresso">{label}</span>
       {children}
       {hint && <span className="block text-sm text-mocha">{hint}</span>}
-      {error && <span className="block text-sm text-rose">{error}</span>}
+      {error && <span className="block text-sm text-signal">{error}</span>}
     </label>
   );
 }
 
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-xl border border-rose/30 bg-blush px-4 py-3 text-sm text-ink">
+    <p role="alert" className="rounded-lg border border-signal/30 bg-signal-soft px-4 py-3 text-sm text-ink">
       {children}
     </p>
   );
 }
 
-export const Wordmark = () => (
-  <Link href="/" className="font-display text-xl font-semibold text-espresso">
-    <span aria-hidden>☕</span> Brewmance
+export const Wordmark = ({ plain }: { plain?: boolean }) => (
+  <Link href="/" className="inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-espresso">
+    {!plain && <Guard className="w-10" />} Brewmance
   </Link>
 );
 
-export function Screen({ title, intro, step, children }: { title: string; intro?: ReactNode; step?: number; children?: ReactNode }) {
+/** `art` shows the Guard above the title, for screens with little else on them. */
+export function Screen({ title, intro, step, art, children }: { title: string; intro?: ReactNode; step?: number; art?: Pose; children?: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-6">
       <header className="flex items-center justify-between">
-        <Wordmark />
-        {step && <span className="text-sm text-mocha">Step {step} of 4</span>}
+        <Wordmark plain={!!step} /* the Guard is already on the line below */ />
       </header>
-      {step && (
-        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-oat" aria-hidden>
-          <div className="h-full rounded-full bg-rose" style={{ width: `${step * 25}%` }} />
-        </div>
-      )}
-      <h1 className="mt-8 font-display text-3xl font-semibold text-balance text-espresso">{title}</h1>
+      {step && <StepLine step={step} />}
+      {art && <Guard pose={art} className={`mx-auto mt-8 ${art === "hot" ? "w-40" : "w-72"}`} />}
+      <h1 className="mt-6 font-display text-4xl leading-tight font-extrabold tracking-tight text-balance text-espresso">{title}</h1>
       {intro && <p className="mt-2 text-mocha">{intro}</p>}
       <div className="mt-6 flex flex-1 flex-col gap-5">{children}</div>
     </main>
@@ -71,11 +70,15 @@ export function Loading({ error, retry }: { error?: unknown; retry?: () => void 
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-5 text-mocha">
       {error ? (
         <>
+          <Guard pose="sorry" className="w-64" />
           <Alert>{error instanceof Error ? error.message : "Something went wrong."}</Alert>
           {retry && <Button variant="outline" onClick={() => retry()}>Try again</Button>}
         </>
       ) : (
-        <p role="status">Brewing…</p>
+        <>
+          <Guard pose="brewing" className="w-64" />
+          <p role="status">Brewing…</p>
+        </>
       )}
     </main>
   );

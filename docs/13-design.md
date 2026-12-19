@@ -1,0 +1,46 @@
+# 13 · Design: The Line
+
+Docs version: v0.4.0 · Last updated: 2026-12-19
+
+## The idea
+Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
+
+- **Red is you, green is your match.** The lines arrive from opposite sides and end at one cup of coffee.
+- **Keep the train theme in the visuals.** Buttons say what they do ("Sign in", not "Board now").
+
+## Colours and type
+Set in `apps/web/app/globals.css`.
+
+| Name | Value | Use |
+|---|---|---|
+| `milk` | `#f3f7f5` | Page background |
+| `foam` | `#ffffff` | Cards and inputs |
+| `mist` | `#d5e0db` | Dividers, inactive track |
+| `steel` | `#7b8f86` | Input borders |
+| `espresso` | `#2b1710` | Headings and outlines |
+| `mocha` | `#57463d` | Secondary text |
+| `signal` | `#c81e28` | Main buttons, your line |
+| `green` | `#0a6b57` | Your match's line, selected answers, vibe card |
+| `brew`, `brew-dark` | `#c98b4b`, `#8a4b22` | Steam and coffee |
+
+Type is **Overpass**, based on road and station signs. Headings are extra bold.
+
+## The Guard (mascot)
+A coffee cup with a train conductor's cap, and cupid's wings for Team Cupid. Drawn in code in `components/guard.tsx`.
+
+![The Guard's poses](brand/guard-poses.png)
+
+| Pose | When |
+|---|---|
+| `hot` | Everyday: landing page, sign-up line, logo |
+| `hot` + `cold` | Nobody has touched the page for **30 seconds**. The coffee goes cold, and any movement warms it up |
+| `brewing` | Loading, checking the selfie, and Gemma reading the answers |
+| `match` | A match was found. Drawn and ready, but not used yet because matching isn't built |
+| `sorry` | Errors, or a selfie that didn't match |
+| `looking` | Empty and coming-soon screens, and page not found |
+
+- He's decorative and hidden from screen readers, so the text must always say what's happening.
+- He stays still for people who turn off animations on their device.
+
+## Brand files
+`docs/brand/`: `app-icon-1024.png`, `logo-light.png`, `logo-green.png`, `logo-dark.png` and `guard-poses.png`. The app uses `app/icon.svg` and `app/apple-icon.png`.

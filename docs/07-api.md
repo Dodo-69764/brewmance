@@ -1,6 +1,6 @@
 # 07 · API
 
-Docs version: v0.3.0 · Last updated: 2026-12-19
+Docs version: v0.4.0 · Last updated: 2026-12-19
 
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).

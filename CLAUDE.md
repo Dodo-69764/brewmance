@@ -42,7 +42,7 @@ scripts/                 calibrate_threshold.py · seed_demo.(ts|py)
 ```
 
 ## Conventions
-- Mobile-first UI with a warm coffee palette (cream, espresso brown, a rose accent). Keep it clean; the final design comes later.
+- Mobile-first UI in the "The Line" look (`docs/13-design.md`): use its colour names and the Guard's poses (`components/guard.tsx`). Keep button labels plain.
 - Server code validates all input with zod. Return `{ error }` with the right HTTP status.
 - Small commits with clear messages (`feat(web): photo upload with client resize`). The commit history is part of the judges' proof that work started inside the window.
 - Config values (`FACE_MATCH_THRESHOLD`, `AGE_TOLERANCE_YEARS`, `MATCH_MIN_SCORE`, `MATCH_COOLDOWN_HOURS`, `GEMMA_MODEL`, `PROMPT_VERSION`) come from env, with defaults in `lib/config.ts`.

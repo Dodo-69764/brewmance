@@ -1,6 +1,6 @@
 # 01 · Product
 
-Docs version: v0.3.0 · Last updated: 2026-12-19
+Docs version: v0.4.0 · Last updated: 2026-12-19
 
 ## One-liner
 **Brewmance: AI matchmaking that sets up first dates at local coffee spots.**
@@ -44,6 +44,8 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 | Post-date feedback | "Went well / didn't go well". Didn't go well → back to the pool + rematch |
 | Mock payments | PKR 300 sign-up and PKR 50 per new match. Buttons only, nothing is charged |
 | Demo mode | Seeded demo profiles clearly tagged **Demo profile**. Judge pass skips verification |
+
+The app's look and its mascot, the Guard, are described in `13-design.md`.
 
 ### Planned next (decided, not built yet)
 | Feature | Notes |

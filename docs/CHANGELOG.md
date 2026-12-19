@@ -1,8 +1,17 @@
 # Docs changelog
 
-Docs version: v0.3.0 · Last updated: 2026-12-19
+Docs version: v0.4.0 · Last updated: 2026-12-19
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.4.0] - 2026-12-19
+
+### Added
+- `13-design.md`: The Line look, colours, type, the Guard mascot and brand files.
+
+### Decided
+- The app uses The Line look, with the Guard as its mascot: a coffee cup with a conductor's cap and cupid's wings.
+- After 30 seconds without activity, the Guard's coffee goes cold.
 
 ## [0.3.0] - 2026-12-19
 

@@ -57,6 +57,8 @@ brewmance/
 │   ├── 10-build-plan.md       # Tonight's tasks, team split, proof-of-start video
 │   ├── 11-open-questions.md   # To settle in the algorithm/questions session
 │   ├── 12-auth.md             # Sign-in, routing and dashboard settings
+│   ├── 13-design.md           # The Line look and the Guard mascot
+│   ├── brand/                 # Logo, app icon and mascot images
 │   ├── CHANGELOG.md           # What changed in each docs version
 │   └── diagrams.html          # Every diagram rendered in one page (open in a browser)
 ├── supabase/

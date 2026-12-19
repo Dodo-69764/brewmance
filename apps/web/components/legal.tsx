@@ -4,7 +4,7 @@ export const Legal = ({ title, sections }: { title: string; sections: [string, s
   <Screen title={title} intro="Draft for the Banao Express competition. It will be reviewed before a public launch.">
     {sections.map(([heading, text]) => (
       <section key={heading}>
-        <h2 className="font-semibold text-espresso">{heading}</h2>
+        <h2 className="text-xl font-bold text-espresso">{heading}</h2>
         <p className="mt-1 text-mocha">{text}</p>
       </section>
     ))}

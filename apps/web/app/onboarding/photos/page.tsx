@@ -76,15 +76,15 @@ export default function PhotosPage() {
         {photos.map((p) => (
           <li key={p.id} className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- avoids the image optimisation quota (docs/08) */}
-            <img src={p.url} alt={`Your photo ${p.position}`} className="aspect-[3/4] w-full rounded-xl object-cover" />
+            <img src={p.url} alt={`Your photo ${p.position}`} className="aspect-[3/4] w-full rounded-lg object-cover" />
             <button type="button" disabled={busy} onClick={() => remove(p.id)} aria-label={`Remove photo ${p.position}`} className="absolute top-1 right-1 grid size-11 place-items-center disabled:opacity-50">
-              <span className="grid size-8 place-items-center rounded-full bg-espresso/85 text-cream" aria-hidden>✕</span>
+              <span className="grid size-8 place-items-center rounded-full bg-espresso/85 text-milk" aria-hidden>✕</span>
             </button>
           </li>
         ))}
         {photos.length < MAX_PHOTOS && (
           <li>
-            <button type="button" disabled={busy} onClick={() => input.current?.click()} className="grid aspect-[3/4] w-full place-items-center rounded-xl border-2 border-dashed border-latte text-sm font-medium text-mocha hover:bg-oat/40 disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={() => input.current?.click()} className="grid aspect-[3/4] w-full place-items-center rounded-lg border-2 border-dashed border-steel bg-foam text-sm font-bold text-mocha hover:bg-mist/40 disabled:opacity-50">
               + Add photo
             </button>
           </li>

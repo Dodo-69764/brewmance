@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.3.0 · Last updated: 2026-12-19
+Docs version: v0.4.0 · Last updated: 2026-12-19
 
 > ⏳ **The scoring algorithm and the quirky questions are deliberately NOT designed yet.** They set Brewmance apart and get a full session of their own. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
 

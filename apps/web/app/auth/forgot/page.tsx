@@ -27,7 +27,7 @@ function ForgotForm() {
 
   if (sent)
     return (
-      <Screen title="Check your email" intro="If there's an account with that address, we've sent a link to reset your password. Open it in this browser.">
+      <Screen art="hot" title="Check your email" intro="If there's an account with that address, we've sent a link to reset your password. Open it in this browser.">
         <LinkButton href="/auth" variant="outline" className="mt-auto">Back to sign in</LinkButton>
       </Screen>
     );

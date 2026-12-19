@@ -1,17 +1,20 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-cream: #fbf6ee;
-  --color-foam: #fffdf9;
-  --color-oat: #eadcc8;
-  --color-latte: #c8a27a;
-  --color-espresso: #3b2418;
-  --color-ink: #2a1c14;
-  --color-mocha: #6b5040;
-  --color-rose: #b93f59;
-  --color-blush: #fbeff2;
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-fraunces);
+  --color-milk: #f3f7f5;
+  --color-foam: #ffffff;
+  --color-mist: #d5e0db;
+  --color-steel: #7b8f86;
+  --color-espresso: #2b1710;
+  --color-ink: #2b1710;
+  --color-mocha: #57463d;
+  --color-signal: #c81e28;
+  --color-signal-soft: #fdecec;
+  --color-green: #0a6b57;
+  --color-brew: #c98b4b;
+  --color-brew-dark: #8a4b22;
+  --font-sans: var(--font-overpass);
+  --font-display: var(--font-overpass);
 }
 
 :root {
@@ -19,12 +22,49 @@
 }
 
 body {
-  background: var(--color-cream);
+  background: var(--color-milk);
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-rose);
+  outline: 2px solid var(--color-signal);
   outline-offset: 2px;
 }
+
+::selection {
+  background: var(--color-green);
+  color: #fff;
+}
+
+/* The Guard. Coffee cools slowly and warms up quickly. */
+.guard-cup { fill: #fff; }
+.guard-cup-line { stroke: #fff; }
+.guard-coffee { fill: var(--color-brew-dark); }
+.guard-cup, .guard-cup-line, .guard-coffee, .guard-hot, .guard-chill { transition: fill 0.4s, stroke 0.4s, opacity 0.4s; }
+.guard-chill { opacity: 0; }
+.guard-cold .guard-cup { fill: #cfe4f0; }
+.guard-cold .guard-cup-line { stroke: #cfe4f0; }
+.guard-cold .guard-coffee { fill: #6e5a4e; }
+.guard-cold .guard-hot { opacity: 0; }
+.guard-cold .guard-chill { opacity: 1; }
+.guard-cold :is(.guard-cup, .guard-cup-line, .guard-coffee, .guard-hot, .guard-chill) { transition-duration: 1.6s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .guard-steam { transform-origin: 146px 96px; animation: guard-steam 3.2s ease-in-out infinite; }
+  .guard-eyes { animation: guard-blink 5s infinite; }
+  .guard-wing { transform-origin: 60px 146px; animation: guard-flap 4s ease-in-out infinite; }
+  .guard-match .guard-wing { animation-duration: 0.5s; }
+  .guard-match .guard-body { animation: guard-hover 1.6s ease-in-out infinite; }
+  .guard-hand { transform-origin: 36px 218px; animation: guard-spin 6s linear infinite; }
+  .guard-look { animation: guard-look 5s ease-in-out infinite; }
+  .guard-cold .guard-wing { animation: none; }
+  .guard-cold .guard-body { animation: guard-shiver 0.16s linear 1.2s 14 alternate; }
+}
+@keyframes guard-steam { 50% { transform: translateY(-5px) scale(1.06, 0.97) rotate(3deg); } }
+@keyframes guard-blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.1); } }
+@keyframes guard-flap { 50% { transform: rotate(-7deg); } }
+@keyframes guard-hover { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(-14px); } }
+@keyframes guard-spin { to { transform: rotate(360deg); } }
+@keyframes guard-look { 0%, 35% { transform: translateX(-4px); } 50%, 85% { transform: translateX(4px); } 100% { transform: translateX(-4px); } }
+@keyframes guard-shiver { from { transform: translateX(-2px); } to { transform: translateX(2px); } }

@@ -13,13 +13,13 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "true";
 
 const Divider = () => (
-  <div className="flex items-center gap-3 text-sm text-mocha before:h-px before:flex-1 before:bg-oat after:h-px after:flex-1 after:bg-oat">or</div>
+  <div className="flex items-center gap-3 text-sm text-mocha before:h-px before:flex-1 before:bg-mist after:h-px after:flex-1 after:bg-mist">or</div>
 );
 
 function JudgeNotice() {
   const signOut = useSignOut();
   return (
-    <Screen title="You're using a judge pass" intro="To sign in with your own account, sign out of the judge pass first. You won't be able to get back to this judge profile.">
+    <Screen art="hot" title="You're using a judge pass" intro="To sign in with your own account, sign out of the judge pass first. You won't be able to get back to this judge profile.">
       <div className="mt-auto space-y-3">
         <LinkButton href="/start">Continue as a judge</LinkButton>
         <Button variant="outline" onClick={signOut}>Sign out</Button>
@@ -101,10 +101,10 @@ function AuthForm() {
           <Divider />
         </>
       )}
-      <div className="grid grid-cols-2 rounded-full bg-oat/60 p-1" role="group" aria-label="Sign up or sign in">
+      <div className="grid grid-cols-2 rounded-lg bg-mist/60 p-1" role="group" aria-label="Sign up or sign in">
         {(["signup", "signin"] as const).map((m) => (
           <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setNote(""); }}
-            className={`min-h-11 rounded-full text-sm font-semibold ${mode === m ? "bg-foam text-espresso shadow-sm" : "text-mocha"}`}>
+            className={`min-h-11 rounded-md text-sm font-bold ${mode === m ? "bg-espresso text-white" : "text-mocha"}`}>
             {m === "signup" ? "Sign up" : "Sign in"}
           </button>
         ))}

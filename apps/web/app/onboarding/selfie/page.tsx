@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Guard } from "@/components/guard";
 import { Badges } from "@/components/profile-card";
 import { Alert, Button, LinkButton, Loading, Screen } from "@/components/ui";
 import { api, message } from "@/lib/fetcher";
@@ -100,7 +101,7 @@ export default function SelfiePage() {
 
   if (result) {
     return (
-      <Screen step={3} title={result.photo_badge ? "It's really you" : "That didn't quite match"}>
+      <Screen step={3} art={result.photo_badge ? undefined : "sorry"} title={result.photo_badge ? "It's really you" : "That didn't quite match"}>
         <Badges photo={result.photo_badge} age={result.age_badge} />
         <p>Your selfie matched {result.photos_matched} of your {result.photos_total} photos.</p>
         {!result.photo_badge && <p className="text-mocha">We need at least 2 matches. Retake your selfie in good light, or use clearer photos.</p>}
@@ -123,10 +124,15 @@ export default function SelfiePage() {
 
   return (
     <Screen step={3} title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-espresso">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-espresso">
         <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-[16%] inset-y-[12%] rounded-[50%] border-2 border-dashed border-cream/70" />
-        {busy && <p role="status" className="absolute inset-0 grid place-items-center bg-espresso/70 text-cream">Checking your selfie…</p>}
+        <div aria-hidden className="pointer-events-none absolute inset-x-[16%] inset-y-[12%] rounded-[50%] border-2 border-dashed border-milk/70" />
+        {busy && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-milk/90 font-bold text-espresso">
+            <Guard pose="brewing" className="w-56" />
+            <p role="status">Checking your selfie…</p>
+          </div>
+        )}
       </div>
       <p className="text-sm text-mocha">We also ask for your location once, to confirm your city. Only the city name is saved.</p>
       {problem && <Alert>{problem}</Alert>}
