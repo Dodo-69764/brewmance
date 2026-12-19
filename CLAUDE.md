@@ -15,6 +15,11 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 10. **Demo profiles** (`is_demo`) always show a visible "Demo profile · created by Team Cupid 2.0" tag. Use illustrated avatars, never real people's photos.
 11. **Don't invent the matching algorithm or the quirky question content.** Use the placeholder cosine scoring and the two placeholder questions. The team designs these separately. Make them easy to swap (`lib/matching/score.ts`, `question_bank` table).
 12. **Payments are mocked.** No payment SDKs.
+13. **Docs always match the app.** Any change to features, flows, schema, routes, env vars or decisions updates the docs **in the same commit**:
+    - the relevant `docs/*.md` files and their Mermaid diagrams, then run `python scripts/build_diagrams.py . https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js docs/diagrams.html`
+    - `README.md` and this file if the stack, setup steps or rules change, and `.env.example` if env vars change
+    - `docs/CHANGELOG.md` and the docs version, as described in `CONTRIBUTING.md`
+    - new SQL goes in a **new** migration file. Never edit one that has been applied
 
 ## Stack
 - `apps/web`: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, `@supabase/ssr`, `@supabase/supabase-js`, `@tanstack/react-query` (+ persister), `zod`, `@google/genai` (server only). Use the current stable versions.

@@ -1,5 +1,7 @@
 # 07 · API
 
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
 
@@ -59,6 +61,6 @@ Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed 
 | `/onboarding/pay` | Mock PKR 300 |
 | `/match` | Match card / waiting pool / cooldown countdown |
 | `/match/feedback` | "Why didn't you like them?" |
-| `/booking` | Café + slot picker, confirm, voucher |
+| `/booking` | Café + slot picker, confirm, voucher. Planned: Leaflet map with café cards and coupons |
 | `/date/feedback` | "How did it go?" |
 | `/me` | Own profile, badges, vibe profile ("how Brewmance sees you") |

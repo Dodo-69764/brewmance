@@ -1,6 +1,8 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-The full SQL is in `supabase/migrations/0001_init.sql`. It has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
+The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
 ## Golden rule: nothing is lost, nothing is done twice
 Every expensive result is saved **the first time** it's computed, **next to the input it came from**:
@@ -31,6 +33,8 @@ erDiagram
     CAFES ||--o{ CAFE_SLOTS : "cafe_id"
     CAFE_SLOTS ||--o{ BOOKINGS : "slot_id"
     PROFILES ||--o{ PAYMENTS : "user_id"
+    BOOKINGS ||--o{ SAFETY_CHECKINS : "booking_id (planned)"
+    PROFILES ||--o{ SAFETY_CHECKINS : "user_id (planned)"
 
     PROFILES {
         uuid id PK
@@ -118,8 +122,20 @@ erDiagram
         uuid id PK
         text name
         smallint city_id FK
-        smallint discount_percent
+        smallint discount_percent "replaced by coupon_pkr"
         bool is_placeholder
+        float lat "planned in 0003"
+        float lng "planned in 0003"
+        text image_url "planned in 0003"
+        jsonb opening_hours "planned in 0003"
+        int coupon_pkr "planned in 0003"
+        text coupon_terms "planned in 0003"
+    }
+    SAFETY_CHECKINS {
+        uuid booking_id PK "planned in 0004"
+        uuid user_id PK "planned in 0004"
+        text status "planned in 0004"
+        timestamptz created_at "planned in 0004"
     }
     CAFE_SLOTS {
         uuid id PK
@@ -146,6 +162,23 @@ erDiagram
 ```
 
 (`judge_passes` stands alone: `code`, `label`, `uses_left`, `expires_at`. Only the server can see it.)
+
+## Planned migrations (not applied)
+The numbers start at `0003` because `0002` is already in use.
+
+**`0003`: café map and coupons.** Adds to `cafes`:
+
+| Column | Type | Use |
+|---|---|---|
+| `lat`, `lng` | double precision | Map pin. These are café locations, never users' locations |
+| `image_url` | text | Card photo. Generic placeholders for now |
+| `opening_hours` | jsonb | Hours for each day |
+| `coupon_pkr` | int | Flat amount off, e.g. 500, 1000 or 1500 |
+| `coupon_terms` | text | Short conditions |
+
+`coupon_pkr` replaces `discount_percent`.
+
+**`0004`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
 
 ## Table notes
 

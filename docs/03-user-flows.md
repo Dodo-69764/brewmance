@@ -1,5 +1,7 @@
 # 03 · User flows
 
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
 ## 1. Full journey (overview)
 
 ```mermaid
@@ -121,6 +123,8 @@ sequenceDiagram
     Note over A,Bp: Demo profiles auto-confirm so judges can see the full flow
 ```
 
+> **Planned:** step 1 becomes a map of café pins. Tapping one shows its details and coupon before picking a slot (see `01-product.md`).
+
 ## 5. Matching triggers (when matching runs)
 
 ```mermaid
@@ -163,3 +167,21 @@ flowchart TD
 ```
 
 After sign-up is finished, `?next=` takes people back to the page they first asked for. See `12-auth.md`.
+
+## 7. Safety check-in (planned, not built)
+
+```mermaid
+flowchart TD
+    B(["Booking confirmed"]) --> D["Date starts at the café"]
+    D --> Q["Partway through, the app asks<br/>each person: 'All good?'"]
+    Q -- "Yes" --> OK(["Saved as ok"])
+    Q -- "No" --> H["Saved as not_ok"]
+    Q -- "No answer" --> N["Saved as no_answer<br/>reminder shown in the app"]
+    H --> S["Offer to share with a trusted contact"]
+    N --> S
+    S --> W["Share sheet or WhatsApp link, prepared with<br/>café, time and match's first name"]
+    W --> U(["The user picks the contact<br/>and sends it themselves"])
+```
+
+- The other person is never told how someone answered.
+- The app only prepares the message. It doesn't send anything or save the contact.

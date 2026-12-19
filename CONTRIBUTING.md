@@ -20,6 +20,12 @@ We use [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 
 Tags are annotated with a short description. Never move or reuse a tag. Keep the version in `apps/web/package.json` in step.
 
+### Docs version
+The docs have their own version, separate from the app's. Update it in the same commit as the change.
+- **MINOR** for new features or decisions, **PATCH** for corrections.
+- Update the version line under the title of every file in `docs/`, and add an entry to `docs/CHANGELOG.md`.
+- Tag it `docs-vX.Y.Z`. Files are edited in place, and git keeps the history.
+
 ## Commits
 Every commit has a typed summary and a short description of what it adds, changes or fixes:
 

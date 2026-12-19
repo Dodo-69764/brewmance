@@ -1,5 +1,7 @@
 # 12 · Sign-in
 
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
 ## Ways to sign in
 | Method | How it works | Notes |
 |---|---|---|

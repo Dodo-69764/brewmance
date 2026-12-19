@@ -1,5 +1,7 @@
 # 11 · Open questions (for the algorithm and questions session)
 
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
 ## The differentiator (main agenda)
 1. **Quirky questions:** the final set (how many, which formats: pick-many like the briefcase, either/or, a first-date topic, a recent movie, scenarios). What does each question *measure*?
 2. **Answers → personality:** the Gemma prompt and the exact JSON trait schema. Which traits matter for a first date?
@@ -16,7 +18,8 @@
 11. Match expiry: is 48 h to accept right?
 12. **No in-app chat** (just slot picking + icebreakers) — confirm. It's simpler and supports the safety pitch.
 13. After a good date (`dating`), can a user ask for a new match right away?
-14. Real partner cafés for the demo, or keep the placeholders?
+14. Real partner cafés for the demo, or keep the placeholders? Either way the map needs a location, hours and coupon amount for each one.
 15. **Reset emails:** which domain and free SMTP service do we use? The built-in mailer only reaches our own team.
 16. Who reviews the Terms and Privacy drafts before a public launch?
 17. How does a user learn about a new match: in-app only (Realtime), or email too?
+18. **Safety check-in:** how long after the slot starts does it ask, and how long before it counts as no answer? Without push notifications, people only see it while the app is open.

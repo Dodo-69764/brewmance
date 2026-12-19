@@ -4,7 +4,7 @@
 
 Built by **Team Cupid 2.0** for the **Banao Express** 72-hour coding competition.
 
-Brewmance gives each user **one match at a time**. Matches come from AI-read personality answers, not from swiping. When both people accept, they pick a time slot at a partner café and meet for coffee in a safe, public place, with a discount voucher.
+Brewmance gives each user **one match at a time**. Matches come from AI-read personality answers, not from swiping. When both people accept, they pick a time slot at a partner café and meet for coffee in a safe, public place, with a coupon for money off.
 
 > **Why one match at a time?** In Pakistan, apps like Bumble and Muzz have far more men than women. Women get flooded and men get ignored. Giving everyone one match at a time removes that imbalance.
 
@@ -57,6 +57,7 @@ brewmance/
 │   ├── 10-build-plan.md       # Tonight's tasks, team split, proof-of-start video
 │   ├── 11-open-questions.md   # To settle in the algorithm/questions session
 │   ├── 12-auth.md             # Sign-in, routing and dashboard settings
+│   ├── CHANGELOG.md           # What changed in each docs version
 │   └── diagrams.html          # Every diagram rendered in one page (open in a browser)
 ├── supabase/
 │   └── migrations/            # 0001_init.sql, then follow-ups

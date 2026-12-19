@@ -200,7 +200,18 @@
     NS -- &quot;waiting, matched, on_cooldown&quot; --&gt; S5[&quot;/match&quot;]
     NS -- &quot;dating&quot; --&gt; S6[&quot;/me&quot;]
 </pre></section>
-<section class="card"><div class="eyebrow">04 · Database (Supabase Postgres + pgvector)</div><h2>ER diagram</h2><pre class="mermaid" id="d9">erDiagram
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>7. Safety check-in (planned, not built)</h2><pre class="mermaid" id="d9">flowchart TD
+    B([&quot;Booking confirmed&quot;]) --&gt; D[&quot;Date starts at the café&quot;]
+    D --&gt; Q[&quot;Partway through, the app asks&lt;br/&gt;each person: &#x27;All good?&#x27;&quot;]
+    Q -- &quot;Yes&quot; --&gt; OK([&quot;Saved as ok&quot;])
+    Q -- &quot;No&quot; --&gt; H[&quot;Saved as not_ok&quot;]
+    Q -- &quot;No answer&quot; --&gt; N[&quot;Saved as no_answer&lt;br/&gt;reminder shown in the app&quot;]
+    H --&gt; S[&quot;Offer to share with a trusted contact&quot;]
+    N --&gt; S
+    S --&gt; W[&quot;Share sheet or WhatsApp link, prepared with&lt;br/&gt;café, time and match&#x27;s first name&quot;]
+    W --&gt; U([&quot;The user picks the contact&lt;br/&gt;and sends it themselves&quot;])
+</pre></section>
+<section class="card"><div class="eyebrow">04 · Database (Supabase Postgres + pgvector)</div><h2>ER diagram</h2><pre class="mermaid" id="d10">erDiagram
     AUTH_USERS ||--|| PROFILES : &quot;id&quot;
     CITIES ||--o{ PROFILES : &quot;city_id&quot;
     CITIES ||--o{ CAFES : &quot;city_id&quot;
@@ -215,6 +226,8 @@
     CAFES ||--o{ CAFE_SLOTS : &quot;cafe_id&quot;
     CAFE_SLOTS ||--o{ BOOKINGS : &quot;slot_id&quot;
     PROFILES ||--o{ PAYMENTS : &quot;user_id&quot;
+    BOOKINGS ||--o{ SAFETY_CHECKINS : &quot;booking_id (planned)&quot;
+    PROFILES ||--o{ SAFETY_CHECKINS : &quot;user_id (planned)&quot;
 
     PROFILES {
         uuid id PK
@@ -302,8 +315,20 @@
         uuid id PK
         text name
         smallint city_id FK
-        smallint discount_percent
+        smallint discount_percent &quot;replaced by coupon_pkr&quot;
         bool is_placeholder
+        float lat &quot;planned in 0003&quot;
+        float lng &quot;planned in 0003&quot;
+        text image_url &quot;planned in 0003&quot;
+        jsonb opening_hours &quot;planned in 0003&quot;
+        int coupon_pkr &quot;planned in 0003&quot;
+        text coupon_terms &quot;planned in 0003&quot;
+    }
+    SAFETY_CHECKINS {
+        uuid booking_id PK &quot;planned in 0004&quot;
+        uuid user_id PK &quot;planned in 0004&quot;
+        text status &quot;planned in 0004&quot;
+        timestamptz created_at &quot;planned in 0004&quot;
     }
     CAFE_SLOTS {
         uuid id PK

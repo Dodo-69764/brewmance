@@ -1,0 +1,29 @@
+# Docs changelog
+
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
+Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.2.0] - 2026-12-19
+
+### Added
+- `12-auth.md`: sign-in methods, routing, password reset and dashboard settings.
+- Diagrams: "Sign-in & routing" and "Safety check-in".
+- Planned migrations `0003` (café map and coupons) and `0004` (safety check-in).
+- Rule 13 in `CLAUDE.md`: docs change in the same commit as the app. Docs versioning in `CONTRIBUTING.md`.
+
+### Changed
+- Architecture, API, caching, judge pass and build plan now match the app as built, including AI vibe profiles.
+- The database doc covers migration `0002`.
+
+### Decided
+- Sign in with Google, email + password, or a judge pass. Phone codes are roadmap, because SMS costs money.
+- "Confirm email" stays off for the competition.
+- Café discovery uses a Leaflet map with OpenStreetMap tiles.
+- Coupons are flat PKR amounts per café, not percentages.
+- A safety check-in runs during booked dates.
+
+## [0.1.0] - 2026-12-19
+
+### Added
+- Initial plan: product, architecture, user flows, database, verification, matching, API, caching, demo, build plan and open questions.

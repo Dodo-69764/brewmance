@@ -1,5 +1,7 @@
 # 02 · Architecture
 
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
 ## System diagram
 
 ```mermaid

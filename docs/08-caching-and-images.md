@@ -1,5 +1,7 @@
 # 08 · Caching and images
 
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
 ## Images: sharp for users, small in storage
 Supabase's image transformations are a paid feature, so **all resizing happens in the browser before upload**.
 

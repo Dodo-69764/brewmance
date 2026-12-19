@@ -1,5 +1,7 @@
 # 01 · Product
 
+Docs version: v0.2.0 · Last updated: 2026-12-19
+
 ## One-liner
 **Brewmance: AI matchmaking that sets up first dates at local coffee spots.**
 
@@ -13,7 +15,7 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 ## Our answer
 1. **One match at a time.** Nobody gets flooded. If there's no good match yet, you wait in a pool until someone who fits signs up.
 2. **AI-read personality.** Quirky questions replace the usual form. Gemma reads the answers and writes a short "vibe profile", and matching runs on that.
-3. **A safe first date.** Matched pairs pick a slot at a partner café and get a discount voucher. The date is public, short and low-pressure.
+3. **A safe first date.** Matched pairs pick a slot at a partner café and get a coupon for a flat PKR amount off. The date is public, short and low-pressure.
 4. **Verified people.** Two badges come from one live selfie: the face matches your photos, and your estimated age fits the age you claimed.
 
 ## Rules that are fixed
@@ -42,6 +44,15 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 | Post-date feedback | "Went well / didn't go well". Didn't go well → back to the pool + rematch |
 | Mock payments | PKR 300 sign-up and PKR 50 per new match. Buttons only, nothing is charged |
 | Demo mode | Seeded demo profiles clearly tagged **Demo profile**. Judge pass skips verification |
+
+### Planned next (decided, not built yet)
+| Feature | Notes |
+|---|---|
+| **Café discovery map** | Leaflet + OpenStreetMap tiles (free, no API key). Cafés show as pins. Tapping one opens a card with a photo (generic placeholders for now), name, area, address, opening hours and its coupon. Then the user picks a slot |
+| **Flat PKR coupons** | Each café offers a fixed amount off, e.g. PKR 500, 1,000 or 1,500. This replaces percentage discounts |
+| **Safety check-in** | Partway through a booked date, the app asks both people "All good?". If someone taps "No" or doesn't answer, they can share the café, the time and their match's first name with a trusted contact, using a prepared share or WhatsApp link. No SMS costs |
+
+**Map rules:** follow OpenStreetMap's tile usage policy. Always show the "© OpenStreetMap contributors" credit, keep use light, and never bulk-download tiles.
 
 ### Roadmap (pitch only, not built)
 - **CNIC appeal:** if your age is flagged, upload your CNIC to prove your age (OCR + face match against the card photo).
