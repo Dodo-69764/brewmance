@@ -1,4 +1,4 @@
-import { dealOf, type Item, type Note, optionsOf, type Question, SCALES, SCENES, SHOWN_ITEMS, validHand, withDeal } from "./answers";
+import { dealOf, type Item, type Jar, type Note, optionsOf, type Question, SCALES, SCENES, SHOWN_ITEMS, validHand, withDeal } from "./answers";
 import { storage } from "./cache";
 import type { Json } from "./supabase/types";
 
@@ -52,6 +52,10 @@ export function deal(q: Question): string[] {
       return draw("dates", optionsOf(q, "pick_one").asks, 1);
     case "flags":
       return draw("flags", ids(q.options as Item[]), q.max_picks ?? 6);
+    case "coins": {
+      const jars = q.options as Jar[];
+      return shuffle([...new Set(jars.map((j) => j.kind))].flatMap((kind) => draw(`jar-${kind}`, ids(jars.filter((j) => j.kind === kind)), 1)));
+    }
     case "phone":
       return shuffle(SCALES.flatMap(([axis]) => draw(`phone-${axis}`, ids((q.options as Note[]).filter((n) => n.axis === axis)), (q.max_picks ?? 8) / SCALES.length)));
     default:

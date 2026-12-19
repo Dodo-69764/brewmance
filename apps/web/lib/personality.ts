@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { ApiError, must } from "./api";
-import { cleanAnswer } from "./answers";
+import { cleanAnswer, loveTags } from "./answers";
 import { config } from "./config";
 import { askJson } from "./llm";
 import { embedText, MlUnavailable } from "./ml";
@@ -12,13 +12,14 @@ import { supabaseAdmin } from "./supabase/admin";
 // Placeholder prompt. The team designs the real one, with a trait schema, in the
 // algorithm session (docs/11). Bump PROMPT_VERSION whenever it changes.
 const PROMPT = `You write "vibe profiles" for Brewmance, an app that sets up first dates at coffee shops.
-You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, topics they love, their perfect second date, what they call red and green flags, how they handle their phone at 9pm, and their social battery. Work out what their choices say about them, the way a perceptive friend would.
+You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, topics they love, their perfect second date, how they spent 100 "love coins" on things a partner could do for them, what they call red and green flags, how they handle their phone at 9pm, and their social battery. Work out what their choices say about them, the way a perceptive friend would.
 
 How to read the answers:
 - Look at the picks as a set. What do they have in common? What kind of trip did this person imagine, and is it just for them or for a group?
 - For example, headphones, a laptop and a power bank together suggest someone who enjoys their own company and likes being self-sufficient. Snacks for everyone, cards and a speaker suggest someone who brings people together.
 - The scenes show how they act: who they think of first, and what they do when plans fall apart.
 - Red and green flags show what they value in other people, and what they'd find hard.
+- Love coins show how they like to be cared for. The fullest jars matter most, and an empty jar is a choice too. Say what it means for being with them, without listing the jars, mentioning coins or calling it a "love language".
 - The phone game suggests a four-letter type, and the person may have changed it. Treat both as a soft hint and trust their own version more. Never write the letters, and never explain someone with them.
 - If choices pull in different directions, that contrast is often the most interesting thing about them. Say it.
 - These are light guesses from a game. Be confident but kind, never clinical. Present quieter traits as strengths: someone who likes time alone isn't lonely or antisocial.
@@ -43,6 +44,7 @@ Write:
 Rules:
 - Use only what the answers suggest. Don't guess age, gender, religion, ethnicity, health, politics, job or income.
 - Never state or hint at their political views or side, and never mention causes, activism or justice. A match may read this.
+- Never guess about past relationships or how much experience they have.
 - Leave out names, contact details and anything rude or sexual.
 - Use plain, warm English.
 
@@ -79,8 +81,10 @@ export async function buildPersonality(userId: string) {
   if (!answers.length || !answers.every((a) => a !== null))
     throw new ApiError(400, "Please answer every question first");
 
+  // Only what the AI reads. Moving the coffee plant slider shouldn't spend another AI call.
+  const read = answers.filter((a) => a.labels.length);
   const answers_hash = createHash("sha256")
-    .update(JSON.stringify(answers.map(({ id, version, value }) => ({ id, version, value }))))
+    .update(JSON.stringify(read.map(({ id, version, value }) => ({ id, version, value }))))
     .digest("hex");
   const fresh =
     saved?.answers_hash === answers_hash &&
@@ -89,7 +93,7 @@ export async function buildPersonality(userId: string) {
 
   let row = saved;
   let made: { data: Vibe; model: string } | null = null;
-  if (!fresh) made = await askJson(vibe, PROMPT, answers.filter((a) => a.labels.length).map((a) => ({ question: a.prompt, answer: a.labels })));
+  if (!fresh) made = await askJson(vibe, PROMPT, read.map((a) => ({ question: a.prompt, answer: a.labels })));
   // If only the prompt changed and the AI is down, the older real profile still fits these answers.
   const keep = fresh || (!made && saved?.answers_hash === answers_hash && saved.llm_model !== TEMPLATE);
   if (!row || !keep) {
@@ -97,6 +101,8 @@ export async function buildPersonality(userId: string) {
     // For the matching algorithm: the phone game's guess, and the type they settled on.
     const phone = answers[questions!.findIndex((q) => q.kind === "phone")]?.value as { type: string; guess: string } | undefined;
     const personality_type = phone ? { chosen: phone.type, guess: phone.guess } : null;
+    const coins = questions!.find((q) => q.kind === "coins");
+    const love = coins ? loveTags(coins, rows!.find((r) => r.question_id === coins.id)?.value) : null;
     // Saved before embedding, so a sleeping ML service never costs a second AI call.
     row = must(
       await db
@@ -104,7 +110,7 @@ export async function buildPersonality(userId: string) {
         .upsert({
           user_id: userId,
           summary,
-          traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, talking_points },
+          traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, love, talking_points },
           embedding: null,
           answers_hash,
           prompt_version: config.promptVersion,

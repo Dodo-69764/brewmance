@@ -7,7 +7,7 @@ import { DidYouKnow } from "@/components/did-you-know";
 import { Guard } from "@/components/guard";
 import { QuestionInput, SceneInput } from "@/components/question-input";
 import { Actions, Alert, Button, Loading, Screen } from "@/components/ui";
-import { cleanAnswer, dealOf, limits, narrow, packedItems, type Question, type Scene, sceneChoice, scenesFor, withDeal } from "@/lib/answers";
+import { cleanAnswer, dealOf, limits, narrow, packedItems, type Question, type Scene, sceneChoice, scenesFor, textOf, withDeal } from "@/lib/answers";
 import { previousStep } from "@/lib/auth/next-step";
 import { deal, dealTab, keepOrDeal } from "@/lib/deal";
 import { api, message } from "@/lib/fetcher";
@@ -116,7 +116,7 @@ export default function QuestionsPage() {
       alone={q.kind === "flags"}
       title={scene ? scene.text : q.prompt}
       intro={`Question ${questions.indexOf(q) + 1} of ${questions.length}${scene ? `. Scene ${slide.n} of ${slide.scenes}: pick something you packed.` : ""}`}
-      says={guardSays(q, hand, { scene: scene?.id, lastPacked: q.kind === "briefcase" ? packedItems(value).at(-1) : undefined })}
+      says={guardSays(q, hand, { scene: scene?.id, last: q.kind === "briefcase" ? packedItems(value).at(-1) : q.kind === "coins" ? textOf(value, "last") : undefined })}
     >
       {scene ? <SceneInput q={q} scene={scene} value={value} onChange={change} /> : <QuestionInput key={q.id} q={q} value={value} onChange={change} onDeal={dealAgain} />}
       {problem && <Alert>{problem}</Alert>}

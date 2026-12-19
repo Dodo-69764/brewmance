@@ -1,8 +1,19 @@
 # Docs changelog
 
-Docs version: v0.9.0 · Last updated: 2026-12-20
+Docs version: v0.10.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.10.0] - 2026-12-20
+
+### Added
+- Two questions from the team: **love coins** and **the coffee plant** (`14-connection-points.md`). 500 jars, and migration `0005`.
+- `traits.love`: coins for each tag, for the matching algorithm.
+
+### Changed
+- Vibe prompt `p6` reads the love coins. The coffee plant is never sent to an AI model.
+- A saved vibe profile is rebuilt only when an answer the AI reads has changed.
+- The planned café map and safety check-in migrations are now `0006` and `0007`.
 
 ## [0.9.0] - 2026-12-20
 

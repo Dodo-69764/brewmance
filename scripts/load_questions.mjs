@@ -50,7 +50,15 @@ const notes = Object.entries(sections("phone.txt")).flatMap(([name, lines]) =>
     };
   }),
 );
-for (const [name, list] of Object.entries({ scenes, flags, notes })) assert.equal(new Set(list.map((x) => x.id)).size, list.length, `${name}: ids clash`);
+// "[words | words]": the kind of love, then its tags for matching.
+const jars = Object.entries(sections("jars.txt")).flatMap(([name, lines]) => {
+  const [kind, tags] = name.split("|").map((x) => x.trim());
+  return lines.map((label) => ({ id: id(label), kind, label, tags: tags.split(",").map((t) => t.trim()) }));
+});
+for (const [name, list] of Object.entries({ scenes, flags, notes, jars })) assert.equal(new Set(list.map((x) => x.id)).size, list.length, `${name}: ids clash`);
+
+const JARS = new Set(jars.map((j) => j.kind)).size;
+const stages = [["Unroasted bean", "haven't planted one yet"], ["Sprout", "a few months"], ["Young plant", "about a year"], ["Bearing fruit", "a few years"], ["Full harvest", "years and years"]].map(([label, hint]) => ({ id: label.toLowerCase().replaceAll(" ", "_"), label, hint }));
 
 const tab = (key, label) => ({ id: key, label, hint: asks[key][0], asks: asks[key] });
 const choices = [["movie", "Movie night"], ["beach", "A day at the beach"], ["sunset", "Watching the sunset"], ["stars", "Stargazing"], ["street_food", "Street food crawl"], ["cooking", "Cooking together"], ["drive", "A long drive"], ["boat", "A boat ride"]].map(([key, label]) => ({ id: key, label, art: key }));
@@ -60,12 +68,14 @@ const rows = {
   second_date: { prompt: asks.dates[0], options: { asks: asks.dates, choices } },
   flags: { options: flags, min_picks: 6, max_picks: 6 },
   phone: { options: notes, min_picks: 8, max_picks: 8 },
+  coins: { options: jars, min_picks: JARS, max_picks: JARS, active: true },
+  plant: { options: stages, active: true },
 };
 
 const axes = Object.groupBy(notes, (n) => n.axis);
-console.log({ flags: flags.length, scenes: scenes.length, items: items.length, notes: Object.fromEntries(Object.entries(axes).map(([k, v]) => [k, v.length])), asks: Object.fromEntries(Object.entries(asks).filter(([k]) => k).map(([k, v]) => [k, v.length])) });
+console.log({ flags: flags.length, scenes: scenes.length, items: items.length, jars: jars.length, notes: Object.fromEntries(Object.entries(axes).map(([k, v]) => [k, v.length])), asks: Object.fromEntries(Object.entries(asks).filter(([k]) => k).map(([k, v]) => [k, v.length])) });
 console.log("full sign-ups before anything repeats:", {
-  flags: Math.floor(flags.length / 6), scenes: Math.floor(scenes.length / 4), phone: Math.min(...Object.values(axes).map((v) => Math.floor(v.length / 2))), other: Math.min(...Object.entries(asks).filter(([k]) => k).map(([, v]) => v.length)),
+  flags: Math.floor(flags.length / 6), scenes: Math.floor(scenes.length / 4), phone: Math.min(...Object.values(axes).map((v) => Math.floor(v.length / 2))), jars: Math.min(...Object.values(Object.groupBy(jars, (j) => j.kind)).map((v) => v.length)), other: Math.min(...Object.entries(asks).filter(([k]) => k).map(([, v]) => v.length)),
 });
 
 if (process.argv.includes("--apply")) {

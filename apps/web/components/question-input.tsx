@@ -7,9 +7,11 @@ import {
 import type { Json } from "@/lib/supabase/types";
 import { BatteryInput } from "./battery";
 import { Briefcase } from "./briefcase";
+import { Coins } from "./coins";
 import { DateScene } from "./date-scene";
 import { Flags, Phone } from "./games";
 import { ItemIcon } from "./item-icon";
+import { Plant } from "./plant";
 import { control } from "./ui";
 
 type Props = { q: Question; value?: Json; onChange: (v: Json) => void; /** Deals new cards, or a new question on one tab. */ onDeal: (tab?: string) => void };
@@ -74,6 +76,8 @@ export function QuestionInput({ q, value, onChange, onDeal }: Props) {
   if (q.kind === "briefcase") return <Briefcase q={q} value={value} onChange={onChange} />;
   if (q.kind === "tabs") return <Tabs q={q} value={value} onChange={onChange} onDeal={onDeal} />;
   if (q.kind === "battery") return <BatteryInput value={value} onChange={onChange} />;
+  if (q.kind === "plant") return <Plant q={q} value={value} onChange={onChange} />;
+  if (q.kind === "coins") return <Coins q={q} value={value} onChange={onChange} onDeal={onDeal} />;
   if (q.kind === "flags") return <Flags q={q} value={value} onChange={onChange} onDeal={onDeal} />;
   if (q.kind === "phone") return <Phone q={q} value={value} onChange={onChange} onDeal={onDeal} />;
   if (q.kind === "free_text")

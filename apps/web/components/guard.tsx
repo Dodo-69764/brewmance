@@ -40,7 +40,7 @@ const Wing = () => (
   </>
 );
 
-const Steam = ({ at }: { at?: string }) => (
+export const Steam = ({ at }: { at?: string }) => (
   <g transform={at}>
     <path className="guard-steam" fill="none" stroke="var(--color-brew)" strokeWidth={7} d="M146 96c-10-8 9-15 0-25-26-15-20-36-7-32 5 2 7 7 7 10 0-3 2-8 7-10 13-4 19 17-7 32" />
   </g>

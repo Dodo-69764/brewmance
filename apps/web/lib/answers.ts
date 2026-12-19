@@ -8,6 +8,10 @@ export type Tab = { id: string; label: string; hint: string; asks: string[] };
 export type Reply = { id: string; label: string; point: string };
 /** A notification in the phone game. `points` says which side of a scale each action adds to. */
 export type Note = { id: string; axis: string; from: string; text: string; points: { open: string; snooze: string; dismiss: string }; replies?: Reply[] };
+/** A stop on the coffee plant's way from bean to harvest. */
+export type Stage = Item & { hint: string };
+/** One thing a partner could do. `tags` are for the matching algorithm. */
+export type Jar = Item & { kind: string; tags: string[] };
 export type Flag = "red" | "green";
 /** What question_bank holds for each kind: far more than one person sees (docs/14). */
 type Pools = { briefcase: { asks: string[]; items: Item[]; scenes: Scene[] }; pick_one: { asks: string[]; choices: Option[] }; tabs: Tab[] };
@@ -19,6 +23,8 @@ export const MAX_TEXT = 500;
 /** How many things are offered for the briefcase, and the most scenes anyone plays. */
 export const SHOWN_ITEMS = 20;
 export const SCENES = 4;
+export const COINS = 100;
+export const PER_DROP = 10;
 /** Tabs we never send to an AI model: a match reads what it writes, and it can give away someone's politics. */
 const PRIVATE_TABS = ["political"];
 export const DRAIN = ["Hardly at all", "Slowly", "Steadily", "Quickly", "Almost at once"];
@@ -64,9 +70,9 @@ export function narrow(q: Question, deal: string[]): Question {
     case "tabs":
       return as(optionsOf(q, "tabs").map((t) => ({ ...t, asks: ask(t.asks), hint: ask(t.asks)[0] ?? t.hint })));
     case "flags":
-      return as(mine(q.options as Option[]));
     case "phone":
-      return as(mine(q.options as Note[]));
+    case "coins":
+      return as(mine(q.options as Item[]));
     default:
       return q;
   }
@@ -86,6 +92,10 @@ export function validHand(q: Question, deal: string[]): boolean {
       return optionsOf(mine, "tabs").every((t) => t.asks.length === 1);
     case "flags":
       return (mine.options as Option[]).length === q.max_picks;
+    case "coins": {
+      const jars = mine.options as Jar[];
+      return jars.length === q.max_picks && new Set(jars.map((j) => j.kind)).size === jars.length;
+    }
     case "phone": {
       // The same number for each pair of letters, so nobody can send a lopsided phone.
       const notes = mine.options as Note[];
@@ -113,6 +123,25 @@ export const batteryOf = (value?: Json) => {
   const { capacity, drain } = record(value);
   return { capacity: typeof capacity === "number" ? capacity : null, drain: typeof drain === "number" ? drain : null };
 };
+
+/** `growth` runs from 0 (a bean) to 100 (full harvest). Null until they've touched it. */
+export const plantOf = (value?: Json) => {
+  const { growth, brewing } = record(value);
+  return { growth: typeof growth === "number" ? growth : null, brewing: brewing === true };
+};
+export const stageAt = <T>(stages: T[], growth: number) => stages[Math.round((growth / 100) * (stages.length - 1))];
+
+/** Coins in each jar this person was given. */
+export const coinsOf = (q: Question, value?: Json) => {
+  const saved = record(record(value).coins);
+  return Object.fromEntries((q.options as Jar[]).map(({ id }) => [id, typeof saved[id] === "number" ? (saved[id] as number) : 0]));
+};
+/** How many coins went to each tag, out of 100. Empty jars count too: a 0 says as much as a 50. */
+export function loveTags(full: Question, value?: Json): Record<string, number> {
+  const q = narrow(full, dealOf(value));
+  const coins = coinsOf(q, value);
+  return Object.fromEntries((q.options as Jar[]).flatMap((j) => j.tags.map((tag) => [tag, coins[j.id]])).sort());
+}
 
 /** Where each packed thing lies in the case, in percent. Only for drawing it again, so the server ignores it. */
 export const spotsOf = (value?: Json) =>
@@ -217,6 +246,19 @@ export function cleanAnswer(full: Question, value: Json | undefined): CleanAnswe
           `What they say they are: ${type} (${typeWords(type).join(", ")})`,
         ],
       };
+    }
+    case "plant": {
+      const { growth, brewing } = plantOf(value);
+      if (growth === null || !Number.isInteger(growth) || growth < 0 || growth > 100) return null;
+      // No labels, so an AI model never sees it: a match reads what the AI writes, and someone's past is theirs to tell.
+      return { ...base, value: [growth, brewing], labels: [] };
+    }
+    case "coins": {
+      const jars = q.options as Jar[];
+      const coins = coinsOf(q, value);
+      const amounts = Object.values(coins);
+      if (amounts.some((n) => n < 0 || n % PER_DROP) || amounts.reduce((a, b) => a + b, 0) !== COINS) return null;
+      return { ...base, value: jars.map((j) => [j.id, coins[j.id]]), labels: jars.map((j) => `${j.label}: ${coins[j.id]} of ${COINS} coins`) };
     }
     default: {
       const chosen = pickedOf(value);

@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.9.0 · Last updated: 2026-12-20
+Docs version: v0.10.0 · Last updated: 2026-12-20
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -137,18 +137,18 @@ erDiagram
         smallint city_id FK
         smallint discount_percent "replaced by coupon_pkr"
         bool is_placeholder
-        float lat "planned in 0005"
-        float lng "planned in 0005"
-        text image_url "planned in 0005"
-        jsonb opening_hours "planned in 0005"
-        int coupon_pkr "planned in 0005"
-        text coupon_terms "planned in 0005"
+        float lat "planned in 0006"
+        float lng "planned in 0006"
+        text image_url "planned in 0006"
+        jsonb opening_hours "planned in 0006"
+        int coupon_pkr "planned in 0006"
+        text coupon_terms "planned in 0006"
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK "planned in 0006"
-        uuid user_id PK "planned in 0006"
-        text status "planned in 0006"
-        timestamptz created_at "planned in 0006"
+        uuid booking_id PK "planned in 0007"
+        uuid user_id PK "planned in 0007"
+        text status "planned in 0007"
+        timestamptz created_at "planned in 0007"
     }
     CAFE_SLOTS {
         uuid id PK
@@ -177,9 +177,9 @@ erDiagram
 (`judge_passes` stands alone: `code`, `label`, `uses_left`, `expires_at`. Only the server can see it.)
 
 ## Planned migrations (not applied)
-The numbers start at `0005` because `0004` (the two personality games) is already applied.
+The numbers start at `0006` because `0004` (two personality games) and `0005` (the coffee plant and love coins) are already applied.
 
-**`0005`: café map and coupons.** Adds to `cafes`:
+**`0006`: café map and coupons.** Adds to `cafes`:
 
 | Column | Type | Use |
 |---|---|---|
@@ -191,7 +191,7 @@ The numbers start at `0005` because `0004` (the two personality games) is alread
 
 `coupon_pkr` replaces `discount_percent`.
 
-**`0006`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
+**`0007`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
 
 ## Table notes
 
@@ -202,7 +202,7 @@ The numbers start at `0005` because `0004` (the two personality games) is alread
 | `profile_details` | Hard connection points and must-haves. Includes religion, so **no browser can read it** (see `14-connection-points.md`) | Server |
 | `photos` | 2–6 photos, display (1080px WebP) + thumb (320px). Face embedding computed once | Server (after the browser uploads to Storage) |
 | `verifications` | Every selfie attempt with all scores. The selfie image is **not** stored | Server |
-| `question_bank` | The four soft connection points. `kind` decides how each is shown. `options` holds the whole pool of cards, loaded from `supabase/questions/` by `scripts/load_questions.mjs`. Wording is a **placeholder** | Seed / admin |
+| `question_bank` | The eight questions. `kind` decides how each is shown. `options` holds the whole pool of cards, loaded from `supabase/questions/` by `scripts/load_questions.mjs`. Wording is a **placeholder** | Seed / admin |
 | `answers` | One row per user per question, value as JSON. `value.deal` lists the cards that person was given | Client |
 | `personalities` | AI summary + traits + EmbeddingGemma vector + `answers_hash` | Server |
 | `matches` | One row per pair (`user_a < user_b`). A pair is never matched twice. **One active match per person** (enforced by trigger) | Server |

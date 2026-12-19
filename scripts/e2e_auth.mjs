@@ -329,6 +329,40 @@ try {
     await pick("Stargazing");
     await nextButton.click();
 
+    // Love coins: one dragged, the rest tapped, one taken back, then an empty-jars reset.
+    const jars = page.locator("[data-jar]:visible");
+    await jars.first().waitFor();
+    assert.equal(await jars.count(), 10);
+    const addTo = (n) => jars.nth(n).getByRole("button", { name: /Add 10$/ });
+    const left = (n) => page.locator(".coin-tray:visible [role=status]", { hasText: new RegExp(`^${n}left$`) }).waitFor();
+    await left(100);
+    assert.equal(await nextButton.isDisabled(), true);
+    await page.locator(".coin-tray:visible").scrollIntoViewIfNeeded();
+    await page.mouse.move(...(await centre(page.locator(".coin-stack:visible svg").first())));
+    await page.mouse.down();
+    await page.mouse.move(...(await centre(jars.nth(0))), { steps: 6 });
+    await page.mouse.up();
+    await left(90);
+    await jars.nth(0).getByRole("button", { name: /: 10 coins/ }).waitFor();
+    for (let i = 0; i < 8; i++) await addTo(1).click();
+    await left(10);
+    assert.equal(await nextButton.isDisabled(), true, "every coin has to be spent");
+    await addTo(2).click();
+    await left(0);
+    assert.equal(await addTo(3).isDisabled(), true, "nothing left to spend");
+    assert.equal(await nextButton.isEnabled(), true);
+    await jars.nth(1).getByRole("button", { name: /^Take 10 back/ }).click();
+    await left(10);
+    await addTo(3).click();
+    await page.waitForTimeout(500);
+    const hand = await jars.allInnerTexts();
+    await nextButton.click();
+    await page.locator(".station-sign:visible").waitFor();
+    await page.getByRole("button", { name: "Back" }).click();
+    await left(0);
+    assert.deepEqual(await jars.allInnerTexts(), hand, "going back keeps the same jars and coins");
+    await nextButton.click();
+
     // Red flag, green flag: one arm lifted, one clicked, the rest with buttons, then one flipped.
     const sign = page.locator(".station-sign:visible");
     const arm = (n) => page.locator("svg.conductor:visible .conductor-arm").nth(n).locator("circle");
@@ -387,6 +421,29 @@ try {
     assert.match(snoozed, /^I[SN][TF]P$/);
     await pick("Extrovert");
     await page.getByText(`E${snoozed.slice(1)}`, { exact: true }).waitFor();
+    await nextButton.click();
+
+    // The coffee plant: pours while it grows, then settles. A bean is a real answer, but only once they say so.
+    const bean = page.getByRole("slider");
+    await page.getByText("Slide the bean to water it").waitFor();
+    assert.equal(await nextButton.isDisabled(), true);
+    await pick("Unroasted bean");
+    await page.getByText("haven't planted one yet").waitFor();
+    assert.equal(await nextButton.isEnabled(), true);
+    const track = await bean.boundingBox();
+    await page.mouse.move(track.x + 22, track.y + track.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(track.x + track.width - 5, track.y + track.height / 2, { steps: 6 });
+    await page.mouse.up();
+    assert.equal(await bean.inputValue(), "100");
+    await page.getByText("years and years").waitFor();
+    assert.equal(await page.locator(".plant-mug.is-pouring").count(), 1, "pours while it grows");
+    await page.locator(".plant-settled .plant-cherry").nth(20).waitFor({ state: "attached" });
+    assert.equal(await page.locator(".plant-mug.is-pouring").count(), 0, "stops when it has caught up");
+    await page.getByRole("switch", { name: /Still brewing/ }).click();
+    assert.equal(await page.locator(".plant-mug .steam, .plant-mug [class*=steam]").count() > 0, true, "steam");
+    await pick("Young plant");
+    assert.equal(await bean.inputValue(), "50");
     await nextButton.click();
 
     // The battery fills only while it's held.

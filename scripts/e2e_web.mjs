@@ -58,6 +58,7 @@ const handOf = (q) => {
   if (q.kind === "pick_one") return [q.options.asks[0]];
   if (q.kind === "flags") return ids(q.options, 6);
   if (q.kind === "phone") return ["E", "S", "T", "J"].flatMap((axis) => ids(q.options.filter((n) => n.axis === axis), 2));
+  if (q.kind === "coins") return Object.values(Object.groupBy(q.options, (j) => j.kind)).map(([j]) => j.id);
   return [];
 };
 const details = { height_cm: 165, education: "masters", occupation: "Teacher", religion: "islam", languages: ["english", "urdu"], goal: "marriage", must_haves: ["languages", "religion"] };
@@ -215,7 +216,7 @@ try {
 
   await step("answers save", async () => {
     const { data } = await db.from("question_bank").select("id");
-    assert.equal(data.length, 6);
+    assert.equal(data.length, 8);
     const row = { user_id: uid, question_id: "topics", value: { hot_topic: "Chai" } };
     assert.ifError((await db.from("answers").upsert(row)).error);
     assert.ifError((await db.from("answers").upsert({ ...row, value: { hot_topic: "Chai beats coffee", political: "Public transport in Karachi" } })).error);
@@ -232,6 +233,8 @@ try {
     await answer("social_battery", { capacity: 20, drain: 5 });
     await answer("flags", { deal: hand.flags, [hand.flags[0]]: "red" });
     await answer("phone", { deal: hand.phone, actions: Object.fromEntries(hand.phone.map((id) => [id, { did: "dismiss", quick: false }])), type: "INFP" });
+    const jar = Object.fromEntries(bank.coins.options.map((j) => [j.kind, hand.coins.find((id) => id === j.id) ?? null]).filter(([, id]) => id));
+    const spend = (coins, deal = hand.coins) => answer("coins", { deal, coins });
     const items = ["umbrella", "novel", "map", "plant", "camera"];
     const [s1, s2, s3] = hand.briefcase.slice(21);
     const scenes = { [s1]: "novel", [s2]: "umbrella" };
@@ -254,6 +257,25 @@ try {
     await answer("social_battery", { capacity: 20, drain: 5 });
     assert.equal((await complete()).status, 400, "every flag card needs an answer");
     await answer("flags", { deal: hand.flags, ...Object.fromEntries(hand.flags.map((id, i) => [id, i % 2 ? "red" : "green"])) });
+    for (const [why, coins] of Object.entries({
+      "coins left over": { [jar.time]: 60, [jar.words]: 30 },
+      "too many coins": { [jar.time]: 60, [jar.words]: 50 },
+      "a negative jar": { [jar.time]: 110, [jar.words]: -10 },
+      "not in tens": { [jar.time]: 55, [jar.words]: 45 },
+    })) {
+      await spend(coins);
+      assert.equal((await complete()).status, 400, why);
+    }
+    const spent = { [jar.time]: 60, [jar.space]: 40 };
+    const sameKind = bank.coins.options.filter((j) => j.kind === "time").slice(0, 10).map((j) => j.id);
+    await spend({ [sameKind[0]]: 100 }, sameKind);
+    assert.equal((await complete()).status, 400, "ten jars of one kind isn't a real hand");
+    await spend(spent);
+    for (const growth of [null, 101, 2.5, "50"]) {
+      await answer("plant", { growth, brewing: true });
+      assert.equal((await complete()).status, 400, `plant: ${growth}`);
+    }
+    await answer("plant", { growth: 75, brewing: true });
     let r = await complete();
     for (let i = 0; i < 2 && r.json.ready === false; i++) r = await complete(); // the AI was busy: the "Try again" button
     assert.equal(r.status, 200, JSON.stringify(r.json));
@@ -265,13 +287,19 @@ try {
     assert.ok([null, "social_introvert", "thinking_introvert", "restrained_introvert", "balanced"].includes(r.json.traits.social_type), r.json.traits.social_type);
     assert.deepEqual(r.json.traits.personality_type, { chosen: "INFP", guess: first.traits.personality_type.guess });
     assert.match(first.traits.personality_type.guess, /^I[SN][TF]P$/, "dismissed everything");
+    const { love } = r.json.traits;
+    assert.deepEqual([love.quality_time, love.independence, love.low_maintenance, love.gifts], [60, 40, 40, 0], "coins by tag, empty jars included");
+    assert.equal(Object.keys(love).length, 15);
+    assert.doesNotMatch(r.json.summary, /\bcoins?\b|\bjars?\b|love language|\bex\b|relationship/i, "no coins, and no guesses about their past");
     assert.ok(r.json.traits.title && r.json.traits.order, "a nickname and a coffee order");
     assert.doesNotMatch(r.json.summary, /\b[EI][SN][TF][JP]\b/, "no letters in the text");
     assert.doesNotMatch(r.json.traits.talking_points.join(" "), /\bpack|for an hour/i, "talking points don't repeat the questions");
     assert.equal(JSON.parse(first.embedding).length, 768);
     await answer("briefcase", { deal: hand.briefcase, spots: { map: [20, 30] }, items: [...items].reverse(), scenes: { ...scenes, [s3]: "camera" } });
     assert.equal((await complete()).status, 200);
-    assert.equal((await saved()).updated_at, first.updated_at, "same answers reuse the saved profile");
+    await answer("plant", { growth: 0, brewing: false });
+    assert.equal((await complete()).status, 200, "a bean is a real answer");
+    assert.equal((await saved()).updated_at, first.updated_at, "same answers reuse the saved profile, and the plant never reaches the AI");
     const own = await db.from("personalities").select("summary").eq("user_id", uid).single();
     assert.equal(own.data.summary, first.summary);
     await db.from("personalities").update({ summary: "hacked" }).eq("user_id", uid);
