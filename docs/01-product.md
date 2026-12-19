@@ -1,6 +1,6 @@
 # 01 · Product
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 ## One-liner
 **Brewmance: AI matchmaking that sets up first dates at local coffee spots.**
@@ -31,11 +31,12 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 |---|---|
 | Sign-up / sign-in | Google, or email + password. Judges use a pass code (anonymous sign-in). A required 18+ and Terms checkbox. See `12-auth.md` |
 | Basics | Name, date of birth (claimed), gender, who they're looking for, age range, city (dropdown) |
+| Connection points | Height, education, work, religion, languages, relationship goal, and which ones are must-haves. See `14-connection-points.md` |
 | Photo upload | 2–6 photos, resized **in the browser** (display copy plus thumbnail) |
 | Live selfie verification | In-app camera only, no gallery upload. Gives two badges (see `05-verification.md`) |
 | City check | Browser geolocation → reverse geocode → compare with the claimed city |
 | Under-18 block | If the estimated age is under 18, the user can't match. Screen: "CNIC verification needed, coming soon" |
-| Quirky questions | **Placeholder renderer only for now.** The real questions get designed in the next session |
+| Quirky questions | Briefcase with scenes, topic tabs, perfect second date, social battery. The team's list, with placeholder wording. See `14-connection-points.md` |
 | AI vibe profile | Gemma turns answers into a summary + traits (stored, generated once per answer set) |
 | Matching | Event-triggered (sign-up, rejection, bad date). Waiting pool. Minimum score. **Placeholder scoring for now** |
 | Match card | Shows the other person, Gemma's "why you two might click" line and icebreakers. Accept or reject |

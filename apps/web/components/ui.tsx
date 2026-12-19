@@ -1,16 +1,19 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { Companion } from "./companion";
 import { Guard, type Pose } from "./guard";
 import { StepLine } from "./step-line";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 const base =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-6 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-12 w-full items-center sm:w-auto sm:self-start justify-center gap-2 rounded-lg px-6 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 const variants = {
-  primary: "bg-signal text-white hover:bg-[#a5151e]",
-  outline: "border border-espresso/30 text-espresso hover:bg-mist/50",
-  quiet: "text-mocha underline-offset-4 hover:underline",
+  primary: "sm:min-w-44 bg-signal text-white hover:bg-[#a5151e]",
+  outline: "sm:min-w-44 border border-espresso/30 text-espresso hover:bg-mist/50",
+  quiet: "text-mocha underline-offset-4 hover:underline sm:px-0",
+  /** On a dark background. */
+  light: "sm:min-w-44 bg-white text-espresso hover:bg-mist",
 };
 type Variant = keyof typeof variants;
 
@@ -43,9 +46,9 @@ export function Alert({ children }: { children: ReactNode }) {
   );
 }
 
-export const Wordmark = ({ plain }: { plain?: boolean }) => (
-  <Link href="/" className="inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-espresso">
-    {!plain && <Guard className="w-10" />} Brewmance
+export const Wordmark = () => (
+  <Link href="/" className="inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-espresso lg:text-2xl">
+    <Guard className="w-10 lg:w-12" /> Brewmance
   </Link>
 );
 
@@ -61,35 +64,72 @@ const BackLabel = () => (
 const BackButton = ({ to }: { to: string | (() => void) }) =>
   typeof to === "string" ? <Link href={to} className={backStyle}><BackLabel /></Link> : <button type="button" onClick={to} className={backStyle}><BackLabel /></button>;
 
-/** `art` shows the Guard above the title, for screens with little else on them. */
-export function Screen({ title, intro, step, art, back, children }: { title: string; intro?: ReactNode; step?: number; art?: Pose; back?: string | (() => void) | null; children?: ReactNode }) {
+/** Buttons that belong together: stacked on phones, side by side on computers. */
+export const Actions = ({ children }: { children: ReactNode }) => (
+  <div className="mt-auto flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap lg:mt-0">{children}</div>
+);
+
+type ScreenProps = {
+  title: string;
+  intro?: ReactNode;
+  /** The sign-up stop this screen belongs to. */
+  step?: string;
+  /** What the Guard is doing. */
+  art?: Pose;
+  /** Something for him to say. */
+  says?: string;
+  back?: string | (() => void) | null;
+  /** `panel`: one white card beside the Guard. `wide`: the whole width, for screens with their own cards. `big`: a large Guard, for screens with little to show. */
+  layout?: "panel" | "wide" | "big";
+  children?: ReactNode;
+};
+
+/** Every screen inside the app. On computers the Guard and the title sit beside the content, on phones above it. */
+export function Screen({ title, intro, step, art, says, back, layout = art && !step ? "big" : "panel", children }: ScreenProps) {
+  const wide = layout === "wide";
+  const heading = (
+    <div>
+      <h1 className={cx("text-3xl leading-tight font-extrabold tracking-tight text-balance text-espresso sm:text-4xl", title.length > 60 ? "lg:text-[2.5rem] lg:leading-[1.1]" : "lg:text-5xl lg:leading-[1.05]")}>{title}</h1>
+      {intro && <p className="mt-2 text-mocha lg:mt-4 lg:text-lg">{intro}</p>}
+    </div>
+  );
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-6">
-      <header className="flex items-center justify-between">
-        <Wordmark plain={!!step} /* the Guard is already on the line below */ />
+    <main className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-5 pb-8 lg:px-10 lg:pb-12">
+      <header className="flex min-h-[4.5rem] items-center justify-between py-3">
+        <Wordmark />
         {back && <BackButton to={back} />}
       </header>
       {step && <StepLine step={step} />}
-      {art && <Guard pose={art} className={`mx-auto mt-8 ${art === "hot" ? "w-40" : "w-72"}`} />}
-      <h1 className="mt-6 font-display text-4xl leading-tight font-extrabold tracking-tight text-balance text-espresso">{title}</h1>
-      {intro && <p className="mt-2 text-mocha">{intro}</p>}
-      <div className="mt-6 flex flex-1 flex-col gap-5">{children}</div>
+      {layout === "big" ? (
+        <div className="flex flex-1 flex-col gap-6 pt-4 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:pb-16">
+          <Guard pose={art} className={cx("mx-auto", art === "hot" || !art ? "w-40 lg:w-80" : "w-64 lg:w-[30rem]")} />
+          <div className="flex flex-1 flex-col gap-5 lg:gap-6">{heading}{children}</div>
+        </div>
+      ) : (
+      <div className={cx("flex flex-1 flex-col gap-6 pt-4", !wide && "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:items-start lg:gap-14 lg:pt-8", wide && "lg:gap-10")}>
+        <div className={cx("flex gap-4", art && !wide ? "flex-col" : "items-center", !wide && "lg:sticky lg:top-8 lg:flex-col lg:items-start lg:gap-6", wide && "lg:gap-8")}>
+          <Companion pose={art ?? "hot"} says={says} size={wide ? "row" : art ? "big" : "beside"} />
+          {heading}
+        </div>
+        <div className={cx("flex flex-1 flex-col gap-5", !wide && "lg:gap-6 lg:rounded-2xl lg:border lg:border-mist lg:bg-foam lg:p-10")}>{children}</div>
+      </div>
+      )}
     </main>
   );
 }
 
 export function Loading({ error, retry }: { error?: unknown; retry?: () => void }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-5 text-mocha">
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-4 px-5 text-mocha">
       {error ? (
         <>
           <Guard pose="sorry" className="w-64" />
           <Alert>{error instanceof Error ? error.message : "Something went wrong."}</Alert>
-          {retry && <Button variant="outline" onClick={() => retry()}>Try again</Button>}
+          {retry && <Button variant="outline" className="sm:self-center" onClick={() => retry()}>Try again</Button>}
         </>
       ) : (
         <>
-          <Guard pose="brewing" className="w-64" />
+          <Guard pose="brewing" className="w-64 lg:w-80" />
           <p role="status">Brewing…</p>
         </>
       )}

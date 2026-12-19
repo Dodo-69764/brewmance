@@ -13,7 +13,7 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 8. **Privacy:** store the city name only, never coordinates. Never store selfie images. Photos go in the private `photos` bucket under `{uid}/`.
 9. **One active match per person.** The DB enforces it; handle the error and try the next candidate.
 10. **Demo profiles** (`is_demo`) always show a visible "Demo profile · created by Team Cupid 2.0" tag. Use illustrated avatars, never real people's photos.
-11. **Don't invent the matching algorithm or the quirky question content.** Use the placeholder cosine scoring and the two placeholder questions. The team designs these separately. Make them easy to swap (`lib/matching/score.ts`, `question_bank` table).
+11. **Don't invent the matching algorithm or new questions.** Use the placeholder cosine scoring and the connection points in `docs/14-connection-points.md`, whose wording is a placeholder. The team designs these separately. Make them easy to swap (`lib/matching/score.ts`, `question_bank` table).
 12. **Payments are mocked.** No payment SDKs.
 13. **Docs always match the app.** Any change to features, flows, schema, routes, env vars or decisions updates the docs **in the same commit**:
     - the relevant `docs/*.md` files and their Mermaid diagrams, then run `python scripts/build_diagrams.py . https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js docs/diagrams.html`
@@ -42,7 +42,7 @@ scripts/                 calibrate_threshold.py · seed_demo.(ts|py)
 ```
 
 ## Conventions
-- Mobile-first UI in the "The Line" look (`docs/13-design.md`): use its colour names and the Guard's poses (`components/guard.tsx`). Keep button labels plain.
+- Computers first (design for 1366 × 768, then check phones), in the "The Line" look (`docs/13-design.md`): use its colour names and the Guard's poses (`components/guard.tsx`). Keep button labels plain.
 - Server code validates all input with zod. Return `{ error }` with the right HTTP status.
 - Small commits with clear messages (`feat(web): photo upload with client resize`). The commit history is part of the judges' proof that work started inside the window.
 - Config values (`FACE_MATCH_THRESHOLD`, `AGE_TOLERANCE_YEARS`, `MATCH_MIN_SCORE`, `MATCH_COOLDOWN_HOURS`, `GEMMA_MODEL`, `PROMPT_VERSION`) come from env, with defaults in `lib/config.ts`.

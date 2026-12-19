@@ -1,6 +1,6 @@
 # 09 · Demo profiles and judge pass
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 ## Goal
 Judges should experience **the AI part themselves**: answer the quirky questions, see how Brewmance reads their personality, and see who they're matched with and why, without doing the full sign-up and selfie flow.
@@ -9,7 +9,7 @@ Judges should experience **the AI part themselves**: answer the quirky questions
 1. The landing page has an **"I have a judge pass"** button → `/judge`.
 2. The judge enters a code (seeded: `CUPID-JUDGE-2026`, **change it before the demo**), the short basics (name, date of birth, gender, looking for, age range, city) and ticks the 18+ and Terms box.
 3. The server checks `judge_passes` (`uses_left > 0`, not expired), signs the judge in with **Supabase anonymous sign-in**, and creates their profile with `is_judge = true`, both badges granted, and `status = 'questions'`.
-4. The judge goes straight to the **quirky questions**.
+4. The judge fills in the **connection points**, then goes to the **questions**. No photos or selfie.
 5. Their vibe profile is shown ("how Brewmance sees you"), then matching runs. **Judges are matched only with demo profiles.**
 6. Demo profiles **auto-accept** and **auto-confirm bookings**, so the judge can walk the whole flow: match card → accept → café booking → voucher.
 7. A judge can tap **"Try again"** to reset their answers and get a different match (deletes their personality and their open match; demo profiles go back to `waiting`).

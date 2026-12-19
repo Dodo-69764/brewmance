@@ -37,5 +37,5 @@ export const POST = route(async (req: Request) => {
       status: "questions",
     }),
   );
-  return Response.json({ next: "/onboarding/questions" });
+  return Response.json({ next: "/onboarding/details" });
 });

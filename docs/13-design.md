@@ -1,12 +1,24 @@
 # 13 · Design: The Line
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 ## The idea
 Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
 
-- **Red is you, green is your match.** The lines arrive from opposite sides and end at one cup of coffee.
+- **Red is you, green is your match.** Two little trains on real tracks, labelled "You" and "Your match", meet at one cup of coffee. Plain coloured lines looked like wires, so always draw rails and sleepers (`Track` and `Train` in `components/train.tsx`).
+- **The landing page** (`components/meeting.tsx`): scrolling drives the trains together, and when they meet the Guard celebrates. On a computer they lean towards the mouse and their headlights follow it. With animations turned off, they're shown already together.
 - **Keep the train theme in the visuals.** Buttons say what they do ("Sign in", not "Board now").
+
+## Layout: computers first
+Brewmance is a web app, so design for a 1366 × 768 laptop first, then check phones.
+
+| `Screen` layout | Use |
+|---|---|
+| `panel` (default) | The Guard and title on the left, content in a white card on the right |
+| `big` (screens with `art` and no step) | A large Guard beside a short message, for errors and empty screens |
+| `wide` | Title on top, full width below, for screens with their own cards |
+
+On phones everything stacks into one column. Put buttons that belong together in `Actions`.
 
 ## Colours and type
 Set in `apps/web/app/globals.css`.
@@ -26,16 +38,18 @@ Set in `apps/web/app/globals.css`.
 Type is **Overpass**, based on road and station signs. Headings are extra bold.
 
 ## The Guard (mascot)
+**He's on every screen.** He has something to say about each question, and says when his coffee is getting cold.
+
 A coffee cup with a train conductor's cap, and cupid's wings for Team Cupid. Drawn in code in `components/guard.tsx`.
 
 ![The Guard's poses](brand/guard-poses.png)
 
 | Pose | When |
 |---|---|
-| `hot` | Everyday: landing page, sign-up line, logo |
+| `hot` | Everyday: landing page, sign-up, profile, logo |
 | `hot` + `cold` | Nobody has touched the page for **30 seconds**. The coffee goes cold, and any movement warms it up |
 | `brewing` | Loading, checking the selfie, and Gemma reading the answers |
-| `match` | A match was found. Drawn and ready, but not used yet because matching isn't built |
+| `match` | The trains meet on the landing page. Also for a real match, once matching is built |
 | `sorry` | Errors, or a selfie that didn't match |
 | `looking` | Empty and coming-soon screens, and page not found |
 

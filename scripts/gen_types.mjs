@@ -17,6 +17,7 @@ const scalar = (p) => {
     return `Enums["${name}"]`;
   }
   if (/^jsonb?$/.test(f)) return "Json";
+  if (p.type === "array") return `${p.items?.type === "integer" ? "number" : "string"}[]`;
   if (p.type === "integer" || p.type === "number") return "number";
   if (p.type === "boolean") return "boolean";
   return "string"; // text, uuid, dates, and vectors (sent as "[1,2,...]")

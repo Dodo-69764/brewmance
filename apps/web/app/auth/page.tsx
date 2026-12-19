@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { PasswordField } from "@/components/password-field";
 import { TermsCheckbox } from "@/components/terms-checkbox";
-import { Alert, Button, control, Field, LinkButton, Loading, Screen } from "@/components/ui";
+import { Actions, Alert, Button, control, Field, LinkButton, Loading, Screen } from "@/components/ui";
 import { authMessage, CALLBACK_ERRORS } from "@/lib/auth/messages";
 import { safeNext } from "@/lib/auth/next-step";
 import { useGoNext, useSignOut } from "@/lib/hooks";
@@ -20,10 +20,10 @@ function JudgeNotice() {
   const signOut = useSignOut();
   return (
     <Screen art="hot" title="You're using a judge pass" intro="To sign in with your own account, sign out of the judge pass first. You won't be able to get back to this judge profile.">
-      <div className="mt-auto space-y-3">
+      <Actions>
         <LinkButton href="/start">Continue as a judge</LinkButton>
         <Button variant="outline" onClick={signOut}>Sign out</Button>
-      </div>
+      </Actions>
     </Screen>
   );
 }
@@ -119,7 +119,7 @@ function AuthForm() {
         <Button type="submit" disabled={busy}>{busy ? "One moment…" : signup ? "Create account" : "Sign in"}</Button>
       </form>
       {!signup && <LinkButton href="/auth/forgot" variant="quiet">Forgot password?</LinkButton>}
-      <LinkButton href="/judge" variant="quiet" className="mt-auto">I have a judge pass</LinkButton>
+      <LinkButton href="/judge" variant="quiet" className="mt-auto lg:mt-0">I have a judge pass</LinkButton>
     </Screen>
   );
 }

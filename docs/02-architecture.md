@@ -1,6 +1,6 @@
 # 02 · Architecture
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 ## System diagram
 

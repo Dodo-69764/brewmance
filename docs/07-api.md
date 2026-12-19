@@ -1,6 +1,6 @@
 # 07 · API
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
@@ -11,7 +11,8 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 | GET | `/api/me` | Own profile, photos and the next step | Uses `lib/auth/next-step.ts` |
 | POST | `/api/judge/redeem` | `{code, terms, basics}` → checks a judge code, signs in anonymously, creates the judge profile (`is_judge`, badges granted) | Decrements `uses_left` |
 | GET | `/api/basics` | My own basics, to fill the form in again | The only way to read a date of birth back |
-| PUT | `/api/basics` | Creates the profile, or corrects it while sign-up is open | 18+ enforced here and by the DB. Changing the date of birth or gender after the selfie check resets it |
+| PUT | `/api/basics` | Creates the profile, or corrects it until matching starts | 18+ enforced here and by the DB. Changing the date of birth or gender after the selfie check resets it |
+| GET, PUT | `/api/details` | My own connection points and must-haves | The only way to read them. Editable until matching starts |
 | POST | `/api/photos/register` | After the browser uploads to Storage: calls ML `/v1/faces/embed`, saves the photo row + embedding + signed URL | Refuses photos with 0 or >1 faces |
 | POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored |
 | POST | `/api/answers/complete` | Called when the questions are done: hashes the answers, builds the personality if changed (Gemma + embed). Mock payment and `runMatching(signup)` are added with matching | Idempotent. Every answer is checked against `question_bank` |
@@ -47,18 +48,19 @@ Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed 
 
 | Route | Screen |
 |---|---|
-| `/` | Landing: one-liner, "Get started", "I have a judge pass" |
+| `/` | Landing: two trains meet at the café as the page scrolls. "Get started", "I have a judge pass" |
 | `/auth` | Sign up / sign in (Google or email). Shows "You're using a judge pass" to judges |
 | `/auth/forgot` | Ask for a password reset email |
 | `/auth/reset` | Choose a new password |
 | `/start` | Sends signed-in people to their next step |
 | `/terms`, `/privacy` | Draft legal pages |
 | `/judge` | Enter judge pass code |
-| `/onboarding/basics` | Name, DOB, gender, looking for, age range, city dropdown (editable until sign-up is finished) |
+| `/onboarding/basics` | Name, DOB, gender, looking for, age range, city dropdown (editable until matching starts) |
+| `/onboarding/details` | Hard connection points and must-haves (`14-connection-points.md`) |
 | `/onboarding/photos` | Upload 2–6 photos, client resize, face check per photo |
 | `/onboarding/selfie` | Live camera + location permission → result screen with badges |
 | `/blocked` | Under-18 estimate: "CNIC verification coming soon" |
-| `/onboarding/questions` | Renders `question_bank` (placeholder questions for now) |
+| `/onboarding/questions` | Renders `question_bank`: briefcase and scenes, topic tabs, second date, social battery |
 | `/onboarding/pay` | Mock PKR 300 |
 | `/match` | Match card / waiting pool / cooldown countdown |
 | `/match/feedback` | "Why didn't you like them?" |

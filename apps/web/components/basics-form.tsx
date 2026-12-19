@@ -86,7 +86,7 @@ export function BasicsForm({ submitLabel, onSubmit, askTerms, saved, note, child
         </select>
       </Field>
       <p className="rounded-lg bg-mist/50 px-4 py-3 text-sm">
-        {note ?? "You can change these until you finish signing up. After that, your date of birth, gender, who you're looking for and city are locked."}
+        {note ?? "You can change these until you start matching. After that, your date of birth, gender, who you're looking for and city are locked."}
       </p>
       {askTerms && <TermsCheckbox />}
       {failure && <Alert>{failure}</Alert>}

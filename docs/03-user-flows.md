@@ -1,6 +1,6 @@
 # 03 · User flows
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 ## 1. Full journey (overview)
 
@@ -9,16 +9,17 @@ flowchart TD
     A([Open Brewmance]) --> B{Judge pass code?}
     B -- Yes --> J["Redeem pass<br/>(anonymous sign-in, is_judge = true,<br/>badges granted as 'judge pass')"]
     J --> JB["Basics: name, age, gender,<br/>looking for, city"]
-    JB --> Q
+    JB --> JD["Connection points<br/>and must-haves"] --> Q
     B -- No --> S["Sign up<br/>(Google / email)"]
     S --> BA["Basics: name, DOB, gender,<br/>looking for, age range, city"]
     BA --> AGE{"Claimed age 18+?"}
     AGE -- No --> X([Stop: 18+ only])
-    AGE -- Yes --> P["Upload 2–6 photos<br/>(resized in browser)"]
+    AGE -- Yes --> CP["Connection points<br/>and must-haves"]
+    CP --> P["Upload 2–6 photos<br/>(resized in browser)"]
     P --> V["Live selfie + location check<br/>(see flow 2)"]
     V --> U18{"Estimated age<br/>under 18?"}
     U18 -- Yes --> BL(["Blocked: 'CNIC verification<br/>needed, coming soon'"])
-    U18 -- No --> Q["Quirky questions<br/>(placeholder set for now)"]
+    U18 -- No --> Q["Questions: briefcase + scenes,<br/>topics, second date, social battery"]
     Q --> G["Gemma builds vibe profile<br/>+ EmbeddingGemma embedding<br/>(stored, done once)"]
     G --> PAY["Mock payment PKR 300"]
     PAY --> M["Run matching<br/>(trigger: signup)"]
@@ -159,6 +160,7 @@ flowchart TD
     E --> NS
     J --> RD["/api/judge/redeem<br/>anonymous sign-in"] --> NS
     NS -- "no profile" --> S1["/onboarding/basics"]
+    NS -- "no connection points" --> S7["/onboarding/details"]
     NS -- "onboarding" --> S2["/onboarding/photos or selfie"]
     NS -- "blocked_age" --> S3["/blocked"]
     NS -- "questions" --> S4["/onboarding/questions"]
@@ -166,9 +168,9 @@ flowchart TD
     NS -- "dating" --> S6["/me"]
 ```
 
-Until sign-up is finished, people can also go **back** to any earlier step and correct it. Changing photos, date of birth or gender after the selfie check means taking the selfie again.
+Until matching starts, people can also go **back** to any earlier step and correct it. Changing photos, date of birth or gender after the selfie check means taking the selfie again.
 
-After sign-up is finished, `?next=` takes people back to the page they first asked for. See `12-auth.md`.
+Once matching starts, `?next=` takes people back to the page they first asked for. See `12-auth.md`.
 
 ## 7. Safety check-in (planned, not built)
 

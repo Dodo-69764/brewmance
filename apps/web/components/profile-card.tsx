@@ -1,8 +1,11 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { Guard } from "@/components/guard";
+import { Track, Train } from "@/components/train";
 import { Alert, Button } from "@/components/ui";
+import { type Details, EDUCATION, GOALS, heightLabel, labelOf, LANGUAGES, type MustHave, RELIGIONS } from "@/lib/details";
 import { api, message, type Photo, type PublicProfile, type Vibe } from "@/lib/fetcher";
 
 export function Badges({ photo, age }: { photo: boolean; age: boolean }) {
@@ -64,15 +67,61 @@ function BrewingCard() {
   );
 }
 
+/** Where Gemma places someone between introvert and extrovert, as a train on a line. */
+function EnergyLine({ energy }: { energy: number }) {
+  const word = energy < 35 ? "more introvert" : energy > 65 ? "more extrovert" : "a bit of both";
+  return (
+    <div>
+      <h3 className="font-bold">Your social battery: {word}</h3>
+      <div aria-hidden className="relative mt-12 h-6">
+        <Track className="track-sm absolute inset-x-0 top-0 text-white/80" />
+        <div className="absolute bottom-[calc(100%-0.9rem)] w-20 -translate-x-1/2" style={{ left: `${8 + energy * 0.84}%` }}><Train color="var(--color-signal)" /></div>
+      </div>
+      <div className="mt-1 flex justify-between text-sm"><span>Introvert</span><span>Extrovert</span></div>
+    </div>
+  );
+}
+
+/** My own facts. Nobody else sees this card. */
+export function DetailsCard({ details, edit }: { details: Details; edit?: string }) {
+  const must = (id: MustHave) => details.must_haves.includes(id);
+  const rows: [string, string, boolean][] = [
+    ["Looking for", labelOf(GOALS, details.goal), must("goal")],
+    ["Height", heightLabel(details.height_cm), must("height")],
+    ["Education", labelOf(EDUCATION, details.education), must("education")],
+    ["Work", details.occupation, false],
+    ["Religion", labelOf(RELIGIONS, details.religion), must("religion")],
+    ["Languages", details.languages.map((l) => labelOf(LANGUAGES, l)).join(", "), must("languages")],
+  ];
+  return (
+    <section className="rounded-xl border border-mist bg-foam p-5 lg:p-7">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-2xl font-extrabold tracking-tight text-espresso">Connection points</h2>
+        {edit && <Link href={edit} className="font-bold text-signal underline-offset-4 hover:underline">Edit</Link>}
+      </div>
+      <dl className="mt-3 divide-y divide-mist">
+        {rows.map(([name, value, isMust]) => (
+          <div key={name} className="flex flex-wrap items-baseline gap-x-4 py-2.5">
+            <dt className="w-28 text-mocha">{name}</dt>
+            <dd className="flex-1 font-semibold">{value}</dd>
+            {isMust && <dd className="rounded-md bg-signal-soft px-2 py-0.5 text-sm font-bold text-signal">Must-have</dd>}
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export function VibeCard({ vibe }: { vibe: Vibe }) {
   if (!vibe.ready) return <BrewingCard />;
   return (
-    <section className="space-y-4 rounded-xl bg-green p-5 text-white">
+    <section className="space-y-5 rounded-xl bg-green p-5 text-white lg:p-7">
       <div className="flex items-center gap-3">
         <span className="grid size-16 shrink-0 place-items-center rounded-full bg-milk"><Guard className="w-12" /></span>
         <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight">How Brewmance sees you</h2>
       </div>
       <p className="text-lg leading-relaxed">{vibe.summary}</p>
+      {vibe.social_energy !== null && <EnergyLine energy={vibe.social_energy} />}
       {vibe.talking_points.length > 0 && (
         <>
           <h3 className="font-bold">What your date could ask you</h3>

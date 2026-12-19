@@ -18,13 +18,17 @@ const pass = () => randomBytes(12).toString("hex");
 const created = new Set();
 const judgePass = (await admin.from("judge_passes").select("*").limit(1).single()).data;
 const basics = { display_name: "E2E Auth", claimed_dob: "1990-01-01", gender: "female", seeking: "male", pref_age_min: 25, pref_age_max: 60, city_id: 1 };
+const details = { height_cm: 165, education: "masters", occupation: "Teacher", religion: "islam", languages: ["urdu"], goal: "marriage", must_haves: [] };
 
 async function account(profile, meta = { terms_accepted_at: "test" }) {
   const creds = { email: `e2e-${randomUUID()}@example.com`, password: pass() };
   const { data, error } = await admin.auth.admin.createUser({ ...creds, email_confirm: true, user_metadata: meta });
   assert.ifError(error);
   created.add(data.user.id);
-  if (profile) assert.ifError((await admin.from("profiles").insert({ ...basics, ...profile, id: data.user.id })).error);
+  if (profile) {
+    assert.ifError((await admin.from("profiles").insert({ ...basics, ...profile, id: data.user.id })).error);
+    assert.ifError((await admin.from("profile_details").insert({ ...details, user_id: data.user.id })).error);
+  }
   return { ...creds, id: data.user.id };
 }
 
@@ -32,7 +36,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 const problems = [];
 let shot = 0;
 async function open() {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: APP });
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, baseURL: APP });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on("pageerror", (e) => problems.push(e.message.slice(0, 200)));
@@ -47,7 +51,11 @@ async function signIn(page, { email, password }, from = "/auth") {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.locator("form button[type=submit]").click();
 }
+// STEPS="judge|reset" runs only matching steps, so slow runs can be split and run side by side.
+const only = process.env.STEPS && new RegExp(process.env.STEPS);
+const skip = process.env.SKIP && new RegExp(process.env.SKIP);
 async function step(name, fn) {
+  if ((only && !only.test(name)) || skip?.test(name)) return;
   const t = Date.now();
   const { context, page } = await open();
   try {
@@ -79,12 +87,27 @@ try {
   await step("landing page buttons work at every width", async (page) => {
     for (const width of [360, 390, 768, 1024, 1280, 1568, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const [name, path] of [["Get started", "/auth"], ["I have a judge pass", "/judge"], ["Brewmance", "/"]]) {
+      for (const [name, path] of [["Get started", "/auth"], ["I have a judge pass", "/judge"], ["Sign in", "/auth"], ["Find my match", "/auth"], ["Brewmance", "/"]]) {
         await page.goto("/");
         await page.getByRole("link", { name }).click({ timeout: 3000 });
         await at(page, path);
       }
     }
+  });
+
+  await step("the trains meet when you scroll down", async (page) => {
+    await page.goto("/");
+    const gap = () => page.evaluate(() => {
+      const [a, b] = ["left", "right"].map((s) => document.querySelector(`[data-train=${s}]`).getBoundingClientRect());
+      return b.left - a.right;
+    });
+    const before = await gap();
+    await page.locator(".guard-hot:visible").first().waitFor();
+    await page.evaluate(() => { const s = document.querySelector("section"); window.scrollTo(0, s.offsetHeight - window.innerHeight); });
+    await page.locator("svg.guard-match").waitFor();
+    assert.ok((await gap()) < before / 3, "trains are together");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator("svg.guard-match").waitFor({ state: "detached" });
   });
 
   const email = `e2e-${randomUUID()}@example.com`;
@@ -127,8 +150,29 @@ try {
     await page.getByLabel("Looking for").selectOption("male");
     await page.getByLabel("City").selectOption("1");
     await next();
+    await at(page, "/onboarding/details");
+    await page.getByLabel("Faith or religion").waitFor();
+    await next();
+    await page.getByText("Please check the answers marked in red").waitFor();
+    await page.getByLabel("What are you looking for?").selectOption("marriage");
+    await page.getByLabel("Faith or religion").selectOption("unsaid");
+    assert.equal(await page.getByLabel("Must-have: the same religion").isDisabled(), true);
+    await page.getByLabel("Faith or religion").selectOption("hinduism");
+    await page.getByLabel("Must-have: the same religion").check();
+    await page.getByLabel("Education").selectOption("masters");
+    await page.getByLabel("Your height").selectOption("165");
+    await page.getByLabel("What do you do?").fill("Pilot");
+    await page.getByLabel("Sindhi").check();
+    await next();
     await at(page, "/onboarding/photos");
     await snap(page, "photos-back");
+    await back();
+    await at(page, "/onboarding/details");
+    await page.waitForFunction(() => [...document.querySelectorAll("[name=occupation]")].some((i) => i.value === "Pilot" && i.checkVisibility()));
+    assert.equal(await page.getByLabel("Must-have: the same religion").isChecked(), true);
+    assert.equal(await page.getByLabel("Sindhi").isChecked(), true);
+    await page.waitForTimeout(1500);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /hinduism/, "religion isn't saved on the device");
     await back();
     await at(page, "/onboarding/basics");
     await page.waitForFunction(() => [...document.querySelectorAll("[name=display_name]")].some((i) => i.value === "Sanaa" && i.checkVisibility()));
@@ -154,7 +198,10 @@ try {
     await back();
     await page.getByText("You're verified with these photos").waitFor();
     await back();
-    await page.getByText("you'll need to take your selfie again").waitFor();
+    await at(page, "/onboarding/details");
+    await page.locator("[name=occupation]:visible").waitFor();
+    await back();
+    await page.getByText("If you change your date of birth").waitFor();
     await snap(page, "basics-edit");
     await page.getByLabel("Date of birth").fill("1996-06-06");
     await next();
@@ -164,10 +211,62 @@ try {
     await admin.from("profiles").update({ status: "questions" }).eq("id", user.id);
     await admin.from("personalities").insert({ user_id: user.id, summary: "x".repeat(30), traits: {}, answers_hash: "x", prompt_version: "x", llm_model: "x", embed_model: "x" });
     await page.evaluate(() => localStorage.clear());
+    await page.goto("/onboarding/questions");
+    await back(); // a finished vibe profile doesn't close the earlier steps
+    await at(page, "/onboarding/selfie");
+    await page.goto("/me");
+    await page.getByRole("link", { name: "Edit my sign-up" }).click();
+    await at(page, "/onboarding/basics");
+
+    await admin.from("profiles").update({ status: "waiting" }).eq("id", user.id);
+    await page.evaluate(() => localStorage.clear());
     await page.goto("/onboarding/basics");
-    await at(page, "/onboarding/questions"); // finished, so the earlier steps are closed
-    await back();
-    await at(page, "/me");
+    await at(page, "/match"); // matching has started, so they're closed
+  });
+
+  await step("the briefcase, its scenes and the other questions", async (page) => {
+    const user = await account({ status: "questions", badge_photo_verified: true });
+    await signIn(page, user);
+    await at(page, "/onboarding/questions");
+    const pick = (name) => page.getByRole("button", { name, exact: true }).click();
+    const nextButton = page.getByRole("button", { name: "Next", exact: true });
+    for (const item of ["Umbrella", "A novel", "Paper map", "Laptop"]) await pick(item);
+    assert.equal(await nextButton.isDisabled(), true, "four items aren't enough");
+    await pick("Film camera");
+    await page.getByText("You'll play 2 scenes").waitFor();
+    for (const item of ["Perfume", "Journal", "Notebook", "Football", "Headphones"]) await pick(item);
+    await page.getByText("10 of 10 packed. You'll play 5 scenes").waitFor();
+    assert.equal(await page.getByRole("button", { name: "Sketchbook" }).isDisabled(), true, "ten is the limit");
+    await nextButton.click();
+    for (let i = 1; i <= 5; i++) {
+      await page.getByText(`Scene ${i} of 5`).waitFor();
+      assert.equal(await nextButton.isDisabled(), true);
+      await pick("Laptop");
+      await nextButton.click();
+    }
+    await page.getByRole("tab", { name: "Political topic" }).waitFor();
+    await page.locator("header:visible").getByText("Back").click();
+    await page.getByText("Scene 5 of 5").waitFor();
+    for (let i = 4; i >= 1; i--) { await page.locator("header:visible").getByText("Back").click(); await page.getByText(`Scene ${i} of 5`).waitFor(); }
+    await page.locator("header:visible").getByText("Back").click();
+    await pick("Laptop"); // used in every scene, so unpacking it reopens them
+    await nextButton.click();
+    await page.getByText("Scene 1 of 5").waitFor();
+    assert.equal(await nextButton.isDisabled(), true, "an unpacked item can't stay in a scene");
+    for (let i = 1; i <= 5; i++) { await page.getByText(`Scene ${i} of 5`).waitFor(); await pick("Journal"); await nextButton.click(); }
+    assert.equal(await nextButton.isDisabled(), true, "one topic is needed");
+    await page.getByRole("tab", { name: "Movies" }).focus();
+    await page.keyboard.press("ArrowLeft");
+    await page.getByRole("textbox", { name: "An opinion you'd defend till death" }).fill("Chai beats coffee");
+    await nextButton.click();
+    await page.getByRole("button", { name: "Stargazing" }).waitFor();
+    assert.equal(await page.getByRole("group", { name: "Pick your perfect second date" }).getByRole("button").count(), 8);
+    await pick("Stargazing");
+    await nextButton.click();
+    await page.getByRole("slider").fill("20");
+    assert.equal(await page.getByRole("button", { name: "Finish" }).isDisabled(), true);
+    await pick("Quickly");
+    assert.equal(await page.getByRole("button", { name: "Finish" }).isEnabled(), true);
   });
 
   await step("friendly errors", async (page) => {
@@ -284,7 +383,7 @@ try {
     await snap(page, "basics-terms");
     await page.locator("[name=terms]:visible").check();
     await page.getByRole("button", { name: "Continue" }).click();
-    await at(page, "/onboarding/photos");
+    await at(page, "/onboarding/details");
   });
 
   await step("judge pass, then /auth explains it", async (page) => {
@@ -297,13 +396,13 @@ try {
     await page.getByLabel("City").selectOption({ label: "Karachi" });
     await page.locator("[name=terms]:visible").check();
     await page.getByRole("button", { name: "Start tasting" }).click();
-    await at(page, "/onboarding/questions");
+    await at(page, "/onboarding/details");
     created.add(await page.evaluate(() => fetch("/api/me").then((r) => r.json()).then((m) => m.profile.id)));
     await page.locator("header:visible").getByText("Back").click(); // judges skip photos and the selfie
     await at(page, "/onboarding/basics");
     await page.locator("[name=display_name]:visible").fill("Judge Two");
     await page.getByRole("button", { name: "Continue" }).click();
-    await at(page, "/onboarding/questions");
+    await at(page, "/onboarding/details");
     assert.equal(await page.evaluate(() => fetch("/api/me").then((r) => r.json()).then((m) => m.profile.display_name + m.profile.badge_photo_verified)), "Judge Twotrue");
     await page.goto("/auth");
     await page.getByText("You're using a judge pass").waitFor();

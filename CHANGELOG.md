@@ -12,7 +12,12 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - Sign-in: Google button, sign up/sign in tabs, reset password, a required 18+ and Terms checkbox, clear error messages, and draft Terms and Privacy pages.
 - People return to the page they asked for, or resume at the right sign-up step.
 - Vibe profiles: Gemma reads what the answers suggest about a person and writes a short summary and three questions a date could ask, shown on the profile page. If Gemma is busy, the app says so and offers a retry. The prompt is a placeholder.
-- Back buttons throughout sign-up, with every answer editable until it's finished.
+- Back buttons throughout sign-up, with every answer editable until matching starts.
+- Connection points: height, education, work, religion, languages and relationship goal, with must-haves that limit who can be matched.
+- New questions: a 5 to 10 item briefcase with scenes, three topic tabs, eight second-date pictures and a social battery.
+- An introvert to extrovert line on the profile page.
+- A layout made for computers, with the Guard on every screen.
+- Landing page trains that meet at the café as you scroll.
 - The Line: a new look for every screen, with a train-line sign-up, a logo and an app icon.
 - The Guard, a coffee cup mascot with a conductor's cap and cupid's wings. He goes cold when nobody's around.
 - Friendly pages for errors and missing pages.
@@ -22,10 +27,12 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 ### Security
 - Signing out removes saved data and typed passwords from the device. Switching user removes the last person's saved data.
 - Dates of birth and face embeddings are hidden from other users.
-- Changing photos, date of birth or gender after the selfie check removes the badges until a new selfie is taken. Everything locks once sign-up is finished.
+- Changing photos, date of birth or gender after the selfie check removes the badges until a new selfie is taken. Everything locks once matching starts.
+- Religion and other connection points can't be read by other users, aren't saved on the device and are never sent to the AI.
 
 ### Not built yet
 - Matching, café booking and feedback are placeholders.
 
 ### Fixed
+- Good vibe profiles were thrown away when the AI wrapped them in a list.
 - Reloading a page with saved data no longer causes a rendering mismatch.

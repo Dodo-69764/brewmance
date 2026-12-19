@@ -72,16 +72,17 @@
     A([Open Brewmance]) --&gt; B{Judge pass code?}
     B -- Yes --&gt; J[&quot;Redeem pass&lt;br/&gt;(anonymous sign-in, is_judge = true,&lt;br/&gt;badges granted as &#x27;judge pass&#x27;)&quot;]
     J --&gt; JB[&quot;Basics: name, age, gender,&lt;br/&gt;looking for, city&quot;]
-    JB --&gt; Q
+    JB --&gt; JD[&quot;Connection points&lt;br/&gt;and must-haves&quot;] --&gt; Q
     B -- No --&gt; S[&quot;Sign up&lt;br/&gt;(Google / email)&quot;]
     S --&gt; BA[&quot;Basics: name, DOB, gender,&lt;br/&gt;looking for, age range, city&quot;]
     BA --&gt; AGE{&quot;Claimed age 18+?&quot;}
     AGE -- No --&gt; X([Stop: 18+ only])
-    AGE -- Yes --&gt; P[&quot;Upload 2–6 photos&lt;br/&gt;(resized in browser)&quot;]
+    AGE -- Yes --&gt; CP[&quot;Connection points&lt;br/&gt;and must-haves&quot;]
+    CP --&gt; P[&quot;Upload 2–6 photos&lt;br/&gt;(resized in browser)&quot;]
     P --&gt; V[&quot;Live selfie + location check&lt;br/&gt;(see flow 2)&quot;]
     V --&gt; U18{&quot;Estimated age&lt;br/&gt;under 18?&quot;}
     U18 -- Yes --&gt; BL([&quot;Blocked: &#x27;CNIC verification&lt;br/&gt;needed, coming soon&#x27;&quot;])
-    U18 -- No --&gt; Q[&quot;Quirky questions&lt;br/&gt;(placeholder set for now)&quot;]
+    U18 -- No --&gt; Q[&quot;Questions: briefcase + scenes,&lt;br/&gt;topics, second date, social battery&quot;]
     Q --&gt; G[&quot;Gemma builds vibe profile&lt;br/&gt;+ EmbeddingGemma embedding&lt;br/&gt;(stored, done once)&quot;]
     G --&gt; PAY[&quot;Mock payment PKR 300&quot;]
     PAY --&gt; M[&quot;Run matching&lt;br/&gt;(trigger: signup)&quot;]
@@ -194,6 +195,7 @@
     E --&gt; NS
     J --&gt; RD[&quot;/api/judge/redeem&lt;br/&gt;anonymous sign-in&quot;] --&gt; NS
     NS -- &quot;no profile&quot; --&gt; S1[&quot;/onboarding/basics&quot;]
+    NS -- &quot;no connection points&quot; --&gt; S7[&quot;/onboarding/details&quot;]
     NS -- &quot;onboarding&quot; --&gt; S2[&quot;/onboarding/photos or selfie&quot;]
     NS -- &quot;blocked_age&quot; --&gt; S3[&quot;/blocked&quot;]
     NS -- &quot;questions&quot; --&gt; S4[&quot;/onboarding/questions&quot;]
@@ -215,6 +217,7 @@
     AUTH_USERS ||--|| PROFILES : &quot;id&quot;
     CITIES ||--o{ PROFILES : &quot;city_id&quot;
     CITIES ||--o{ CAFES : &quot;city_id&quot;
+    PROFILES ||--o| PROFILE_DETAILS : &quot;user_id&quot;
     PROFILES ||--o{ PHOTOS : &quot;user_id&quot;
     PROFILES ||--o{ VERIFICATIONS : &quot;user_id&quot;
     PROFILES ||--o{ ANSWERS : &quot;user_id&quot;
@@ -246,6 +249,18 @@
         bool is_demo
         bool is_judge
         bool signup_paid
+    }
+    PROFILE_DETAILS {
+        uuid user_id PK
+        smallint height_cm
+        text education
+        text occupation
+        text religion
+        text_array languages
+        text goal
+        text_array must_haves
+        smallint pref_height_min
+        smallint pref_height_max
     }
     PHOTOS {
         uuid id PK
@@ -317,18 +332,18 @@
         smallint city_id FK
         smallint discount_percent &quot;replaced by coupon_pkr&quot;
         bool is_placeholder
-        float lat &quot;planned in 0003&quot;
-        float lng &quot;planned in 0003&quot;
-        text image_url &quot;planned in 0003&quot;
-        jsonb opening_hours &quot;planned in 0003&quot;
-        int coupon_pkr &quot;planned in 0003&quot;
-        text coupon_terms &quot;planned in 0003&quot;
+        float lat &quot;planned in 0004&quot;
+        float lng &quot;planned in 0004&quot;
+        text image_url &quot;planned in 0004&quot;
+        jsonb opening_hours &quot;planned in 0004&quot;
+        int coupon_pkr &quot;planned in 0004&quot;
+        text coupon_terms &quot;planned in 0004&quot;
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK &quot;planned in 0004&quot;
-        uuid user_id PK &quot;planned in 0004&quot;
-        text status &quot;planned in 0004&quot;
-        timestamptz created_at &quot;planned in 0004&quot;
+        uuid booking_id PK &quot;planned in 0005&quot;
+        uuid user_id PK &quot;planned in 0005&quot;
+        text status &quot;planned in 0005&quot;
+        timestamptz created_at &quot;planned in 0005&quot;
     }
     CAFE_SLOTS {
         uuid id PK

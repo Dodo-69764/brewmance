@@ -9,8 +9,9 @@ export const isProtected = (pathname: string) =>
   PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /** The one place that decides which step someone is on. */
-export function nextStep(profile: { status: Enums["user_status_t"] } | null, photoCount: number): string {
+export function nextStep(profile: { status: Enums["user_status_t"] } | null, photoCount: number, hasDetails: boolean): string {
   if (!profile) return "/onboarding/basics";
+  if (!hasDetails && (profile.status === "onboarding" || profile.status === "questions")) return "/onboarding/details";
   switch (profile.status) {
     case "onboarding":
       return photoCount < MIN_PHOTOS ? "/onboarding/photos" : "/onboarding/selfie";
@@ -25,18 +26,21 @@ export function nextStep(profile: { status: Enums["user_status_t"] } | null, pho
   }
 }
 
-const SIGNUP = ["/onboarding/basics", "/onboarding/photos", "/onboarding/selfie", "/onboarding/questions"];
+const SIGNUP = ["/onboarding/basics", "/onboarding/details", "/onboarding/photos", "/onboarding/selfie", "/onboarding/questions"];
 
-/** The sign-up step before this one, or null at the start. Judges skip photos and the selfie. */
+/** Judges skip photos and the selfie. */
+const JUDGE = ["/onboarding/basics", "/onboarding/details", "/onboarding/questions"];
+
+/** The sign-up step before this one, or null at the start. */
 export function previousStep(page: string, isJudge = false): string | null {
-  const steps = isJudge ? [SIGNUP[0], SIGNUP[3]] : SIGNUP;
+  const steps = isJudge ? JUDGE : SIGNUP;
   return steps[steps.indexOf(page) - 1] ?? null;
 }
 
-/** Earlier sign-up steps stay open for corrections until sign-up is finished. */
+/** Earlier sign-up steps stay open for corrections until the person starts matching. */
 export function canGoBackTo(page: string, me: { next: string; signup_open: boolean; profile: { is_judge: boolean } | null }) {
-  if (!me.signup_open || (me.profile?.is_judge && page !== SIGNUP[0])) return false;
-  return SIGNUP.includes(page) && SIGNUP.indexOf(page) < SIGNUP.indexOf(me.next);
+  const steps = me.profile?.is_judge ? JUDGE : SIGNUP;
+  return me.signup_open && steps.includes(page) && steps.indexOf(page) < steps.indexOf(me.next);
 }
 
 /** Accepts only our own pages, so a crafted link can't send people to another site. */

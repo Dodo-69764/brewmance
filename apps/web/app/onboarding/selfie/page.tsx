@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Guard } from "@/components/guard";
 import { Badges } from "@/components/profile-card";
-import { Alert, Button, LinkButton, Loading, Screen } from "@/components/ui";
+import { Actions, Alert, Button, LinkButton, Loading, Screen } from "@/components/ui";
 import { api, message } from "@/lib/fetcher";
 import { detectCity } from "@/lib/geo";
 import { useGoNext, useStep } from "@/lib/hooks";
@@ -110,22 +110,22 @@ export default function SelfiePage() {
 
   if (!result && me.profile?.badge_photo_verified) {
     return (
-      <Screen step={3} back="/onboarding/photos" title="You're already verified" intro="Your selfie matched your photos, so there's nothing more to do here.">
+      <Screen step="Selfie" back="/onboarding/photos" title="You're already verified" intro="Your selfie matched your photos, so there's nothing more to do here.">
         <Badges photo age={me.profile.badge_age_verified} />
-        <LinkButton href="/onboarding/questions" className="mt-auto">Continue</LinkButton>
+        <LinkButton href="/onboarding/questions" className="mt-auto lg:mt-0">Continue</LinkButton>
       </Screen>
     );
   }
 
   if (result) {
     return (
-      <Screen step={3} back="/onboarding/photos" art={result.photo_badge ? undefined : "sorry"} title={result.photo_badge ? "It's really you" : "That didn't quite match"}>
+      <Screen step="Selfie" back="/onboarding/photos" art={result.photo_badge ? undefined : "sorry"} title={result.photo_badge ? "It's really you" : "That didn't quite match"}>
         <Badges photo={result.photo_badge} age={result.age_badge} />
         <p>Your selfie matched {result.photos_matched} of your {result.photos_total} photos.</p>
         {!result.photo_badge && <p className="text-mocha">We need at least 2 matches. Retake your selfie in good light, or use clearer photos.</p>}
         {result.photo_badge && !result.age_badge && <p className="text-mocha">We couldn&apos;t confirm your age from this selfie, so you won&apos;t have the age badge. You can still be matched.</p>}
         {result.city_match === false && <Alert>You don&apos;t seem to be in {result.city_claimed} right now, so your city isn&apos;t verified. You can still carry on.</Alert>}
-        <div className="mt-auto space-y-3">
+        <Actions>
           {problem && <Alert>{problem}</Alert>}
           {result.photo_badge ? (
             <Button onClick={proceed}>Continue</Button>
@@ -135,16 +135,16 @@ export default function SelfiePage() {
               <Button variant="outline" onClick={() => router.push("/onboarding/photos")}>Change photos</Button>
             </>
           )}
-        </div>
+        </Actions>
       </Screen>
     );
   }
 
   return (
-    <Screen step={3} back="/onboarding/photos" title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-espresso">
+    <Screen step="Selfie" back="/onboarding/photos" title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-espresso lg:aspect-[4/3]">
         <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-[16%] inset-y-[12%] rounded-[50%] border-2 border-dashed border-milk/70" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-[16%] inset-y-[12%] rounded-[50%] lg:inset-x-[31%] lg:inset-y-[7%] border-2 border-dashed border-milk/70" />
         {busy && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-milk/90 font-bold text-espresso">
             <Guard pose="brewing" className="w-56" />
@@ -154,13 +154,13 @@ export default function SelfiePage() {
       </div>
       <p className="text-sm text-mocha">We also ask for your location once, to confirm your city. Only the city name is saved.</p>
       {problem && <Alert>{problem}</Alert>}
-      <div className="mt-auto space-y-3">
+      <Actions>
         {camera === "on" ? (
           <Button onClick={capture} disabled={busy}>Take selfie</Button>
         ) : (
           <Button onClick={start} disabled={camera === "starting"}>{camera === "starting" ? "Starting camera…" : "Turn on camera"}</Button>
         )}
-      </div>
+      </Actions>
     </Screen>
   );
 }

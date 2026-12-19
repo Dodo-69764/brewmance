@@ -30,11 +30,11 @@ export default function BasicsPage() {
     return <Loading error={error ?? (saved.isFetching ? null : saved.error)} retry={() => (error ? refetch() : saved.refetch())} />;
   const judge = me.profile?.is_judge;
   return (
-    <Screen step={1} title="The basics">
+    <Screen step="Basics" title="The basics" intro="Get these right and we'll handle the rest.">
       <BasicsForm
         key={saved.dataUpdatedAt}
         saved={saved.data}
-        note={me.profile?.badge_photo_verified && !judge ? "You can change these until you finish signing up. If you change your date of birth or gender, you'll need to take your selfie again." : undefined}
+        note={me.profile?.badge_photo_verified && !judge ? "You can change these until you start matching. If you change your date of birth or gender, you'll need to take your selfie again." : undefined}
         askTerms={askTerms}
         submitLabel="Continue"
         onSubmit={async (basics) => {

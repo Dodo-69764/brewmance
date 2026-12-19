@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -22,6 +22,7 @@ erDiagram
     AUTH_USERS ||--|| PROFILES : "id"
     CITIES ||--o{ PROFILES : "city_id"
     CITIES ||--o{ CAFES : "city_id"
+    PROFILES ||--o| PROFILE_DETAILS : "user_id"
     PROFILES ||--o{ PHOTOS : "user_id"
     PROFILES ||--o{ VERIFICATIONS : "user_id"
     PROFILES ||--o{ ANSWERS : "user_id"
@@ -53,6 +54,18 @@ erDiagram
         bool is_demo
         bool is_judge
         bool signup_paid
+    }
+    PROFILE_DETAILS {
+        uuid user_id PK
+        smallint height_cm
+        text education
+        text occupation
+        text religion
+        text_array languages
+        text goal
+        text_array must_haves
+        smallint pref_height_min
+        smallint pref_height_max
     }
     PHOTOS {
         uuid id PK
@@ -124,18 +137,18 @@ erDiagram
         smallint city_id FK
         smallint discount_percent "replaced by coupon_pkr"
         bool is_placeholder
-        float lat "planned in 0003"
-        float lng "planned in 0003"
-        text image_url "planned in 0003"
-        jsonb opening_hours "planned in 0003"
-        int coupon_pkr "planned in 0003"
-        text coupon_terms "planned in 0003"
+        float lat "planned in 0004"
+        float lng "planned in 0004"
+        text image_url "planned in 0004"
+        jsonb opening_hours "planned in 0004"
+        int coupon_pkr "planned in 0004"
+        text coupon_terms "planned in 0004"
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK "planned in 0004"
-        uuid user_id PK "planned in 0004"
-        text status "planned in 0004"
-        timestamptz created_at "planned in 0004"
+        uuid booking_id PK "planned in 0005"
+        uuid user_id PK "planned in 0005"
+        text status "planned in 0005"
+        timestamptz created_at "planned in 0005"
     }
     CAFE_SLOTS {
         uuid id PK
@@ -164,9 +177,9 @@ erDiagram
 (`judge_passes` stands alone: `code`, `label`, `uses_left`, `expires_at`. Only the server can see it.)
 
 ## Planned migrations (not applied)
-The numbers start at `0003` because `0002` is already in use.
+The numbers start at `0004` because `0003` (connection points) is already applied.
 
-**`0003`: café map and coupons.** Adds to `cafes`:
+**`0004`: café map and coupons.** Adds to `cafes`:
 
 | Column | Type | Use |
 |---|---|---|
@@ -178,17 +191,18 @@ The numbers start at `0003` because `0002` is already in use.
 
 `coupon_pkr` replaces `discount_percent`.
 
-**`0004`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
+**`0005`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
 
 ## Table notes
 
 | Table | Purpose | Who writes |
 |---|---|---|
 | `cities` | Cities with partner cafés (seeded: Karachi, Lahore, Islamabad, Rawalpindi) | Seed |
-| `profiles` | One row per user. Claimed DOB/gender/seeking/city **can't be edited once sign-up is finished** (like Bumble). Until then, the server lets people correct them (see `12-auth.md`). Badges and status are server-only | Client inserts basics. Client may update only name, bio and age range. Server does the rest |
+| `profiles` | One row per user. Claimed DOB/gender/seeking/city **can't be edited once matching starts** (like Bumble). Until then, the server lets people correct them (see `12-auth.md`). Badges and status are server-only | Client inserts basics. Client may update only name, bio and age range. Server does the rest |
+| `profile_details` | Hard connection points and must-haves. Includes religion, so **no browser can read it** (see `14-connection-points.md`) | Server |
 | `photos` | 2–6 photos, display (1080px WebP) + thumb (320px). Face embedding computed once | Server (after the browser uploads to Storage) |
 | `verifications` | Every selfie attempt with all scores. The selfie image is **not** stored | Server |
-| `question_bank` | Quirky questions. Two **placeholders** seeded; the real set comes next session | Seed / admin |
+| `question_bank` | The four soft connection points. `kind` decides how each is shown. Wording is a **placeholder** | Seed / admin |
 | `answers` | One row per user per question, value as JSON | Client |
 | `personalities` | Gemma summary + traits + EmbeddingGemma vector + `answers_hash` | Server |
 | `matches` | One row per pair (`user_a < user_b`). A pair is never matched twice. **One active match per person** (enforced by trigger) | Server |
@@ -207,6 +221,7 @@ The numbers start at `0003` because `0002` is already in use.
 
 ## Matching helper: `find_candidates(user, limit)`
 Applies the hard filters, then orders by **placeholder** cosine similarity of the personality embeddings:
+- each person meets the other's must-haves (`meets_must_haves()`)
 - in the waiting pool, same city
 - gender ↔ seeking match both ways
 - each person's age is inside the other's preferred range

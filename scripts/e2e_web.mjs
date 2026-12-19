@@ -50,6 +50,7 @@ const step = async (name, fn) => {
 };
 const years = (n) => `${new Date().getUTCFullYear() - n}-01-01`;
 const basics = { display_name: "E2E Test", claimed_dob: years(47), gender: "female", seeking: "male", pref_age_min: 25, pref_age_max: 60, city_id: 1 };
+const details = { height_cm: 165, education: "masters", occupation: "Teacher", religion: "islam", languages: ["english", "urdu"], goal: "marriage", must_haves: ["languages", "religion"] };
 
 try {
   const { call, db } = session();
@@ -88,6 +89,19 @@ try {
     assert.ok((await db.from("photos").select("face_embedding")).error, "embedding hidden");
     assert.ok((await db.rpc("redeem_judge_pass", { p_code: judgePass.code })).error, "judge rpc");
     assert.ok((await db.rpc("ensure_cafe_slots")).error, "slots rpc");
+    assert.equal((await call("/api/me")).json.next, "/onboarding/details");
+  });
+  await step("connection points are checked, private and saved", async () => {
+    assert.equal((await call("/api/details")).json, null);
+    for (const bad of [{ height_cm: 20 }, { goal: "x" }, { languages: [] }, { languages: ["klingon"] }, { occupation: " " }, { must_haves: ["money"] }, { must_haves: ["height"], pref_height_min: 190, pref_height_max: 150 }])
+      assert.equal((await call("/api/details", { ...details, ...bad }, "PUT")).status, 400, JSON.stringify(bad));
+    assert.equal((await call("/api/details", { ...details, religion: "unsaid", must_haves: ["religion"] }, "PUT")).status, 200);
+    assert.deepEqual((await call("/api/details")).json.must_haves, [], "can't require a religion you didn't give");
+    assert.equal((await call("/api/details", details, "PUT")).status, 200);
+    assert.deepEqual((await call("/api/details")).json, { ...details, pref_height_min: null, pref_height_max: null });
+    assert.ok((await db.from("profile_details").select("*")).error, "browsers can't read it");
+    assert.ok((await db.from("profile_details").insert({ ...details, user_id: uid })).error, "or write it");
+    assert.ok((await db.rpc("meets_must_haves", { p_me: uid, p_other: uid })).error, "rpc");
     assert.equal((await call("/api/me")).json.next, "/onboarding/photos");
   });
   await step("bad photos are refused and cleaned up", async () => {
@@ -160,29 +174,47 @@ try {
   });
   await step("answers save", async () => {
     const { data } = await db.from("question_bank").select("id");
-    assert.equal(data.length, 2);
-    const row = { user_id: uid, question_id: "first_date_topic", value: { text: "Chai" } };
+    assert.equal(data.length, 4);
+    const row = { user_id: uid, question_id: "topics", value: { hot_topic: "Chai" } };
     assert.ifError((await db.from("answers").upsert(row)).error);
-    assert.ifError((await db.from("answers").upsert({ ...row, value: { text: "Coffee" } })).error);
+    assert.ifError((await db.from("answers").upsert({ ...row, value: { hot_topic: "Chai beats coffee", political: "Public transport in Karachi" } })).error);
   });
   await step("vibe profile", async () => {
     const saved = async () => (await admin.from("personalities").select("*").eq("user_id", uid).maybeSingle()).data;
     const answer = (question_id, value) => db.from("answers").upsert({ user_id: uid, question_id, value }).then((r) => assert.ifError(r.error));
     const complete = () => call("/api/answers/complete", null, "POST");
     assert.equal((await complete()).status, 400, "missing answer");
-    await answer("briefcase", ["umbrella", "novel", "map", "plant", "not-an-option"]);
-    assert.equal((await complete()).status, 400, "made-up option");
+    await answer("second_date", ["stars"]);
+    await answer("social_battery", { capacity: 20, drain: 5 });
+    const items = ["umbrella", "novel", "map", "plant", "camera"];
+    const scenes = { delay: "novel", rain: "umbrella" };
+    for (const [why, bad] of Object.entries({
+      "made-up item": { items: [...items.slice(1), "not-an-option"], scenes: { delay: "novel", rain: "map" } },
+      "too few items": { items: items.slice(1), scenes: { delay: "novel", rain: "map" } },
+      "missing scene": { items, scenes: { delay: "novel" } },
+      "item that isn't packed": { items, scenes: { delay: "novel", rain: "laptop" } },
+      "six items need a third scene": { items: [...items, "laptop"], scenes },
+      "old answer without scenes": items,
+    })) {
+      await answer("briefcase", bad);
+      assert.equal((await complete()).status, 400, why);
+    }
     assert.equal(await saved(), null);
-    await answer("briefcase", ["umbrella", "novel", "map", "plant", "camera"]);
-    const r = await complete();
+    await answer("social_battery", { capacity: 20 });
+    await answer("briefcase", { items, scenes });
+    assert.equal((await complete()).status, 400, "battery needs both parts");
+    await answer("social_battery", { capacity: 20, drain: 5 });
+    let r = await complete();
+    for (let i = 0; i < 2 && r.json.ready === false; i++) r = await complete(); // Gemma was busy: the "Try again" button
     assert.equal(r.status, 200, JSON.stringify(r.json));
     console.log("   ", JSON.stringify(r.json));
     const first = await saved();
     assert.notEqual(first.llm_model, "template", "Gemma answered");
     assert.equal(r.json.ready, true);
+    assert.ok(r.json.traits.social_energy < 50, "a small battery that drains at once is introverted");
     assert.doesNotMatch(r.json.traits.talking_points.join(" "), /\bpack|for an hour/i, "talking points don't repeat the questions");
     assert.equal(JSON.parse(first.embedding).length, 768);
-    await answer("briefcase", ["camera", "plant", "map", "novel", "umbrella"]);
+    await answer("briefcase", { items: [...items].reverse(), scenes: { ...scenes, lost: "camera" } });
     assert.equal((await complete()).status, 200);
     assert.equal((await saved()).updated_at, first.updated_at, "same answers reuse the saved profile");
     const own = await db.from("personalities").select("summary").eq("user_id", uid).single();
@@ -191,13 +223,51 @@ try {
     assert.equal((await saved()).summary, first.summary, "browser can't edit it");
   });
 
-  await step("everything locks once sign-up is finished", async () => {
+  await step("everything locks once matching starts", async () => {
+    assert.equal((await call("/api/me")).json.signup_open, true, "still open after the vibe profile");
+    assert.equal((await call("/api/basics", basics, "PUT")).status, 200);
+    await admin.from("profiles").update({ status: "waiting" }).eq("id", uid);
     const me = (await call("/api/me")).json;
+    assert.equal((await call("/api/details", details, "PUT")).status, 409);
     assert.equal(me.signup_open, false);
     assert.equal((await call("/api/basics", { ...basics, display_name: "Too Late" }, "PUT")).status, 409);
     assert.equal((await call(`/api/photos/${me.photos[0].id}`, null, "DELETE")).status, 409);
     assert.equal((await call("/api/photos/register", await upload("photo1.jpg"))).status, 409);
     assert.equal((await state()).badge_photo_verified, true);
+  });
+
+  await step("must-haves limit who can be matched", async () => {
+    const person = async (profile, points) => {
+      const { data } = await admin.auth.admin.createUser({ email: `e2e-${randomUUID()}@example.com`, password: randomBytes(16).toString("hex"), email_confirm: true });
+      created.push(data.user.id);
+      const id = data.user.id;
+      assert.ifError((await admin.from("profiles").insert({ ...basics, ...profile, id, status: "waiting", badge_photo_verified: true })).error);
+      if (points) assert.ifError((await admin.from("profile_details").insert({ ...details, must_haves: [], ...points, user_id: id })).error);
+      assert.ifError((await admin.from("personalities").insert({ user_id: id, summary: "test", answers_hash: "x", prompt_version: "x", llm_model: "x", embed_model: "x", embedding: JSON.stringify(Array(768).fill(0.1)) })).error);
+      return id;
+    };
+    const her = await person({}, {});
+    const [him, unknown] = await Promise.all([person({ gender: "male", seeking: "female" }, { height_cm: 180, education: "bachelors" }), person({ gender: "male", seeking: "female" })]);
+    const found = async (me, other) => {
+      const { data, error } = await admin.rpc("find_candidates", { p_user: me, p_limit: 1000 });
+      assert.ifError(error);
+      return data.some((c) => c.candidate_id === other);
+    };
+    const need = async (id, must_haves, more = {}) => assert.ifError((await admin.from("profile_details").update({ must_haves, ...more }).eq("user_id", id)).error);
+    assert.equal(await found(her, him), true);
+    assert.equal(await found(her, unknown), true, "no must-haves, so missing points are fine");
+    await need(her, ["religion", "languages", "goal"]);
+    assert.equal(await found(her, him), true);
+    assert.equal(await found(her, unknown), false, "missing points can't meet a must-have");
+    await need(her, ["education"]);
+    assert.equal(await found(her, him), false, "a bachelor's isn't a master's");
+    assert.equal(await found(him, her), false, "her must-haves count when he's searching too");
+    await need(her, ["height"], { pref_height_min: 170, pref_height_max: 185 });
+    assert.equal(await found(her, him), true);
+    await need(her, ["height"], { pref_height_min: 181, pref_height_max: 185 });
+    assert.equal(await found(her, him), false);
+    await need(her, ["religion"], { religion: "hinduism" });
+    assert.equal(await found(her, him), false);
   });
 
   const judge = session();
@@ -210,7 +280,7 @@ try {
     const me = (await judge.call("/api/me")).json;
     created.push(me.profile.id);
     assert.equal(me.profile.is_judge, true);
-    assert.equal(me.next, "/onboarding/questions");
+    assert.equal(me.next, "/onboarding/details");
     const after = (await admin.from("judge_passes").select("uses_left").eq("code", judgePass.code).single()).data;
     assert.equal(after.uses_left, before.uses_left - 1);
   });

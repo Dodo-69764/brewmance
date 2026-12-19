@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { canGoBackTo, destination } from "./auth/next-step";
 import { CACHE_KEY, storage } from "./cache";
+import type { Details } from "./details";
 import { api, type Me, type Vibe } from "./fetcher";
 import { supabaseBrowser } from "./supabase/client";
 
@@ -29,6 +30,17 @@ export const useCities = () =>
       staleTime: Infinity,
     }),
   );
+
+/** My own details. They include my religion, so they're never saved on the device. */
+export const useDetails = (userId?: string) =>
+  useQuery({
+    queryKey: ["details", userId],
+    queryFn: () => api<Details | null>("/api/details"),
+    enabled: !!userId,
+    staleTime: 0,
+    refetchOnReconnect: false, // a late refresh would replace what's being typed
+    meta: { private: true },
+  });
 
 /** Refetches my state, then goes to the page they asked for, or the step they are on. */
 export function useGoNext() {
@@ -72,14 +84,14 @@ export function useSignOut() {
 /** My saved vibe profile, or null before the questions are done. Reading it never calls Gemma. */
 export const usePersonality = (userId?: string) =>
   useQuery({
-    queryKey: ["personality", userId, 2], // bump when the shape of Vibe changes, because browsers save a copy
+    queryKey: ["personality", userId, 3], // bump when the shape of Vibe changes, because browsers save a copy
     enabled: !!userId,
     staleTime: (q) => (q.state.data?.ready ? Infinity : 0), // an unfinished copy saved by the browser must not stick
     queryFn: async (): Promise<Vibe | null> => {
       const { data, error } = await supabaseBrowser()
         .from("personalities").select("summary, traits, llm_model").eq("user_id", userId!).maybeSingle();
       if (error) throw new Error("We couldn't load your vibe profile.");
-      const points = (data?.traits as { talking_points?: string[] } | undefined)?.talking_points;
-      return data && { ready: data.llm_model !== "template", summary: data.summary, talking_points: points ?? [] };
+      const traits = (data?.traits ?? {}) as { talking_points?: string[]; social_energy?: number | null };
+      return data && { ready: data.llm_model !== "template", summary: data.summary, social_energy: traits.social_energy ?? null, talking_points: traits.talking_points ?? [] };
     },
   });

@@ -70,8 +70,8 @@ export default function PhotosPage() {
   }
 
   return (
-    <Screen step={2} back="/onboarding/basics" title="Add your photos" intro={`Add ${MIN_PHOTOS} to ${MAX_PHOTOS} clear photos with only you in them. We'll compare them with a selfie next.`}>
-      <ul className="grid grid-cols-3 gap-3">
+    <Screen step="Photos" back="/onboarding/details" title="Add your photos" intro={`Add ${MIN_PHOTOS} to ${MAX_PHOTOS} clear photos with only you in them. We'll compare them with a selfie next.`}>
+      <ul className="grid grid-cols-3 gap-3 lg:gap-5">
         {photos.map((p) => (
           <li key={p.id} className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- avoids the image optimisation quota (docs/08) */}
@@ -93,7 +93,7 @@ export default function PhotosPage() {
       {profile.badge_photo_verified && <p className="rounded-lg bg-mist/50 px-4 py-3 text-sm">You&apos;re verified with these photos. If you add or remove one, you&apos;ll need to take your selfie again.</p>}
       <p role="status" className="min-h-5 text-sm text-mocha">{progress}</p>
       {problems.map((p) => <Alert key={p}>{p}</Alert>)}
-      <Button className="mt-auto" disabled={busy || photos.length < MIN_PHOTOS} onClick={() => goNext(null, { keepHistory: true }).catch((e) => setProblems([message(e)]))}>
+      <Button className="mt-auto lg:mt-0" disabled={busy || photos.length < MIN_PHOTOS} onClick={() => goNext(null, { keepHistory: true }).catch((e) => setProblems([message(e)]))}>
         {photos.length < MIN_PHOTOS ? `Add ${MIN_PHOTOS - photos.length} more to continue` : "Continue"}
       </Button>
     </Screen>

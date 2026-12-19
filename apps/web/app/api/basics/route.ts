@@ -3,7 +3,7 @@ import { basicsSchema } from "@/lib/basics";
 import { isSignupOpen, UNVERIFIED } from "@/lib/signup";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-const LOCKED = "You've finished signing up, so these can't be changed";
+const LOCKED = "You've started matching, so these can't be changed";
 
 /** My own basics, to fill the form in again. Browsers can't read dates of birth from the database. */
 export const GET = route(async () => {
@@ -18,7 +18,7 @@ export const GET = route(async () => {
   return Response.json(basics);
 });
 
-/** Creates the profile, or corrects it while sign-up is still open. */
+/** Creates the profile, or corrects it until they start matching. */
 export const PUT = route(async (req: Request) => {
   const userId = await requireUserId();
   const basics = await readBody(req, basicsSchema);
@@ -32,7 +32,7 @@ export const PUT = route(async (req: Request) => {
     must(await db.from("profiles").insert({ ...basics, id: userId }));
     return Response.json({ ok: true });
   }
-  if (!(await isSignupOpen(userId, profile.status))) throw new ApiError(409, LOCKED);
+  if (!isSignupOpen(profile.status)) throw new ApiError(409, LOCKED);
 
   // The selfie was checked against these, so a verified person has to take it again. Judges skip the selfie.
   const recheck =

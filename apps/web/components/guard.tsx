@@ -29,7 +29,7 @@ const RED = "var(--color-signal)";
 const GREEN = "var(--color-green)";
 const COFFEE = "var(--color-brew-dark)";
 
-const Heart = ({ at, fill = RED, outlined }: { at: string; fill?: string; outlined?: boolean }) => (
+export const Heart = ({ at, fill = RED, outlined }: { at: string; fill?: string; outlined?: boolean }) => (
   <path d={HEART} transform={at} fill={fill} stroke={outlined ? ROAST : "none"} strokeWidth={2.6} />
 );
 

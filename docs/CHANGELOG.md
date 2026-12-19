@@ -1,8 +1,24 @@
 # Docs changelog
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.6.0] - 2026-12-19
+
+### Added
+- `14-connection-points.md`: the hard and soft connection points, must-haves and how the questions work.
+- `/api/details`, `/onboarding/details` and the `profile_details` table (migration `0003`).
+- Design rules for computers first, railway tracks and the landing page trains (`13-design.md`).
+
+### Changed
+- The planned café map and safety check-in migrations are now `0004` and `0005`.
+- Vibe prompt `p2` adds the introvert to extrovert score and keeps political views private.
+
+### Decided
+- People choose their own must-haves, and they work in both directions.
+- 5 to 10 briefcase items, with more scenes for more items. Only one of the three topic tabs is required.
+- Everything stays editable until matching starts, not only until the questions are finished.
 
 ## [0.5.0] - 2026-12-19
 

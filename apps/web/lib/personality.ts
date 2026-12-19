@@ -11,26 +11,30 @@ import { supabaseAdmin } from "./supabase/admin";
 // Placeholder prompt. The team designs the real one, with a trait schema, in the
 // algorithm session (docs/11). Bump PROMPT_VERSION whenever it changes.
 const PROMPT = `You write "vibe profiles" for Brewmance, an app that sets up first dates at coffee shops.
-You get one person's answers to playful questions. Work out what their choices say about them, the way a perceptive friend would.
+You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, topics they love, their perfect second date, and their social battery. Work out what their choices say about them, the way a perceptive friend would.
 
 How to read the answers:
 - Look at the picks as a set. What do they have in common? What kind of trip did this person imagine, and is it just for them or for a group?
 - For example, headphones, a laptop and a power bank together suggest someone who enjoys their own company and likes being self-sufficient. Snacks for everyone, cards and a speaker suggest someone who brings people together.
+- The scenes show how they act: who they think of first, and what they do when plans fall apart.
 - If choices pull in different directions, that contrast is often the most interesting thing about them. Say it.
 - These are light guesses from a game. Be confident but kind, never clinical. Present quieter traits as strengths: someone who likes time alone isn't lonely or antisocial.
 
 Write:
 - "summary": 2 or 3 sentences in the second person ("You..."), under 400 characters. Describe the person, not their list: mention at most one item they picked, and only if it makes a point. Avoid lines that would suit anybody, such as "you know what you like" or "you're easy company".
-- "talking_points": exactly 3 questions a date could ask them, each natural, short and under 90 characters. Each must lead somewhere new that fits their personality. Never repeat the questions they were asked, never ask what they packed or why, and don't just hand their topic back to them.
+- "social_energy": a whole number from 0 (very introverted) to 100 (very extroverted). Start from the social battery: a small one that drains quickly is introverted, a big one that hardly drains is extroverted. Let the other answers shift it a little.
+- "talking_points": exactly 3 questions a date could ask them, each natural, short and under 90 characters. Each must lead somewhere new that fits their personality. Never repeat the questions they were asked, never ask what they packed or why, never ask for a favourite film, an opinion they'd defend or a "hill to die on", and don't just hand their topic back to them.
 
 Rules:
 - Use only what the answers suggest. Don't guess age, gender, religion, ethnicity, health, politics, job or income.
+- Never state or hint at their political views or side, even if they wrote about one. A match may read this. You may say that they care about issues or enjoy a debate.
 - Leave out names, contact details and anything rude or sexual.
 - Use plain, warm English.
-Return only JSON: {"summary": string, "talking_points": [string, string, string]}`;
+Return only JSON: {"summary": string, "social_energy": number, "talking_points": [string, string, string]}`;
 
 const vibe = z.object({
   summary: z.string().trim().min(20).max(700),
+  social_energy: z.number().int().min(0).max(100).nullable(),
   talking_points: z.array(z.string().trim().min(1).max(120)).length(3),
 });
 type Vibe = z.infer<typeof vibe>;
@@ -38,7 +42,7 @@ type Vibe = z.infer<typeof vibe>;
 const TEMPLATE = "template";
 
 /** Saved when Gemma is unavailable. We say so instead of inventing insights, and the profile page offers a retry. */
-const BREWING: Vibe = { summary: "Your vibe profile is still brewing.", talking_points: [] };
+const BREWING: Vibe = { summary: "Your vibe profile is still brewing.", social_energy: null, talking_points: [] };
 
 /** Builds or reuses a user's vibe profile. Calls Gemma only if the answers or prompt changed. */
 export async function buildPersonality(userId: string) {
@@ -66,7 +70,7 @@ export async function buildPersonality(userId: string) {
   // If only the prompt changed and Gemma is down, the older real profile still fits these answers.
   const keep = fresh || (!made && saved?.answers_hash === answers_hash && saved.llm_model !== TEMPLATE);
   if (!row || !keep) {
-    const { summary, talking_points } = made ?? BREWING;
+    const { summary, social_energy, talking_points } = made ?? BREWING;
     // Saved before embedding, so a sleeping ML service never costs a second Gemma call.
     row = must(
       await db
@@ -74,7 +78,7 @@ export async function buildPersonality(userId: string) {
         .upsert({
           user_id: userId,
           summary,
-          traits: { talking_points },
+          traits: { social_energy, talking_points },
           embedding: null,
           answers_hash,
           prompt_version: config.promptVersion,

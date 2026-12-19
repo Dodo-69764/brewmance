@@ -1,8 +1,8 @@
 # 06 · Matching
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
-> ⏳ **The scoring algorithm and the quirky questions are deliberately NOT designed yet.** They set Brewmance apart and get a full session of their own. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
+> ⏳ **The scoring algorithm is deliberately NOT designed yet.** It sets Brewmance apart and gets a full session of its own. The questions and must-haves are in `14-connection-points.md`. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
 
 ## Principles (decided)
 1. **One active match per person.** Enforced in the DB.
@@ -27,7 +27,7 @@ Docs version: v0.5.0 · Last updated: 2026-12-19
 runMatching(userId, trigger):
   me = load profile + personality
   if me.status not in ('waiting') → return            # already matched / blocked / cooling down
-  candidates = rpc find_candidates(userId, limit = 5)   # hard filters + placeholder cosine score
+  candidates = rpc find_candidates(userId, limit = 5)   # hard filters + must-haves + placeholder cosine score
   best = first candidate with score >= MATCH_MIN_SCORE
   if none: set me.status = 'waiting'; return { waiting: true }
   in one transaction:
@@ -59,12 +59,13 @@ runMatching(userId, trigger):
 
 | Call | Input | Output (JSON, validated with zod) | Stored in | Regenerate when |
 |---|---|---|---|---|
-| `buildPersonality` ✅ built | canonical answers JSON | `{summary, talking_points:[3]}`, saved as `summary` and `traits.talking_points`. The trait schema comes with the algorithm | `personalities` | `answers_hash` or `PROMPT_VERSION` changes |
+| `buildPersonality` ✅ built | canonical answers JSON | `{summary, social_energy, talking_points:[3]}`, saved as `summary` and `traits`. The trait schema comes with the algorithm | `personalities` | `answers_hash` or `PROMPT_VERSION` changes |
 | `explainMatch` | both summaries | `{why_text, icebreakers:[3]}` | `matches` | never (once per match) |
 
 - Model: `GEMMA_MODEL` (e.g. `gemma-4-26b-a4b-it`) through the Google Gen AI SDK with `GEMINI_API_KEY`.
+- Gemma often wraps its answer in a one-item list. `lib/gemma.ts` unwraps it.
 - Ask for **JSON only**, validate with zod, and retry once on invalid output.
 - The free tier is often overloaded (503) or rate-limited (429) for a few seconds. Keep retrying every 5 seconds, for up to 60 seconds.
 - **Never invent insights.** If Gemma still can't answer, save a placeholder row (`llm_model = 'template'`, no embedding) and show "Your vibe profile is still brewing" with a **Try again** button. Matching must skip people without an embedding.
-- **The vibe prompt (`PROMPT_VERSION` p1) reads the choices as a set.** For example, headphones + laptop + power bank suggest someone who enjoys their own company. It describes the person without listing their picks, and the talking points are new questions a date could ask, never the onboarding questions again. It's still a placeholder until the algorithm session.
+- **The vibe prompt (`PROMPT_VERSION` p2) reads the choices as a set.** For example, headphones + laptop + power bank suggest someone who enjoys their own company. It describes the person without listing their picks, and the talking points are new questions a date could ask, never the onboarding questions again. It's still a placeholder until the algorithm session.
 - The free tier is rate-limited: **never call Gemma on page load**, only on the events above.

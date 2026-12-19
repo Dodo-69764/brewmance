@@ -9,16 +9,16 @@ export const GET = route(async () => {
   const id = await requireUserId();
   const db = supabaseAdmin();
   const profile = must(await db.from("profiles").select("*").eq("id", id).maybeSingle());
-  if (!profile) return Response.json({ profile: null, photos: [], next: nextStep(null, 0), signup_open: true });
+  if (!profile) return Response.json({ profile: null, photos: [], next: nextStep(null, 0, false), signup_open: true });
 
-  const [photos, city, signup_open] = await Promise.all([
+  const [photos, city, details] = await Promise.all([
     listPhotos(id),
     db.from("cities").select("name").eq("id", profile.city_id).single().then(must),
-    isSignupOpen(id, profile.status),
+    db.from("profile_details").select("user_id").eq("user_id", id).maybeSingle().then(must),
   ]);
   return Response.json({
-    next: nextStep(profile, photos.length),
-    signup_open,
+    next: nextStep(profile, photos.length, !!details),
+    signup_open: isSignupOpen(profile.status),
     photos,
     profile: {
       id,

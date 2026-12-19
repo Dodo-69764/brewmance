@@ -1,9 +1,9 @@
 # 11 · Open questions (for the algorithm and questions session)
 
-Docs version: v0.5.0 · Last updated: 2026-12-19
+Docs version: v0.6.0 · Last updated: 2026-12-19
 
 ## The differentiator (main agenda)
-1. **Quirky questions:** the final set (how many, which formats: pick-many like the briefcase, either/or, a first-date topic, a recent movie, scenarios). What does each question *measure*?
+1. **Questions:** the formats are decided and built (`14-connection-points.md`). Still open: the final briefcase items, scenes and wording, and what each one *measures*.
 2. **Answers → personality:** the Gemma prompt and the exact JSON trait schema. Which traits matter for a first date?
 3. **Scoring:** similarity vs complementarity, per-trait weights, hard vs soft preferences, how the embedding mixes with structured traits.
 4. **Learning from rejections:** how "why didn't you like them?" changes the next match (text into the prompt? shifting a preference vector? trait penalties?).

@@ -26,7 +26,8 @@ export async function gemmaJson<T>(schema: z.ZodType<T>, instructions: string, i
         .filter((p) => !p.thought)
         .map((p) => p.text ?? "")
         .join("");
-      return schema.parse(JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, "")));
+      const json: unknown = JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, ""));
+      return schema.parse(Array.isArray(json) && json.length === 1 ? json[0] : json); // it sometimes wraps the answer in a list
     } catch (e) {
       // Log the kind of failure only: the output can contain personal answers.
       const status = e instanceof ApiError ? e.status : undefined;

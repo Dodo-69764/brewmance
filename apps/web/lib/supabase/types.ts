@@ -2,7 +2,6 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Enums = {
-  question_kind_t: "pick_many" | "pick_one" | "free_text";
   gender_t: "male" | "female";
   match_status_t: "proposed" | "accepted" | "rejected" | "expired" | "booked" | "completed_good" | "completed_bad" | "cancelled";
   match_response_t: "accept" | "reject";
@@ -15,15 +14,21 @@ export type Database = {
   public: {
     Tables: {
       question_bank: {
-        Row: { id: string; kind: Enums["question_kind_t"]; prompt: string; options: Json | null; min_picks: number | null; max_picks: number | null; sort_order: number; version: number; is_placeholder: boolean; active: boolean; };
-        Insert: { id: string; kind: Enums["question_kind_t"]; prompt: string; options?: Json | null; min_picks?: number | null; max_picks?: number | null; sort_order?: number; version?: number; is_placeholder?: boolean; active?: boolean; };
-        Update: { id?: string; kind?: Enums["question_kind_t"]; prompt?: string; options?: Json | null; min_picks?: number | null; max_picks?: number | null; sort_order?: number; version?: number; is_placeholder?: boolean; active?: boolean; };
+        Row: { id: string; kind: string; prompt: string; options: Json | null; min_picks: number | null; max_picks: number | null; sort_order: number; version: number; is_placeholder: boolean; active: boolean; };
+        Insert: { id: string; kind: string; prompt: string; options?: Json | null; min_picks?: number | null; max_picks?: number | null; sort_order?: number; version?: number; is_placeholder?: boolean; active?: boolean; };
+        Update: { id?: string; kind?: string; prompt?: string; options?: Json | null; min_picks?: number | null; max_picks?: number | null; sort_order?: number; version?: number; is_placeholder?: boolean; active?: boolean; };
         Relationships: [];
       };
       cafes: {
         Row: { id: string; name: string; city_id: number; area: string | null; address: string | null; maps_url: string | null; discount_percent: number; is_placeholder: boolean; active: boolean; };
         Insert: { id?: string; name: string; city_id: number; area?: string | null; address?: string | null; maps_url?: string | null; discount_percent?: number; is_placeholder?: boolean; active?: boolean; };
         Update: { id?: string; name?: string; city_id?: number; area?: string | null; address?: string | null; maps_url?: string | null; discount_percent?: number; is_placeholder?: boolean; active?: boolean; };
+        Relationships: [];
+      };
+      profile_details: {
+        Row: { user_id: string; height_cm: number; education: string; occupation: string; religion: string; languages: string[]; goal: string; must_haves: string[]; pref_height_min: number | null; pref_height_max: number | null; created_at: string; updated_at: string; };
+        Insert: { user_id: string; height_cm: number; education: string; occupation: string; religion: string; languages: string[]; goal: string; must_haves: string[]; pref_height_min?: number | null; pref_height_max?: number | null; created_at?: string; updated_at?: string; };
+        Update: { user_id?: string; height_cm?: number; education?: string; occupation?: string; religion?: string; languages?: string[]; goal?: string; must_haves?: string[]; pref_height_min?: number | null; pref_height_max?: number | null; created_at?: string; updated_at?: string; };
         Relationships: [];
       };
       judge_passes: {

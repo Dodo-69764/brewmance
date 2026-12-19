@@ -16,9 +16,10 @@ Brewmance gives each user **one match at a time**. Matches come from AI-read per
 |---|---|
 | Product decisions, architecture, DB schema | ✅ Decided (see `docs/`) |
 | Repo scaffold, DB, verification service | ✅ Built |
-| Sign-in, AI vibe profiles | ✅ Built (placeholder prompt and questions) |
+| Sign-in, AI vibe profiles | ✅ Built (placeholder prompt) |
 | Matching flow, café booking, feedback | 🚧 Next |
-| Matching algorithm + quirky questions | ⏳ Next work day. These set the app apart, so they get a full day of their own |
+| Connection points and questions | ✅ Built (wording is a placeholder, see `docs/14-connection-points.md`) |
+| Matching algorithm | ⏳ Next work day. It sets the app apart, so it gets a full day of its own |
 | CNIC appeal, real payments, liveness | 🗺️ Roadmap (not in the 72-hour build) |
 
 ---
@@ -58,6 +59,7 @@ brewmance/
 │   ├── 11-open-questions.md   # To settle in the algorithm/questions session
 │   ├── 12-auth.md             # Sign-in, routing and dashboard settings
 │   ├── 13-design.md           # The Line look and the Guard mascot
+│   ├── 14-connection-points.md # What we ask people, must-haves and the questions
 │   ├── brand/                 # Logo, app icon and mascot images
 │   ├── CHANGELOG.md           # What changed in each docs version
 │   └── diagrams.html          # Every diagram rendered in one page (open in a browser)
