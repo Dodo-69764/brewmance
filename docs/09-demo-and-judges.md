@@ -1,6 +1,6 @@
 # 09 · Demo profiles and judge pass
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 ## Goal
 Judges should experience **the AI part themselves**: answer the quirky questions, see how Brewmance reads their personality, and see who they're matched with and why, without doing the full sign-up and selfie flow.
@@ -18,11 +18,11 @@ Judges should experience **the AI part themselves**: answer the quirky questions
 - `is_demo = true`. Every demo card shows a visible **"Demo profile · created by Team Cupid 2.0"** tag.
 - **No real people's photos.** Use illustrated avatars (e.g. DiceBear's open-source styles) so it's obvious they aren't real. Don't use scraped or celebrity photos.
 - Target: **~30 per gender**, spread across the 4 cities and ages 20–35, with **very different personalities**, so different judges get different matches.
-- Each demo profile gets realistic answers to the (final) quirky questions, then goes through the **same** Gemma + embedding pipeline as real users. That proves the pipeline works and keeps the data consistent.
+- Each demo profile gets realistic answers to the (final) quirky questions, then goes through the **same** AI + embedding pipeline as real users. That proves the pipeline works and keeps the data consistent.
 - Demo profiles are never matched with each other. They return to `waiting` after a judge resets.
 
 ## Seeding (`scripts/seed_demo.ts` or `.py`)
-1. Generate N persona briefs (name, age, city, gender, seeking, a 2-line personality sketch). Gemma can draft them; a person reviews them.
+1. Generate N persona briefs (name, age, city, gender, seeking, a 2-line personality sketch). AI can draft them; a person reviews them.
 2. Create auth users through the Supabase Admin API (`auth.admin.createUser`, email like `demo-01@brewmance.dev`, random password, not used).
 3. Insert profiles (`is_demo = true`, `status = 'waiting'`), avatar "photos" and answers.
 4. Call the same `buildPersonality` function the app uses.

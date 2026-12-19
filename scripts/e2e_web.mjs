@@ -172,6 +172,15 @@ try {
     await db.storage.from("photos").remove([own]);
     assert.equal((await fetch(me.photos[0].url, { cache: "no-store" })).status, 200, "file survives a direct delete");
   });
+  await step("political answers never reach the AI", async () => {
+    const { cleanAnswer } = await import("../apps/web/lib/answers.ts");
+    const { data: q } = await db.from("question_bank").select("*").eq("id", "topics").single();
+    assert.deepEqual(cleanAnswer(q, { political: "Secret view" }).labels, []);
+    const both = cleanAnswer(q, { political: "Secret view", hot_topic: "Chai" });
+    assert.equal(both.labels.length, 1);
+    assert.ok(!JSON.stringify(both.labels).includes("Secret"));
+  });
+
   await step("answers save", async () => {
     const { data } = await db.from("question_bank").select("id");
     assert.equal(data.length, 4);
@@ -205,11 +214,11 @@ try {
     assert.equal((await complete()).status, 400, "battery needs both parts");
     await answer("social_battery", { capacity: 20, drain: 5 });
     let r = await complete();
-    for (let i = 0; i < 2 && r.json.ready === false; i++) r = await complete(); // Gemma was busy: the "Try again" button
+    for (let i = 0; i < 2 && r.json.ready === false; i++) r = await complete(); // the AI was busy: the "Try again" button
     assert.equal(r.status, 200, JSON.stringify(r.json));
     console.log("   ", JSON.stringify(r.json));
     const first = await saved();
-    assert.notEqual(first.llm_model, "template", "Gemma answered");
+    assert.notEqual(first.llm_model, "template", "the AI answered");
     assert.equal(r.json.ready, true);
     assert.ok(r.json.traits.social_energy < 50, "a small battery that drains at once is introverted");
     assert.doesNotMatch(r.json.traits.talking_points.join(" "), /\bpack|for an hour/i, "talking points don't repeat the questions");

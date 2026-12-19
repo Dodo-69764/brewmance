@@ -1,6 +1,6 @@
 # 08 · Caching and images
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 ## Images: sharp for users, small in storage
 Supabase's image transformations are a paid feature, so **all resizing happens in the browser before upload**.
@@ -31,6 +31,6 @@ A fresh signed URL has a new token every time, so the browser treats it as a new
 - Wrap `localStorage` access in try/catch (private mode can throw).
 
 ## Server-side "never twice"
-- Gemma results live in the DB (`personalities`, `matches`). Check `answers_hash` + `prompt_version` before calling Gemma.
+- AI results live in the DB (`personalities`, `matches`). Check `answers_hash` + `prompt_version` before calling the AI.
 - Photo face embeddings live in `photos.face_embedding`.
 - The ML Space is woken with `GET /health` from the selfie screen as soon as it opens, so the real call is fast.

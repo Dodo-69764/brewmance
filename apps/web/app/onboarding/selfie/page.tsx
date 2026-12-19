@@ -141,7 +141,7 @@ export default function SelfiePage() {
   }
 
   return (
-    <Screen step="Selfie" back="/onboarding/photos" title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
+    <Screen step="Selfie" back="/onboarding/photos" fact="petition" title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-espresso lg:aspect-[4/3]">
         <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
         <div aria-hidden className="pointer-events-none absolute inset-x-[16%] inset-y-[12%] rounded-[50%] lg:inset-x-[31%] lg:inset-y-[7%] border-2 border-dashed border-milk/70" />

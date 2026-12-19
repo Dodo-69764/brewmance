@@ -53,7 +53,8 @@
     end
 
     GOOGLE[&quot;Google OAuth&quot;]
-    GEMMA[&quot;Gemini API&lt;br/&gt;Gemma 4 (AI Studio key)&quot;]
+    GROQ[&quot;Groq API&lt;br/&gt;GPT-OSS 120B (main AI)&quot;]
+    GEMMA[&quot;Gemini API&lt;br/&gt;Gemma 4 (backup AI)&quot;]
     BDC[&quot;BigDataCloud&lt;br/&gt;reverse geocode (client)&quot;]
 
     UI --&gt; AUTH
@@ -66,7 +67,8 @@
     API -- &quot;service-role&quot; --&gt; DB
     API -- &quot;signed URLs&quot; --&gt; ST
     API -- &quot;X-Service-Key&quot; --&gt; ML
-    API --&gt; GEMMA
+    API --&gt; GROQ
+    API -. if Groq fails .-&gt; GEMMA
 </pre></section>
 <section class="card"><div class="eyebrow">03 · User flows</div><h2>1. Full journey (overview)</h2><pre class="mermaid" id="d2">flowchart TD
     A([Open Brewmance]) --&gt; B{Judge pass code?}
@@ -83,7 +85,7 @@
     V --&gt; U18{&quot;Estimated age&lt;br/&gt;under 18?&quot;}
     U18 -- Yes --&gt; BL([&quot;Blocked: &#x27;CNIC verification&lt;br/&gt;needed, coming soon&#x27;&quot;])
     U18 -- No --&gt; Q[&quot;Questions: briefcase + scenes,&lt;br/&gt;topics, second date, social battery&quot;]
-    Q --&gt; G[&quot;Gemma builds vibe profile&lt;br/&gt;+ EmbeddingGemma embedding&lt;br/&gt;(stored, done once)&quot;]
+    Q --&gt; G[&quot;AI builds vibe profile&lt;br/&gt;+ EmbeddingGemma embedding&lt;br/&gt;(stored, done once)&quot;]
     G --&gt; PAY[&quot;Mock payment PKR 300&quot;]
     PAY --&gt; M[&quot;Run matching&lt;br/&gt;(trigger: signup)&quot;]
     M --&gt; MC{&quot;Candidate above&lt;br/&gt;minimum score?&quot;}

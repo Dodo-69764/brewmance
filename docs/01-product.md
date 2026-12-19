@@ -1,6 +1,6 @@
 # 01 · Product
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 ## One-liner
 **Brewmance: AI matchmaking that sets up first dates at local coffee spots.**
@@ -14,7 +14,7 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 
 ## Our answer
 1. **One match at a time.** Nobody gets flooded. If there's no good match yet, you wait in a pool until someone who fits signs up.
-2. **AI-read personality.** Quirky questions replace the usual form. Gemma reads the answers and writes a short "vibe profile", and matching runs on that.
+2. **AI-read personality.** Quirky questions replace the usual form. AI reads the answers and writes a short "vibe profile", and matching runs on that.
 3. **A safe first date.** Matched pairs pick a slot at a partner café and get a coupon for a flat PKR amount off. The date is public, short and low-pressure.
 4. **Verified people.** Two badges come from one live selfie: the face matches your photos, and your estimated age fits the age you claimed.
 
@@ -37,9 +37,9 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 | City check | Browser geolocation → reverse geocode → compare with the claimed city |
 | Under-18 block | If the estimated age is under 18, the user can't match. Screen: "CNIC verification needed, coming soon" |
 | Quirky questions | Briefcase with scenes, topic tabs, perfect second date, social battery. The team's list, with placeholder wording. See `14-connection-points.md` |
-| AI vibe profile | Gemma turns answers into a summary + traits (stored, generated once per answer set) |
+| AI vibe profile | AI turns answers into a summary + traits (stored, generated once per answer set) |
 | Matching | Event-triggered (sign-up, rejection, bad date). Waiting pool. Minimum score. **Placeholder scoring for now** |
-| Match card | Shows the other person, Gemma's "why you two might click" line and icebreakers. Accept or reject |
+| Match card | Shows the other person, the AI's "why you two might click" line and icebreakers. Accept or reject |
 | Rejection feedback | "Why didn't you like them?" stored to improve matching. Cooldown for the person who rejects |
 | Café booking | Pick a partner café + slot, the other person confirms, both get a voucher code |
 | Post-date feedback | "Went well / didn't go well". Didn't go well → back to the pool + rematch |

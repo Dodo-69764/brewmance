@@ -1,6 +1,6 @@
 # 13 · Design: The Line
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 ## The idea
 Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
@@ -14,11 +14,13 @@ Brewmance is a web app, so design for a 1366 × 768 laptop first, then check pho
 
 | `Screen` layout | Use |
 |---|---|
-| `panel` (default) | The Guard and title on the left, content in a white card on the right |
-| `big` (screens with `art` and no step) | A large Guard beside a short message, for errors and empty screens |
+| `panel` (default) | A train ticket like the landing page's: the Guard and title on a pastel stub, a dotted tear line, then the content |
+| `big` (screens with `art` and no step) | The same ticket with a large Guard beside a short message, for errors and empty screens |
 | `wide` | Title on top, full width below, for screens with their own cards |
 
-On phones everything stacks into one column. Put buttons that belong together in `Actions`.
+On phones the stub goes on top. The stub is `peach`, `blush` or `mint`, depending on the sign-up step. Tickets slide in once when a screen opens, and the punched holes are plain circles in the page colour, which cost nothing to draw.
+
+Sign-in and sign-up screens can carry one small **"Did you know?"** scrap of burnt, coffee-stained paper (`fact`, see `15-coffee-facts.md`). It stays quiet: small, still, and below the form on phones. Put buttons that belong together in `Actions`.
 
 ## Colours and type
 Set in `apps/web/app/globals.css`.
@@ -33,6 +35,7 @@ Set in `apps/web/app/globals.css`.
 | `mocha` | `#57463d` | Secondary text |
 | `signal` | `#c81e28` | Main buttons, your line |
 | `green` | `#0a6b57` | Your match's line, selected answers, vibe card |
+| `peach`, `blush`, `mint` | `#fbd9b0`, `#fbd0d0`, `#cfe6dd` | Ticket stubs |
 | `brew`, `brew-dark` | `#c98b4b`, `#8a4b22` | Steam and coffee |
 
 Type is **Overpass**, based on road and station signs. Headings are extra bold.
@@ -48,9 +51,9 @@ A coffee cup with a train conductor's cap, and cupid's wings for Team Cupid. Dra
 |---|---|
 | `hot` | Everyday: landing page, sign-up, profile, logo |
 | `hot` + `cold` | Nobody has touched the page for **30 seconds**. The coffee goes cold, and any movement warms it up |
-| `brewing` | Loading, checking the selfie, and Gemma reading the answers |
+| `brewing` | Loading, checking the selfie, and the AI reading the answers |
 | `typing` | Landing page ticket: answering the questions |
-| `drinking` | Landing page ticket: meeting for coffee |
+| `drinking` | Landing page ticket: meeting for coffee. Also the vibe profile |
 | `match` | The trains meet on the landing page. Also for a real match, once matching is built |
 | `sorry` | Errors, or a selfie that didn't match |
 | `looking` | Empty and coming-soon screens, and page not found |

@@ -8,9 +8,9 @@ import { LinkButton, Wordmark } from "./ui";
 
 /** Each step is a train ticket. It rises whole from behind the tracks, then tears in two and the halves leave in a V. `at` is the scroll position where it rests. */
 const STEPS: { title: string; text: string; pose: Pose; at: number; ticket: string; stub: string; next: string }[] = [
-  { title: "Answer a few odd questions", text: "What you'd pack in a mystery briefcase says more than a bio.", pose: "typing", at: 0.22, ticket: "bg-signal", stub: "bg-[#fbd9b0]", next: "One match" },
-  { title: "Get one match at a time", text: "No swiping. If nobody fits yet, we keep looking.", pose: "match", at: 0.45, ticket: "bg-green", stub: "bg-[#fbd0d0]", next: "Coffee" },
-  { title: "Meet for coffee", text: "Pick a slot at a partner café and get a discount voucher.", pose: "drinking", at: 0.68, ticket: "bg-espresso", stub: "bg-[#cfe6dd]", next: "Your first date" },
+  { title: "Answer a few odd questions", text: "What you'd pack in a mystery briefcase says more than a bio.", pose: "typing", at: 0.22, ticket: "bg-signal", stub: "bg-peach", next: "One match" },
+  { title: "Get one match at a time", text: "No swiping. If nobody fits yet, we keep looking.", pose: "match", at: 0.45, ticket: "bg-green", stub: "bg-blush", next: "Coffee" },
+  { title: "Meet for coffee", text: "Pick a slot at a partner café and get a discount voucher.", pose: "drinking", at: 0.68, ticket: "bg-espresso", stub: "bg-mint", next: "Your first date" },
 ];
 const REACH = 0.17; // how far from `at` a ticket starts to rise, and is gone again
 const START = 0.09; // when the headline has left

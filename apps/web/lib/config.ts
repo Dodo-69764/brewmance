@@ -13,6 +13,7 @@ export const config = {
   matchMinScore: num("MATCH_MIN_SCORE", 0.55),
   matchCooldownHours: num("MATCH_COOLDOWN_HOURS", 24),
   matchExpiryHours: num("MATCH_EXPIRY_HOURS", 48),
+  groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
   gemmaModel: process.env.GEMMA_MODEL || "gemma-4-26b-a4b-it",
-  promptVersion: process.env.PROMPT_VERSION || "p2",
+  promptVersion: process.env.PROMPT_VERSION || "p3",
 };

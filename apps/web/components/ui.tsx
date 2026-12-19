@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import type { Fact } from "@/lib/facts";
 import { Companion } from "./companion";
+import { DidYouKnow } from "./did-you-know";
 import { Guard, type Pose } from "./guard";
-import { StepLine } from "./step-line";
+import { StepLine, STOPS } from "./step-line";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -79,13 +81,17 @@ type ScreenProps = {
   /** Something for him to say. */
   says?: string;
   back?: string | (() => void) | null;
-  /** `panel`: one white card beside the Guard. `wide`: the whole width, for screens with their own cards. `big`: a large Guard, for screens with little to show. */
+  /** A small coffee fact, for sign-up and sign-in screens. */
+  fact?: Fact;
+  /** `panel`: a ticket, with the Guard and title on its stub. `wide`: the whole width, for screens with their own cards. `big`: a ticket with a large Guard, for screens with little to show. */
   layout?: "panel" | "wide" | "big";
   children?: ReactNode;
 };
 
-/** Every screen inside the app. On computers the Guard and the title sit beside the content, on phones above it. */
-export function Screen({ title, intro, step, art, says, back, layout = art && !step ? "big" : "panel", children }: ScreenProps) {
+const TONES = ["bg-peach", "bg-blush", "bg-mint"];
+
+/** Every screen inside the app is a train ticket like the landing page's. On computers its stub is on the left, on phones on top. */
+export function Screen({ title, intro, step, art, says, back, fact, layout = art && !step ? "big" : "panel", children }: ScreenProps) {
   const wide = layout === "wide";
   const heading = (
     <div>
@@ -100,20 +106,34 @@ export function Screen({ title, intro, step, art, says, back, layout = art && !s
         {back && <BackButton to={back} />}
       </header>
       {step && <StepLine step={step} />}
-      {layout === "big" ? (
-        <div className="flex flex-1 flex-col gap-6 pt-4 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:pb-16">
-          <Guard pose={art} className={cx("mx-auto", art === "hot" || !art ? "w-40 lg:w-80" : "w-64 lg:w-[30rem]")} />
-          <div className="flex flex-1 flex-col gap-5 lg:gap-6">{heading}{children}</div>
+      {wide ? (
+        <div className="flex flex-1 flex-col gap-6 pt-4 lg:gap-10">
+          <div className="flex items-center gap-4 lg:gap-8">
+            <Companion pose={art ?? "hot"} says={says} size="row" />
+            {heading}
+          </div>
+          <div className="flex flex-1 flex-col gap-5">{children}</div>
         </div>
       ) : (
-      <div className={cx("flex flex-1 flex-col gap-6 pt-4", !wide && "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:items-start lg:gap-14 lg:pt-8", wide && "lg:gap-10")}>
-        <div className={cx("flex gap-4", art && !wide ? "flex-col" : "items-center", !wide && "lg:sticky lg:top-8 lg:flex-col lg:items-start lg:gap-6", wide && "lg:gap-8")}>
-          <Companion pose={art ?? "hot"} says={says} size={wide ? "row" : art ? "big" : "beside"} />
-          {heading}
+        <div className={cx("pass pass-side pass-in mt-4 flex flex-1 flex-col lg:grid lg:flex-none", layout === "big" ? "lg:my-auto lg:grid-cols-2" : "lg:mt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]")}>
+          <div className={cx("pass-stub p-5 lg:p-10", TONES[Math.max(0, STOPS.indexOf(step ?? "")) % TONES.length])}>
+            {layout === "big" ? (
+              <div className="grid h-full place-items-center"><Guard pose={art} className={art === "hot" || !art ? "w-40 lg:w-72" : "w-60 lg:w-[26rem]"} /></div>
+            ) : (
+              <div className={cx("flex gap-4 lg:sticky lg:top-8 lg:flex-col lg:items-start lg:gap-6", art ? "flex-col" : "items-center")}>
+                <Companion pose={art ?? "hot"} says={says} size={art ? "big" : "beside"} />
+                {heading}
+                {fact && <DidYouKnow fact={fact} className="max-lg:hidden" />}
+              </div>
+            )}
+          </div>
+          <div className={cx("flex flex-1 flex-col gap-5 p-5 lg:gap-6 lg:p-10", layout === "big" && "lg:justify-center lg:py-20")}>
+            {layout === "big" && heading}
+            {children}
+          </div>
         </div>
-        <div className={cx("flex flex-1 flex-col gap-5", !wide && "lg:gap-6 lg:rounded-2xl lg:border lg:border-mist lg:bg-foam lg:p-10")}>{children}</div>
-      </div>
       )}
+      {fact && !wide && <DidYouKnow fact={fact} className="mx-auto mt-6 lg:hidden" />}
     </main>
   );
 }

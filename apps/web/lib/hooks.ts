@@ -81,7 +81,7 @@ export function useSignOut() {
   };
 }
 
-/** My saved vibe profile, or null before the questions are done. Reading it never calls Gemma. */
+/** My saved vibe profile, or null before the questions are done. Reading it never calls the AI. */
 export const usePersonality = (userId?: string) =>
   useQuery({
     queryKey: ["personality", userId, 3], // bump when the shape of Vibe changes, because browsers save a copy

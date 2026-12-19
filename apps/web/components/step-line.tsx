@@ -1,7 +1,7 @@
 import { CupStop } from "./guard";
 import { Track, Train } from "./train";
 
-const STOPS = ["Basics", "About you", "Photos", "Selfie", "Questions"];
+export const STOPS = ["Basics", "About you", "Photos", "Selfie", "Questions"];
 export type Step = (typeof STOPS)[number];
 const RED = "var(--color-signal)";
 

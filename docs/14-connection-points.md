@@ -1,6 +1,6 @@
 # 14 · Connection points
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 What Brewmance asks people, and why. The list comes from the team. **The scenes, options and wording are placeholders** until Daniyal confirms them, and can be changed in the database without code changes (`question_bank`).
 
@@ -21,10 +21,10 @@ Asked at `/onboarding/details`, after the basics. Saved in `profile_details`.
 - **People choose their own dealbreakers.** Must-haves work in both directions: neither person is shown someone who fails the other's.
 - Someone who hasn't filled in a point can't meet a must-have for it. **Demo profiles need these details too.**
 - The check is `meets_must_haves()` in the database, called by `find_candidates()`. The scoring is still the placeholder.
-- **Religion is sensitive.** Browsers can't read the table, the server returns only a person's own row, it isn't saved on the device, and it's never sent to Gemma.
+- **Religion is sensitive.** Browsers can't read the table, the server returns only a person's own row, it isn't saved on the device, and it's never sent to an AI model.
 
 ## Soft points: the questions
-Asked at `/onboarding/questions`. Gemma turns the answers into the vibe profile.
+Asked at `/onboarding/questions`. The AI turns the answers into the vibe profile.
 
 | Question | `kind` | How it works |
 |---|---|---|
@@ -39,9 +39,9 @@ Asked at `/onboarding/questions`. Gemma turns the answers into the vibe profile.
 |---|---|---|---|---|
 | Scenes | 2 | 3 | 4 | 5 |
 
-**Introvert or extrovert:** Gemma returns `social_energy` from 0 (introvert) to 100 (extrovert). It starts from the battery, and the other answers shift it a little. It's saved in `personalities.traits` and shown on the profile as a train on a line.
+**Introvert or extrovert:** The AI returns `social_energy` from 0 (introvert) to 100 (extrovert). It starts from the battery, and the other answers shift it a little. It's saved in `personalities.traits` and shown on the profile as a train on a line.
 
-**Politics:** a match can read the vibe profile, so the prompt forbids Gemma from revealing or hinting at someone's views.
+**Politics:** a match can read the vibe profile, so the political answer is **never sent to an AI model** (`PRIVATE_TABS` in `lib/answers.ts`). It's saved for the matching algorithm only. If someone answers only that tab, the AI works from the other questions.
 
 ## For the algorithm session
 - `traits.social_energy` and everything in `profile_details` are ready to use for scoring.

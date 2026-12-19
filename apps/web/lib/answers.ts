@@ -4,9 +4,11 @@ export type Question = Database["public"]["Tables"]["question_bank"]["Row"];
 export type Option = { id: string; label: string; emoji?: string; art?: string };
 export type Scene = { id: string; text: string; min_items: number };
 export type Tab = { id: string; label: string; hint: string };
-export type CleanAnswer = { id: string; version: number; prompt: string; value: Json; labels: string[] };
+export type CleanAnswer = { id: string; version: number; prompt: string; value: Json; /** What the AI is told. */ labels: string[] };
 
 export const MAX_TEXT = 500;
+/** Tabs we never send to an AI model: a match reads what it writes, and it can give away someone's politics. */
+const PRIVATE_TABS = ["political"];
 export const DRAIN = ["Hardly at all", "Slowly", "Steadily", "Quickly", "Almost at once"];
 
 const record = (v?: Json) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, Json | undefined>;
@@ -59,7 +61,7 @@ export function cleanAnswer(q: Question, value: Json | undefined): CleanAnswer |
     case "tabs": {
       const filled = (q.options as Tab[]).map((t) => ({ ...t, text: textOf(value, t.id).trim() })).filter((t) => t.text);
       if (filled.length < limits(q)[0] || filled.some((t) => t.text.length > MAX_TEXT)) return null;
-      return { ...base, value: filled.map((t) => [t.id, t.text]), labels: filled.map((t) => `${t.hint}: ${t.text}`) };
+      return { ...base, value: filled.map((t) => [t.id, t.text]), labels: filled.filter((t) => !PRIVATE_TABS.includes(t.id)).map((t) => `${t.hint}: ${t.text}`) };
     }
     case "battery": {
       const { capacity, drain } = batteryOf(value);

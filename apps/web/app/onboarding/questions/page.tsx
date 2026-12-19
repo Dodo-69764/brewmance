@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DidYouKnow } from "@/components/did-you-know";
 import { Guard } from "@/components/guard";
 import { QuestionInput, SceneInput } from "@/components/question-input";
 import { Actions, Alert, Button, Loading, Screen } from "@/components/ui";
@@ -104,7 +105,8 @@ export default function QuestionsPage() {
       <main className="mx-auto flex min-h-dvh max-w-2xl flex-col items-center justify-center px-5 text-center" role="status">
         <Guard pose="brewing" className="w-80 lg:w-[28rem]" />
         <h1 className="mt-4 text-4xl font-extrabold lg:text-6xl tracking-tight text-espresso">Reading your vibe…</h1>
-        <p className="mt-2 text-lg text-mocha">Good coffee takes a moment. This can take up to a minute.</p>
+        <p className="mt-2 text-lg text-mocha">Good coffee takes a moment. It usually takes a few seconds, but can take up to a minute.</p>
+        <DidYouKnow fact="bach" className="mt-8" />
       </main>
     );
   }
@@ -113,6 +115,7 @@ export default function QuestionsPage() {
     <Screen
       step="Questions"
       back={back}
+      fact={scene ? undefined : "blessing"}
       title={scene ? scene.text : q.prompt}
       intro={`Question ${questions.indexOf(q) + 1} of ${questions.length}${scene ? `. Scene ${slide.n} of ${slide.scenes}: pick something you packed.` : ""}`}
       says={scene ? undefined : SAYS[q.kind]}

@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 > ⏳ **The scoring algorithm is deliberately NOT designed yet.** It sets Brewmance apart and gets a full session of its own. The questions and must-haves are in `14-connection-points.md`. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
 
@@ -33,7 +33,7 @@ runMatching(userId, trigger):
   in one transaction:
      insert matches (user_a = least, user_b = greatest, score, trigger, algo_version)
      set both profiles.status = 'matched'
-  then (outside the transaction): Gemma → why_text + icebreakers → update match   # once per match
+  then (outside the transaction): AI → why_text + icebreakers → update match   # once per match
   if the candidate is a demo profile: auto-accept on their side
   notify both via Supabase Realtime (matches table)
 ```
@@ -46,26 +46,29 @@ runMatching(userId, trigger):
 - Either `reject` → `status = rejected`. The rejecter gets `on_cooldown` + `cooldown_until` and the feedback form. The other person goes back to `waiting` and `runMatching(other, 'rejection')` runs.
 
 ## Placeholder scoring (v0)
-`score = 1 − cosine_distance(personality_A.embedding, personality_B.embedding)` with EmbeddingGemma vectors of Gemma's summary text.
+`score = 1 − cosine_distance(personality_A.embedding, personality_B.embedding)` with EmbeddingGemma vectors of the AI's summary text.
 
 **To be designed next session** (see `11-open-questions.md`):
 - what the quirky questions are and what each one measures
-- how answers become traits (Gemma prompt + schema)
+- how answers become traits (AI prompt + schema)
 - similarity vs complementarity, weighting, fairness in the pool
 - how rejection reasons change future matches
 - the threshold value for `MATCH_MIN_SCORE`
 
-## Gemma calls (server only, cached)
+## AI calls (server only, cached)
 
 | Call | Input | Output (JSON, validated with zod) | Stored in | Regenerate when |
 |---|---|---|---|---|
 | `buildPersonality` ✅ built | canonical answers JSON | `{summary, social_energy, talking_points:[3]}`, saved as `summary` and `traits`. The trait schema comes with the algorithm | `personalities` | `answers_hash` or `PROMPT_VERSION` changes |
 | `explainMatch` | both summaries | `{why_text, icebreakers:[3]}` | `matches` | never (once per match) |
 
-- Model: `GEMMA_MODEL` (e.g. `gemma-4-26b-a4b-it`) through the Google Gen AI SDK with `GEMINI_API_KEY`.
+- **Always call `askJson` in `lib/llm.ts`.** It asks Groq first (`GROQ_MODEL`, `openai/gpt-oss-120b`, about 2 seconds) and falls back to Gemma straight away if Groq is busy, over its limit or unavailable. `llm_model` records which one wrote each profile.
+- Our free Groq key allows **100 requests a day and 8,000 tokens a minute**, about 4 profiles a minute. After that, Gemma takes over.
+- Without `GROQ_API_KEY` the app uses only Gemma.
+- Backup model: `GEMMA_MODEL` (e.g. `gemma-4-26b-a4b-it`) through the Google Gen AI SDK with `GEMINI_API_KEY`.
 - Gemma often wraps its answer in a one-item list. `lib/gemma.ts` unwraps it.
 - Ask for **JSON only**, validate with zod, and retry once on invalid output.
-- The free tier is often overloaded (503) or rate-limited (429) for a few seconds. Keep retrying every 5 seconds, for up to 60 seconds.
-- **Never invent insights.** If Gemma still can't answer, save a placeholder row (`llm_model = 'template'`, no embedding) and show "Your vibe profile is still brewing" with a **Try again** button. Matching must skip people without an embedding.
-- **The vibe prompt (`PROMPT_VERSION` p2) reads the choices as a set.** For example, headphones + laptop + power bank suggest someone who enjoys their own company. It describes the person without listing their picks, and the talking points are new questions a date could ask, never the onboarding questions again. It's still a placeholder until the algorithm session.
-- The free tier is rate-limited: **never call Gemma on page load**, only on the events above.
+- Gemma's free tier is often overloaded (503) or rate-limited (429) for a few seconds. Keep retrying every 5 seconds, for up to 60 seconds.
+- **Never invent insights.** If neither can answer, save a placeholder row (`llm_model = 'template'`, no embedding) and show "Your vibe profile is still brewing" with a **Try again** button. Matching must skip people without an embedding.
+- **The vibe prompt (`PROMPT_VERSION` p3) reads the choices as a set.** For example, headphones + laptop + power bank suggest someone who enjoys their own company. It describes the person without listing their picks, and the talking points are new questions a date could ask, never the onboarding questions again. It's still a placeholder until the algorithm session.
+- The free tier is rate-limited: **never call the AI on page load**, only on the events above.

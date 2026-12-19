@@ -86,7 +86,7 @@ function AuthForm() {
 
   if (judge) return <JudgeNotice />;
   return (
-    <Screen back="/" title={signup ? "Create your account" : "Welcome back"}>
+    <Screen back="/" fact={signup ? "plug" : "suspended"} title={signup ? "Create your account" : "Welcome back"}>
       {googleEnabled && (
         <>
           <Button variant="outline" onClick={google} disabled={busy}>

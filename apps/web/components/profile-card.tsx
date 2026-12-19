@@ -20,7 +20,7 @@ export function Badges({ photo, age }: { photo: boolean; age: boolean }) {
 /** Every profile shown in the app uses this card, so demo profiles are always labelled. */
 export function ProfileCard({ profile, photos }: { profile: PublicProfile; photos: Photo[] }) {
   return (
-    <article className="overflow-hidden rounded-xl border border-mist bg-foam">
+    <article className="pass overflow-hidden">
       {photos.length > 0 && (
         <div className="flex snap-x snap-mandatory overflow-x-auto" tabIndex={0} role="group" aria-label="Photos">
           {photos.map((p) => (
@@ -46,7 +46,7 @@ export function ProfileCard({ profile, photos }: { profile: PublicProfile; photo
   );
 }
 
-/** Gemma is called again only when the person taps the button (never on page load). */
+/** The AI is called again only when the person taps the button (never on page load). */
 function BrewingCard() {
   const client = useQueryClient();
   const retry = useMutation({
@@ -54,8 +54,9 @@ function BrewingCard() {
     onSuccess: () => client.invalidateQueries({ queryKey: ["personality"] }),
   });
   return (
-    <section className="space-y-3 rounded-xl border border-mist bg-foam p-5">
-      <Guard pose={retry.data?.ready === false ? "sorry" : "brewing"} className="mx-auto w-56" />
+    <section className="pass">
+      <div className="pass-stub bg-peach p-5"><Guard pose={retry.data?.ready === false ? "sorry" : "brewing"} className="mx-auto w-56" /></div>
+      <div className="space-y-3 p-5 lg:p-7">
       <h2 className="font-display text-2xl font-extrabold tracking-tight text-espresso">Your vibe profile is still brewing</h2>
       <p>Our AI was too busy to read your answers. They&apos;re saved, so you don&apos;t need to answer again.</p>
       {retry.error && <Alert>{message(retry.error)}</Alert>}
@@ -63,11 +64,12 @@ function BrewingCard() {
       <Button variant="outline" onClick={() => retry.mutate()} disabled={retry.isPending}>
         {retry.isPending ? "Reading your vibe… this can take a minute" : "Try again"}
       </Button>
+      </div>
     </section>
   );
 }
 
-/** Where Gemma places someone between introvert and extrovert, as a train on a line. */
+/** Where the AI places someone between introvert and extrovert, as a train on a line. */
 function EnergyLine({ energy }: { energy: number }) {
   const word = energy < 35 ? "more introvert" : energy > 65 ? "more extrovert" : "a bit of both";
   return (
@@ -94,7 +96,7 @@ export function DetailsCard({ details, edit }: { details: Details; edit?: string
     ["Languages", details.languages.map((l) => labelOf(LANGUAGES, l)).join(", "), must("languages")],
   ];
   return (
-    <section className="rounded-xl border border-mist bg-foam p-5 lg:p-7">
+    <section className="pass p-5 lg:p-7">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-2xl font-extrabold tracking-tight text-espresso">Connection points</h2>
         {edit && <Link href={edit} className="font-bold text-signal underline-offset-4 hover:underline">Edit</Link>}
@@ -115,11 +117,12 @@ export function DetailsCard({ details, edit }: { details: Details; edit?: string
 export function VibeCard({ vibe }: { vibe: Vibe }) {
   if (!vibe.ready) return <BrewingCard />;
   return (
-    <section className="space-y-5 rounded-xl bg-green p-5 text-white lg:p-7">
-      <div className="flex items-center gap-3">
-        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-milk"><Guard className="w-12" /></span>
-        <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight">How Brewmance sees you</h2>
+    <section className="pass">
+      <div className="pass-stub flex items-center gap-4 bg-mint p-5 lg:gap-6 lg:px-7">
+        <Guard pose="drinking" className="w-20 shrink-0 lg:w-28" />
+        <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight text-espresso lg:text-3xl">How Brewmance sees you</h2>
       </div>
+      <div className="space-y-5 rounded-b-[1.25rem] bg-green p-5 text-white lg:p-7">
       <p className="text-lg leading-relaxed">{vibe.summary}</p>
       {vibe.social_energy !== null && <EnergyLine energy={vibe.social_energy} />}
       {vibe.talking_points.length > 0 && (
@@ -132,6 +135,7 @@ export function VibeCard({ vibe }: { vibe: Vibe }) {
           </ul>
         </>
       )}
+      </div>
     </section>
   );
 }

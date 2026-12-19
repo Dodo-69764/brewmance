@@ -4,7 +4,7 @@ import { z } from "zod";
 import { ApiError, must } from "./api";
 import { cleanAnswer } from "./answers";
 import { config } from "./config";
-import { gemmaJson } from "./gemma";
+import { askJson } from "./llm";
 import { embedText, MlUnavailable } from "./ml";
 import { supabaseAdmin } from "./supabase/admin";
 
@@ -27,9 +27,14 @@ Write:
 
 Rules:
 - Use only what the answers suggest. Don't guess age, gender, religion, ethnicity, health, politics, job or income.
-- Never state or hint at their political views or side, even if they wrote about one. A match may read this. You may say that they care about issues or enjoy a debate.
+- Never state or hint at their political views or side, and never mention causes, activism or justice. A match may read this.
 - Leave out names, contact details and anything rude or sexual.
 - Use plain, warm English.
+
+Before you answer, check your draft:
+- The summary names no more than one thing they picked or wrote about. If it names more, rewrite it around what those things have in common.
+- It sounds like a friend talking, not a list of habits.
+- No talking point mentions anything they picked or wrote about.
 Return only JSON: {"summary": string, "social_energy": number, "talking_points": [string, string, string]}`;
 
 const vibe = z.object({
@@ -41,10 +46,10 @@ type Vibe = z.infer<typeof vibe>;
 
 const TEMPLATE = "template";
 
-/** Saved when Gemma is unavailable. We say so instead of inventing insights, and the profile page offers a retry. */
+/** Saved when no AI model can answer. We say so instead of inventing insights, and the profile page offers a retry. */
 const BREWING: Vibe = { summary: "Your vibe profile is still brewing.", social_energy: null, talking_points: [] };
 
-/** Builds or reuses a user's vibe profile. Calls Gemma only if the answers or prompt changed. */
+/** Builds or reuses a user's vibe profile. Calls the AI only if the answers or prompt changed. */
 export async function buildPersonality(userId: string) {
   const db = supabaseAdmin();
   const [questions, rows, saved] = await Promise.all([
@@ -65,13 +70,13 @@ export async function buildPersonality(userId: string) {
     saved.llm_model !== TEMPLATE;
 
   let row = saved;
-  let made: Vibe | null = null;
-  if (!fresh) made = await gemmaJson(vibe, PROMPT, answers.map((a) => ({ question: a.prompt, answer: a.labels })));
-  // If only the prompt changed and Gemma is down, the older real profile still fits these answers.
+  let made: { data: Vibe; model: string } | null = null;
+  if (!fresh) made = await askJson(vibe, PROMPT, answers.filter((a) => a.labels.length).map((a) => ({ question: a.prompt, answer: a.labels })));
+  // If only the prompt changed and the AI is down, the older real profile still fits these answers.
   const keep = fresh || (!made && saved?.answers_hash === answers_hash && saved.llm_model !== TEMPLATE);
   if (!row || !keep) {
-    const { summary, social_energy, talking_points } = made ?? BREWING;
-    // Saved before embedding, so a sleeping ML service never costs a second Gemma call.
+    const { summary, social_energy, talking_points } = made?.data ?? BREWING;
+    // Saved before embedding, so a sleeping ML service never costs a second AI call.
     row = must(
       await db
         .from("personalities")
@@ -82,7 +87,7 @@ export async function buildPersonality(userId: string) {
           embedding: null,
           answers_hash,
           prompt_version: config.promptVersion,
-          llm_model: made ? config.gemmaModel : TEMPLATE,
+          llm_model: made?.model ?? TEMPLATE,
           embed_model: "pending",
         })
         .select("*")

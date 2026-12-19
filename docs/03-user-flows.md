@@ -1,6 +1,6 @@
 # 03 · User flows
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 ## 1. Full journey (overview)
 
@@ -20,7 +20,7 @@ flowchart TD
     V --> U18{"Estimated age<br/>under 18?"}
     U18 -- Yes --> BL(["Blocked: 'CNIC verification<br/>needed, coming soon'"])
     U18 -- No --> Q["Questions: briefcase + scenes,<br/>topics, second date, social battery"]
-    Q --> G["Gemma builds vibe profile<br/>+ EmbeddingGemma embedding<br/>(stored, done once)"]
+    Q --> G["AI builds vibe profile<br/>+ EmbeddingGemma embedding<br/>(stored, done once)"]
     G --> PAY["Mock payment PKR 300"]
     PAY --> M["Run matching<br/>(trigger: signup)"]
     M --> MC{"Candidate above<br/>minimum score?"}

@@ -1,6 +1,6 @@
 # 02 · Architecture
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 ## System diagram
 
@@ -28,7 +28,8 @@ flowchart LR
     end
 
     GOOGLE["Google OAuth"]
-    GEMMA["Gemini API<br/>Gemma 4 (AI Studio key)"]
+    GROQ["Groq API<br/>GPT-OSS 120B (main AI)"]
+    GEMMA["Gemini API<br/>Gemma 4 (backup AI)"]
     BDC["BigDataCloud<br/>reverse geocode (client)"]
 
     UI --> AUTH
@@ -41,7 +42,8 @@ flowchart LR
     API -- "service-role" --> DB
     API -- "signed URLs" --> ST
     API -- "X-Service-Key" --> ML
-    API --> GEMMA
+    API --> GROQ
+    API -. if Groq fails .-> GEMMA
 ```
 
 ## Sign-in
@@ -52,10 +54,10 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 | Component | Responsibility | Never does |
 |---|---|---|
 | **Browser** | UI, camera, resizing photos, uploading photos to Storage, geolocation + reverse geocode, caching | Hold the service-role key, Gemini key or ML key |
-| **Next.js server (Vercel)** | Auth checks, calling the ML service, calling Gemma, running matching, writing results with the service role | Run ML models |
+| **Next.js server (Vercel)** | Auth checks, calling the ML service, calling the AI, running matching, writing results with the service role | Run ML models |
 | **Supabase** | Users, all stored results, photos, row-level security, matching SQL helper (`find_candidates`) | — |
 | **ML service (HF Space)** | Face detection + 512-d face embeddings, age/gender estimate, 768-d text embeddings | Store anything. It's stateless |
-| **Gemini API (Gemma)** | Vibe profile from answers, "why you two" line, icebreakers | Get called twice for the same input (results are cached in the DB) |
+| **Groq, then Gemini API (Gemma)** | Vibe profile from answers, "why you two" line, icebreakers | Get called twice for the same input (results are cached in the DB) |
 
 ## Why this hosting split
 - **Render free** (~0.1 CPU, 512 MB RAM) can't run the face models reliably.
@@ -71,7 +73,7 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel + `.env.local` | Browser + server |
 | `SUPABASE_SERVICE_ROLE_KEY` | Vercel (server only) | Server only |
-| `GEMINI_API_KEY`, `GEMMA_MODEL` | Vercel (server only) | Server only |
+| `GROQ_API_KEY`, `GROQ_MODEL`, `GEMINI_API_KEY`, `GEMMA_MODEL` | Vercel (server only) | Server only |
 | `ML_SERVICE_URL`, `ML_SERVICE_KEY` | Vercel (server only) | Server only |
 | `ML_SERVICE_KEY`, `HF_TOKEN` | HF Space secrets | ML service |
 | `NEXT_PUBLIC_GOOGLE_AUTH` | Vercel + `.env.local` | Browser. Shows the Google button |
@@ -83,7 +85,7 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 | Face detect + embed | InsightFace `buffalo_sc` (SCRFD-500MF detector + MobileFaceNet recognizer) | ~16 MB, 512-d embedding |
 | Age + gender | `genderage.onnx` taken from the `buffalo_l` pack | ~1.3 MB, one age number + gender |
 | Text embedding (vibe profiles) | `google/embeddinggemma-300m` (gated, accept the licence on HF) | 768-d |
-| Generation | Gemma 4 via Gemini API (e.g. `gemma-4-26b-a4b-it`; set in `GEMMA_MODEL`) | JSON text |
+| Generation | `openai/gpt-oss-120b` via Groq (set in `GROQ_MODEL`). Backup: Gemma 4 via Gemini API (e.g. `gemma-4-26b-a4b-it`; set in `GEMMA_MODEL`) | JSON text |
 
 > ⚠️ **Licence note:** InsightFace's pretrained packs are licensed for **non-commercial research only**. That's fine for the competition. A commercial launch would need a model that allows commercial use.
 >

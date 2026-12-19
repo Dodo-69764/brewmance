@@ -29,7 +29,7 @@ export type PublicProfile = {
   is_demo: boolean;
   is_judge: boolean;
 };
-/** `ready` is false while Gemma hasn't managed to write the profile yet. */
+/** `ready` is false while the AI hasn't managed to write the profile yet. */
 export type Vibe = { ready: boolean; summary: string; social_energy: number | null; talking_points: string[] };
 /** `signup_open` means earlier sign-up steps can still be edited. */
 export type Me = { profile: PublicProfile | null; photos: Photo[]; next: string; signup_open: boolean };

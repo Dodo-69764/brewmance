@@ -14,6 +14,9 @@
   --color-signal: #c81e28;
   --color-signal-soft: #fdecec;
   --color-green: #0a6b57;
+  --color-peach: #fbd9b0;
+  --color-blush: #fbd0d0;
+  --color-mint: #cfe6dd;
   --color-brew: #c98b4b;
   --color-brew-dark: #8a4b22;
   --font-sans: var(--font-overpass);
@@ -111,6 +114,23 @@ body {
 @media (min-width: 64rem) and (min-height: 48rem) { .tickets { bottom: 14rem; } .hint-bubble { bottom: 21.6rem; } }
 @media (min-width: 40rem) { .meeting { --w: clamp(13rem, 25vw, 23rem); --start: 3vw; --gap: 3.1rem; } .sign-left { right: 55%; } .sign-right { left: 55%; } }
 
+/* The same ticket, for every other screen. The page behind is one plain colour, so the punched holes are just circles of it. */
+.pass { position: relative; border-radius: 1.25rem; background: var(--color-foam); box-shadow: 0 1.6rem 1.5rem -1.3rem rgb(43 23 16 / 0.28); }
+.pass-stub { position: relative; border-radius: 1.25rem 1.25rem 0 0; border-bottom: 4px dashed var(--color-foam); }
+.pass-stub::before, .pass-stub::after { content: ""; position: absolute; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--color-milk); bottom: calc(-0.9rem - 2px); }
+.pass-stub::before { left: -0.9rem; }
+.pass-stub::after { right: -0.9rem; }
+@media (min-width: 64rem) {
+  .pass-side .pass-stub { border-radius: 1.25rem 0 0 1.25rem; border-bottom: 0; border-right: 4px dashed var(--color-foam); }
+  .pass-side .pass-stub::before, .pass-side .pass-stub::after { left: auto; right: calc(-0.9rem - 2px); }
+  .pass-side .pass-stub::before { top: -0.9rem; bottom: auto; }
+  .pass-side .pass-stub::after { bottom: -0.9rem; }
+}
+
+/* A scrap of burnt, coffee-stained paper for "Did you know?". */
+.scrap { rotate: -1.2deg; }
+.scrap-paper { background: radial-gradient(circle at 92% 8%, transparent 2.1rem, rgb(138 75 34 / 0.16) 2.2rem 2.45rem, transparent 2.6rem), radial-gradient(ellipse at center, #ecd9bd 45%, #d9b98f); }
+
 /* The Guard. Coffee cools slowly and warms up quickly. */
 .guard-cup { fill: #fff; }
 .guard-cup-line { stroke: #fff; }
@@ -138,6 +158,7 @@ body {
   .heart-puff g g { animation: heart-puff 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .step-train { animation: train-arrive 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
   .guard-hop { animation: guard-hop 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .pass-in { animation: pass-in 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
   .guard-ask { animation: guard-ask 2.4s ease-in-out infinite; }
   g + g > .guard-ask { animation-delay: -1.2s; }
   .guard-tap { animation: guard-tap 0.34s ease-in-out infinite alternate; }
@@ -167,3 +188,4 @@ body {
 @keyframes guard-sip { 0%, 30%, 85%, 100% { transform: translateY(6px); } 42%, 70% { transform: translateY(-12px) rotate(-5deg); } }
 @keyframes hint-arrow { 50% { transform: translateY(5px); } }
 @keyframes hint-text { from { transform: translateY(0.8rem); opacity: 0; } }
+@keyframes pass-in { from { transform: translateY(1.75rem) rotate(0.6deg); opacity: 0; } }

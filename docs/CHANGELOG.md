@@ -1,8 +1,18 @@
 # Docs changelog
 
-Docs version: v0.6.4 · Last updated: 2026-12-19
+Docs version: v0.7.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.7.0] - 2026-12-20
+
+### Added
+- `15-coffee-facts.md`: the "Did you know?" notes, their rules and sources.
+- Groq is the main AI and Gemma the backup (`06-matching.md`, `02-architecture.md`).
+
+### Changed
+- Every screen is a train ticket (`13-design.md`).
+- Vibe prompt `p3`. Political answers are never sent to an AI model (`14-connection-points.md`).
 
 ## [0.6.4] - 2026-12-19
 

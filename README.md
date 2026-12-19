@@ -30,7 +30,7 @@ Brewmance gives each user **one match at a time**. Matches come from AI-read per
 |---|---|---|
 | Frontend | Next.js (App Router, TypeScript) mobile-first PWA | Hosted on **Vercel Hobby** |
 | Database, auth, storage | **Supabase** (Postgres + pgvector + Auth + Storage) | Free project. Photos go in a private bucket |
-| LLM | **Gemma 4** through the **Gemini API** (key from Google AI Studio) | Free tier has rate limits, so cache every result |
+| LLM | **GPT-OSS 120B** through **Groq**, with **Gemma 4** (Gemini API) as backup | Groq answers in about 2 seconds. Both free tiers have limits, so cache every result |
 | Face match + age/gender + text embeddings | Python **FastAPI** "ML service": InsightFace `buffalo_sc` (~16 MB), `genderage.onnx` (~1.3 MB), **EmbeddingGemma** | Hosted as a free **Hugging Face Gradio Space** (Docker Spaces are now paid). Render's free tier is too small for this |
 | City check | Browser geolocation + BigDataCloud client-side reverse geocode | No key and no server |
 | Payments | **Mocked** wallet (PKR 300 sign-up, PKR 50 per match) | Real JazzCash/Easypaisa is roadmap |
@@ -60,6 +60,7 @@ brewmance/
 │   ├── 12-auth.md             # Sign-in, routing and dashboard settings
 │   ├── 13-design.md           # The Line look and the Guard mascot
 │   ├── 14-connection-points.md # What we ask people, must-haves and the questions
+│   ├── 15-coffee-facts.md     # "Did you know?" notes and their sources
 │   ├── brand/                 # Logo, app icon and mascot images
 │   ├── CHANGELOG.md           # What changed in each docs version
 │   └── diagrams.html          # Every diagram rendered in one page (open in a browser)
@@ -76,7 +77,7 @@ brewmance/
 
 1. **GitHub:** create the repo `brewmance` and push this folder as the first commit.
 2. **Supabase:** create a free project. Copy the project URL, the anon key and the service-role key.
-3. **Google AI Studio:** create an API key and check which Gemma 4 models and rate limits your key has.
+3. **Groq:** create a free API key at console.groq.com. **Google AI Studio:** create an API key and check which Gemma 4 models and rate limits your key has.
 4. **Hugging Face:** create an account. Accept the **EmbeddingGemma** licence on its model page. Create a read token, a write token and a new **Gradio Space** called `brewmance-ml` on free ZeroGPU.
 5. **Google sign-in:** in Google Cloud, set up Google Auth Platform (External), create a **Web application** client with the redirect URI `https://<project>.supabase.co/auth/v1/callback`, and paste its ID and secret into Supabase. All settings are in `docs/12-auth.md`.
 6. **Vercel:** sign in with GitHub. Import the repo later, once `apps/web` exists.

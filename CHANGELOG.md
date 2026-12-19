@@ -11,13 +11,15 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - Face-match calibration, database type generation, deployment and end-to-end test scripts.
 - Sign-in: Google button, sign up/sign in tabs, reset password, a required 18+ and Terms checkbox, clear error messages, and draft Terms and Privacy pages.
 - People return to the page they asked for, or resume at the right sign-up step.
-- Vibe profiles: Gemma reads what the answers suggest about a person and writes a short summary and three questions a date could ask, shown on the profile page. If Gemma is busy, the app says so and offers a retry. The prompt is a placeholder.
+- Vibe profiles: AI reads what the answers suggest about a person and writes a short summary and three questions a date could ask, shown on the profile page. Groq writes them in a few seconds, with Gemma as backup. If both are busy, the app says so and offers a retry. The prompt is a placeholder.
 - Back buttons throughout sign-up, with every answer editable until matching starts.
 - Connection points: height, education, work, religion, languages and relationship goal, with must-haves that limit who can be matched.
 - New questions: a 5 to 10 item briefcase with scenes, three topic tabs, eight second-date pictures and a social battery.
 - An introvert to extrovert line on the profile page.
 - A layout made for computers, with the Guard on every screen.
 - Landing page trains that meet at the café as you scroll, with three tickets that rise to explain how it works.
+- Small "Did you know?" notes about coffee and love on the sign-in and sign-up screens.
+- Every screen is a train ticket, matching the landing page.
 - The Line: a new look for every screen, with a train-line sign-up, a logo and an app icon.
 - The Guard, a coffee cup mascot with a conductor's cap and cupid's wings. He goes cold when nobody's around.
 - Friendly pages for errors and missing pages.

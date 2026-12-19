@@ -3,12 +3,12 @@
 You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up first dates at local coffee spots") for the **Banao Express** 72-hour competition. Read `README.md` and every file in `docs/` before writing code. Those docs are the source of truth. If code and docs disagree, ask.
 
 ## Non-negotiable rules
-1. **Free tiers only.** Vercel Hobby, Supabase free, Hugging Face Spaces free CPU, Gemini API free key (Gemma 4), BigDataCloud client reverse geocode. Never add a paid service or anything that needs a card.
+1. **Free tiers only.** Vercel Hobby, Supabase free, Hugging Face Spaces free CPU, Groq free key, Gemini API free key (Gemma 4), BigDataCloud client reverse geocode. Never add a paid service or anything that needs a card.
 2. **No ML models in the Next.js app.** Face, age/gender and text-embedding models run only in `services/ml` (Hugging Face Gradio Space).
-3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` and `ML_SERVICE_KEY` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
+3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY` and `ML_SERVICE_KEY` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
 4. **Trust writes are server-only.** Badges, status, verifications, personalities, matches, bookings and payments are written by route handlers using the service-role client. The browser never sets them.
-5. **Nothing is computed twice.** Store face embeddings, verification scores, Gemma output (with `answers_hash` + `prompt_version`) and match explanations the first time. Check before calling the ML service or Gemma.
-6. **Never call Gemma on page load.** Only on events (answers completed, match created).
+5. **Nothing is computed twice.** Store face embeddings, verification scores, AI output (with `answers_hash` + `prompt_version`) and match explanations the first time. Check before calling the ML service or Gemma.
+6. **Never call the AI (Groq or Gemma) on page load.** Only on events (answers completed, match created).
 7. **18+ only.** Under-18 estimated age → `blocked_age` + "CNIC verification coming soon" screen.
 8. **Privacy:** store the city name only, never coordinates. Never store selfie images. Photos go in the private `photos` bucket under `{uid}/`.
 9. **One active match per person.** The DB enforces it; handle the error and try the next candidate.
@@ -34,6 +34,8 @@ apps/web/lib/supabase/   client.ts (browser) · server.ts (SSR) · admin.ts (ser
 apps/web/proxy.ts        session refresh + protected pages (Next.js 16's middleware)
 apps/web/lib/auth/       next-step.ts (the only place that routes people) · sign-in messages
 apps/web/lib/ml.ts       typed client for the ML service
+apps/web/lib/llm.ts      the only way to call an AI model: Groq first (groq.ts), then Gemma (gemma.ts)
+apps/web/lib/facts.ts    "Did you know?" notes, sources in docs/15-coffee-facts.md
 apps/web/lib/gemma.ts    Gemma calls (JSON + zod + retries within a time budget; returns null if Gemma is unavailable)
 apps/web/lib/matching/   run.ts (plumbing) · score.ts (placeholder, swap later)
 apps/web/lib/images/     resize.ts (canvas → WebP 1080 + 320)
@@ -45,5 +47,5 @@ scripts/                 calibrate_threshold.py · seed_demo.(ts|py)
 - Computers first (design for 1366 × 768, then check phones), in the "The Line" look (`docs/13-design.md`): use its colour names and the Guard's poses (`components/guard.tsx`). Keep button labels plain.
 - Server code validates all input with zod. Return `{ error }` with the right HTTP status.
 - Small commits with clear messages (`feat(web): photo upload with client resize`). The commit history is part of the judges' proof that work started inside the window.
-- Config values (`FACE_MATCH_THRESHOLD`, `AGE_TOLERANCE_YEARS`, `MATCH_MIN_SCORE`, `MATCH_COOLDOWN_HOURS`, `GEMMA_MODEL`, `PROMPT_VERSION`) come from env, with defaults in `lib/config.ts`.
+- Config values (`FACE_MATCH_THRESHOLD`, `AGE_TOLERANCE_YEARS`, `MATCH_MIN_SCORE`, `MATCH_COOLDOWN_HOURS`, `GROQ_MODEL`, `GEMMA_MODEL`, `PROMPT_VERSION`) come from env, with defaults in `lib/config.ts`.
 - When you need something only a person can do (create a project, paste a key, accept a licence), stop and say exactly what's needed.
