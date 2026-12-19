@@ -9,6 +9,7 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - ML service on a free Hugging Face Space: face matching, age and gender estimates, text embeddings.
 - Database schema, private photo storage and access rules.
 - Face-match calibration, database type generation, deployment and end-to-end test scripts.
+- Vibe profiles: Gemma turns the answers into a short summary and three talking points, shown on the profile page. The prompt is a placeholder.
 - Branch, version and commit rules, with automatic checks on GitHub.
 
 ### Security
@@ -16,4 +17,7 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - Photos can't be added or removed after verification.
 
 ### Not built yet
-- Matching, vibe profiles, café booking and feedback are placeholders.
+- Matching, café booking and feedback are placeholders.
+
+### Fixed
+- Reloading a page with saved data no longer causes a rendering mismatch.

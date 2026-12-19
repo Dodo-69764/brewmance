@@ -2,19 +2,31 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { api, type Me } from "./fetcher";
+import { useEffect, useSyncExternalStore } from "react";
+import { api, type Me, type Vibe } from "./fetcher";
 import { supabaseBrowser } from "./supabase/client";
 
+const noStore = () => () => {};
+/**
+ * The saved cache can load before React has hydrated a page, and showing it then
+ * would not match the server's HTML. Holds the data back for that first render.
+ */
+function useHydrated<T extends { data: unknown }>(query: T): T {
+  const hydrated = useSyncExternalStore(noStore, () => true, () => false);
+  return hydrated ? query : { ...query, data: undefined };
+}
+
 export const useMe = () =>
-  useQuery({ queryKey: ["me"], queryFn: () => api<Me>("/api/me"), staleTime: Infinity });
+  useHydrated(useQuery({ queryKey: ["me"], queryFn: () => api<Me>("/api/me"), staleTime: Infinity }));
 
 export const useCities = () =>
-  useQuery({
-    queryKey: ["cities"],
-    queryFn: () => api<{ id: number; name: string }[]>("/api/cities"),
-    staleTime: Infinity,
-  });
+  useHydrated(
+    useQuery({
+      queryKey: ["cities"],
+      queryFn: () => api<{ id: number; name: string }[]>("/api/cities"),
+      staleTime: Infinity,
+    }),
+  );
 
 /** Refetches my state, then goes wherever the server says is next. */
 export function useGoNext() {
@@ -51,3 +63,18 @@ export function useSignOut() {
     router.replace("/");
   };
 }
+
+/** My saved vibe profile, or null before the questions are done. Reading it never calls Gemma. */
+export const usePersonality = (userId?: string) =>
+  useQuery({
+    queryKey: ["personality", userId],
+    enabled: !!userId,
+    staleTime: Infinity,
+    queryFn: async (): Promise<Vibe | null> => {
+      const { data, error } = await supabaseBrowser()
+        .from("personalities").select("summary, traits").eq("user_id", userId!).maybeSingle();
+      if (error) throw new Error("We couldn't load your vibe profile.");
+      const points = (data?.traits as { talking_points?: string[] } | undefined)?.talking_points;
+      return data && { summary: data.summary, talking_points: points ?? [] };
+    },
+  });

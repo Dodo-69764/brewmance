@@ -29,6 +29,7 @@ export type PublicProfile = {
   is_demo: boolean;
   is_judge: boolean;
 };
+export type Vibe = { summary: string; talking_points: string[] };
 export type Me = { profile: PublicProfile | null; photos: Photo[]; next: string };
 
 export const message = (e: unknown) =>

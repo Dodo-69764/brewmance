@@ -137,6 +137,29 @@ try {
     assert.ifError((await db.from("answers").upsert(row)).error);
     assert.ifError((await db.from("answers").upsert({ ...row, value: { text: "Coffee" } })).error);
   });
+  await step("vibe profile", async () => {
+    const saved = async () => (await admin.from("personalities").select("*").eq("user_id", uid).maybeSingle()).data;
+    const answer = (question_id, value) => db.from("answers").upsert({ user_id: uid, question_id, value }).then((r) => assert.ifError(r.error));
+    const complete = () => call("/api/answers/complete", null, "POST");
+    assert.equal((await complete()).status, 400, "missing answer");
+    await answer("briefcase", ["umbrella", "novel", "map", "plant", "not-an-option"]);
+    assert.equal((await complete()).status, 400, "made-up option");
+    assert.equal(await saved(), null);
+    await answer("briefcase", ["umbrella", "novel", "map", "plant", "camera"]);
+    const r = await complete();
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    console.log("   ", JSON.stringify(r.json));
+    const first = await saved();
+    assert.notEqual(first.llm_model, "template", "Gemma answered");
+    assert.equal(JSON.parse(first.embedding).length, 768);
+    await answer("briefcase", ["camera", "plant", "map", "novel", "umbrella"]);
+    assert.equal((await complete()).status, 200);
+    assert.equal((await saved()).updated_at, first.updated_at, "same answers reuse the saved profile");
+    const own = await db.from("personalities").select("summary").eq("user_id", uid).single();
+    assert.equal(own.data.summary, first.summary);
+    await db.from("personalities").update({ summary: "hacked" }).eq("user_id", uid);
+    assert.equal((await saved()).summary, first.summary, "browser can't edit it");
+  });
 
   const judge = session();
   await step("judge pass", async () => {

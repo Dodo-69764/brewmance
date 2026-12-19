@@ -22,6 +22,11 @@ const verify = z.object({
   model: z.string(),
 });
 
+const textEmbed = z.object({
+  embeddings: z.array(z.array(z.number()).length(768)).length(1),
+  model: z.string(),
+});
+
 async function call<T>(path: string, schema: z.ZodType<T>, body: unknown): Promise<T> {
   let res: Response;
   try {
@@ -46,6 +51,11 @@ async function call<T>(path: string, schema: z.ZodType<T>, body: unknown): Promi
 }
 
 export const embedFace = (image_url: string) => call("/v1/faces/embed", faceEmbed, { image_url });
+
+export async function embedText(text: string) {
+  const { embeddings, model } = await call("/v1/text/embed", textEmbed, { texts: [text] });
+  return { embedding: embeddings[0], model };
+}
 
 export const verifySelfie = (body: {
   selfie_b64: string;

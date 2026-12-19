@@ -1,4 +1,4 @@
-import type { Photo, PublicProfile } from "@/lib/fetcher";
+import type { Photo, PublicProfile, Vibe } from "@/lib/fetcher";
 
 export function Badges({ photo, age }: { photo: boolean; age: boolean }) {
   return (
@@ -35,5 +35,24 @@ export function ProfileCard({ profile, photos }: { profile: PublicProfile; photo
         <Badges photo={profile.badge_photo_verified} age={profile.badge_age_verified} />
       </div>
     </article>
+  );
+}
+
+export function VibeCard({ vibe }: { vibe: Vibe }) {
+  return (
+    <section className="space-y-3 rounded-2xl border border-oat bg-foam p-5">
+      <h2 className="font-display text-xl font-semibold text-espresso">How Brewmance sees you</h2>
+      <p>{vibe.summary}</p>
+      {vibe.talking_points.length > 0 && (
+        <>
+          <h3 className="text-sm font-medium text-mocha">Good things to talk about</h3>
+          <ul className="flex flex-wrap gap-2 text-sm">
+            {vibe.talking_points.map((t) => (
+              <li key={t} className="rounded-2xl bg-oat/60 px-3 py-1.5 text-espresso">{t}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }

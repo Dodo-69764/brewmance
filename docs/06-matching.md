@@ -57,9 +57,9 @@ runMatching(userId, trigger):
 
 | Call | Input | Output (JSON, validated with zod) | Stored in | Regenerate when |
 |---|---|---|---|---|
-| `buildPersonality` | canonical answers JSON | `{summary, traits:{...}, talking_points:[...]}` | `personalities` | `answers_hash` or `PROMPT_VERSION` changes |
+| `buildPersonality` ✅ built | canonical answers JSON | `{summary, talking_points:[3]}`, saved as `summary` and `traits.talking_points`. The trait schema comes with the algorithm | `personalities` | `answers_hash` or `PROMPT_VERSION` changes |
 | `explainMatch` | both summaries | `{why_text, icebreakers:[3]}` | `matches` | never (once per match) |
 
 - Model: `GEMMA_MODEL` (e.g. `gemma-4-26b-a4b-it`) through the Google Gen AI SDK with `GEMINI_API_KEY`.
-- Ask for **JSON only**, validate with zod, retry once on invalid output, then fall back to a plain template.
+- Ask for **JSON only**, validate with zod, retry once on invalid output, then fall back to a plain template. A template result is replaced the next time the answers are submitted.
 - The free tier is rate-limited: **never call Gemma on page load**, only on the events above.

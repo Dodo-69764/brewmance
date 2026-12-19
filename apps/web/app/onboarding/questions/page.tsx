@@ -1,10 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert, Button, control, Loading, Screen } from "@/components/ui";
-import { message } from "@/lib/fetcher";
+import { MAX_TEXT } from "@/lib/answers";
+import { api, message } from "@/lib/fetcher";
 import { useStep } from "@/lib/hooks";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Database, Json } from "@/lib/supabase/types";
@@ -38,7 +39,7 @@ function isAnswered(q: Question, value?: Json) {
 /** Renders whatever is in question_bank, so new questions need no code changes. */
 function QuestionInput({ q, value, onChange }: { q: Question; value?: Json; onChange: (v: Json) => void }) {
   if (q.kind === "free_text") {
-    return <textarea aria-label={q.prompt} rows={5} maxLength={500} value={textOf(value)} onChange={(e) => onChange({ text: e.target.value })} className={`${control} py-3`} />;
+    return <textarea aria-label={q.prompt} rows={5} maxLength={MAX_TEXT} value={textOf(value)} onChange={(e) => onChange({ text: e.target.value })} className={`${control} py-3`} />;
   }
   const picked = Array.isArray(value) ? (value as string[]) : [];
   const [, max] = limits(q);
@@ -69,6 +70,7 @@ export default function QuestionsPage() {
   const { me, error, refetch } = useStep("/onboarding/questions");
   const query = useQuery({ queryKey: ["questions", me?.profile?.id], queryFn: loadQuestions, enabled: !!me });
   const router = useRouter();
+  const client = useQueryClient();
   const [index, setIndex] = useState(0);
   const [edits, setEdits] = useState<Record<string, Json>>({});
   const [busy, setBusy] = useState(false);
@@ -94,7 +96,9 @@ export default function QuestionsPage() {
       if (error) throw new Error("We couldn't save that answer. Please try again.");
       if (last) {
         await query.refetch();
-        router.push("/match");
+        await api("/api/answers/complete", { method: "POST" });
+        await client.invalidateQueries({ queryKey: ["personality"], refetchType: "all" });
+        router.push("/me");
       } else setIndex(index + 1);
     } catch (e) {
       setProblem(message(e));
@@ -108,7 +112,7 @@ export default function QuestionsPage() {
       <QuestionInput key={q.id} q={q} value={value} onChange={(v) => setEdits({ ...edits, [q.id]: v })} />
       {problem && <Alert>{problem}</Alert>}
       <div className="mt-auto space-y-3">
-        <Button onClick={save} disabled={busy || !isAnswered(q, value)}>{busy ? "Saving…" : last ? "Finish" : "Next"}</Button>
+        <Button onClick={save} disabled={busy || !isAnswered(q, value)}>{busy ? (last ? "Reading your vibe…" : "Saving…") : last ? "Finish" : "Next"}</Button>
         {index > 0 && <Button variant="quiet" onClick={() => setIndex(index - 1)}>Back</Button>}
       </div>
     </Screen>

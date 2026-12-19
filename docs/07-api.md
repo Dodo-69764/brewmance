@@ -9,7 +9,7 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 | POST | `/api/profile` | Creates the profile basics (or the client inserts them directly under RLS) | 18+ enforced by the DB |
 | POST | `/api/photos/register` | After the browser uploads to Storage: calls ML `/v1/faces/embed`, saves the photo row + embedding + signed URL | Refuses photos with 0 or >1 faces |
 | POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored |
-| POST | `/api/answers/complete` | Called when the questions are done: hashes the answers, builds the personality if changed (Gemma + embed), mock payment, `runMatching(signup)` | Idempotent |
+| POST | `/api/answers/complete` | Called when the questions are done: hashes the answers, builds the personality if changed (Gemma + embed). Mock payment and `runMatching(signup)` are added with matching | Idempotent. Every answer is checked against `question_bank` |
 | GET | `/api/match/current` | Current match + partner card (profile, photos, personality, why_text, icebreakers) or waiting/cooldown state | Also lazily expires matches older than 48 h |
 | POST | `/api/match/:id/respond` | `{response: 'accept' \| 'reject'}` | On reject: cooldown + re-match the other person |
 | POST | `/api/match/:id/feedback` | `{stage, reason?, went_well?}` | `post_date` + not went_well → `bad_date` re-match |
