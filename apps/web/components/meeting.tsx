@@ -6,7 +6,7 @@ import { CupStop, Guard, Heart, type Pose, useIdle } from "./guard";
 import { Track, Train } from "./train";
 import { LinkButton, Wordmark } from "./ui";
 
-/** Each step is a train ticket. Its two halves climb from the left and the right, like the legs of an A, and join at the top. `at` is the scroll position where it rests. */
+/** Each step is a train ticket. It rises whole from behind the tracks, then tears in two and the halves leave in a V. `at` is the scroll position where it rests. */
 const STEPS: { title: string; text: string; pose: Pose; at: number; ticket: string; stub: string; next: string }[] = [
   { title: "Answer a few odd questions", text: "What you'd pack in a mystery briefcase says more than a bio.", pose: "typing", at: 0.22, ticket: "bg-signal", stub: "bg-[#fbd9b0]", next: "One match" },
   { title: "Get one match at a time", text: "No swiping. If nobody fits yet, we keep looking.", pose: "match", at: 0.45, ticket: "bg-green", stub: "bg-[#fbd0d0]", next: "Coffee" },

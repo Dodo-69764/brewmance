@@ -1,12 +1,12 @@
 # 13 · Design: The Line
 
-Docs version: v0.6.2 · Last updated: 2026-12-19
+Docs version: v0.6.3 · Last updated: 2026-12-19
 
 ## The idea
 Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
 
 - **Red is you, green is your match.** Two little trains on real tracks, labelled "You" and "Your match", meet at one cup of coffee. Plain coloured lines looked like wires, so always draw rails and sleepers (`Track` and `Train` in `components/train.tsx`).
-- **The landing page** (`components/meeting.tsx`): scrolling drives the trains together while three train tickets rise from behind the tracks, one for each step. Each ticket's two halves climb from the left and the right, like the legs of an A, and join at the top. The Guard acts out each ticket (typing, celebrating, drinking coffee), and celebrates on the platform when the trains meet. A sign always names the next stop, so there's a reason to keep scrolling, and clicking it goes there. On a computer they lean towards the mouse and their headlights follow it. With animations turned off, the trains are already together and the tickets are a plain list.
+- **The landing page** (`components/meeting.tsx`): scrolling drives the trains together while three train tickets rise from behind the tracks, one for each step. Each ticket arrives whole, then tears in two, and its halves leave up and outwards in a V while the next one rises between them. The Guard acts out each ticket (typing, celebrating, drinking coffee), and celebrates on the platform when the trains meet. A sign always names the next stop, so there's a reason to keep scrolling, and clicking it goes there. On a computer they lean towards the mouse and their headlights follow it. With animations turned off, the trains are already together and the tickets are a plain list.
 - **Keep the train theme in the visuals.** Buttons say what they do ("Sign in", not "Board now").
 
 ## Layout: computers first
