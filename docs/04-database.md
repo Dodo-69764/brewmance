@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.4.0 · Last updated: 2026-12-19
+Docs version: v0.5.0 · Last updated: 2026-12-19
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -185,7 +185,7 @@ The numbers start at `0003` because `0002` is already in use.
 | Table | Purpose | Who writes |
 |---|---|---|
 | `cities` | Cities with partner cafés (seeded: Karachi, Lahore, Islamabad, Rawalpindi) | Seed |
-| `profiles` | One row per user. Claimed DOB/gender/seeking/city **can't be edited after sign-up** (like Bumble). Badges and status are server-only | Client inserts basics. Client may update only name, bio and age range. Server does the rest |
+| `profiles` | One row per user. Claimed DOB/gender/seeking/city **can't be edited once sign-up is finished** (like Bumble). Until then, the server lets people correct them (see `12-auth.md`). Badges and status are server-only | Client inserts basics. Client may update only name, bio and age range. Server does the rest |
 | `photos` | 2–6 photos, display (1080px WebP) + thumb (320px). Face embedding computed once | Server (after the browser uploads to Storage) |
 | `verifications` | Every selfie attempt with all scores. The selfie image is **not** stored | Server |
 | `question_bank` | Quirky questions. Two **placeholders** seeded; the real set comes next session | Seed / admin |

@@ -3,6 +3,7 @@ import { ApiError, must, readBody, requireUserId, route } from "@/lib/api";
 import { MAX_PHOTOS } from "@/lib/basics";
 import { embedFace } from "@/lib/ml";
 import { signPhoto } from "@/lib/photos";
+import { requireOpenSignup, UNVERIFIED } from "@/lib/signup";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;
@@ -27,9 +28,8 @@ export const POST = route(async (req: Request) => {
     throw new ApiError(409, "That photo is already added");
 
   try {
-    const profile = must(await db.from("profiles").select("status").eq("id", userId).maybeSingle());
-    // Locked after verification, so nobody can swap in someone else's photo.
-    if (profile?.status !== "onboarding") throw new ApiError(409, "Your photos are locked in");
+    const profile = await requireOpenSignup(userId, "Your photos are locked in");
+    if (profile.is_judge) throw new ApiError(409, "Judges don't need photos");
     const position = [1, 2, 3, 4, 5, 6].find((n) => !existing.some((p) => p.position === n));
     if (!position) throw new ApiError(409, `You can add up to ${MAX_PHOTOS} photos`);
 
@@ -40,6 +40,8 @@ export const POST = route(async (req: Request) => {
     if (face.faces_count > 1 || !face.embedding)
       throw new ApiError(422, "Use a photo with only you in it.");
 
+    // A new photo needs a new selfie, so nobody can swap in someone else after being verified.
+    if (profile.status === "questions") must(await db.from("profiles").update(UNVERIFIED).eq("id", userId));
     const photo = must(
       await db
         .from("photos")

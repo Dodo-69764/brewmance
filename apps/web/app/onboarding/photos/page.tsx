@@ -1,12 +1,11 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Loading, Screen } from "@/components/ui";
 import { MAX_PHOTOS, MIN_PHOTOS } from "@/lib/basics";
 import { api, message, type Photo } from "@/lib/fetcher";
-import { useStep } from "@/lib/hooks";
+import { useGoNext, useStep } from "@/lib/hooks";
 import { resizePhoto } from "@/lib/images/resize";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -26,7 +25,7 @@ async function upload(userId: string, file: File) {
 export default function PhotosPage() {
   const { me, error, refetch } = useStep("/onboarding/photos", "/onboarding/selfie");
   const client = useQueryClient();
-  const router = useRouter();
+  const goNext = useGoNext();
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
@@ -71,7 +70,7 @@ export default function PhotosPage() {
   }
 
   return (
-    <Screen step={2} title="Add your photos" intro={`Add ${MIN_PHOTOS} to ${MAX_PHOTOS} clear photos with only you in them. We'll compare them with a selfie next.`}>
+    <Screen step={2} back="/onboarding/basics" title="Add your photos" intro={`Add ${MIN_PHOTOS} to ${MAX_PHOTOS} clear photos with only you in them. We'll compare them with a selfie next.`}>
       <ul className="grid grid-cols-3 gap-3">
         {photos.map((p) => (
           <li key={p.id} className="relative">
@@ -91,9 +90,10 @@ export default function PhotosPage() {
         )}
       </ul>
       <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => add(e.target.files)} />
+      {profile.badge_photo_verified && <p className="rounded-lg bg-mist/50 px-4 py-3 text-sm">You&apos;re verified with these photos. If you add or remove one, you&apos;ll need to take your selfie again.</p>}
       <p role="status" className="min-h-5 text-sm text-mocha">{progress}</p>
       {problems.map((p) => <Alert key={p}>{p}</Alert>)}
-      <Button className="mt-auto" disabled={busy || photos.length < MIN_PHOTOS} onClick={() => router.push("/onboarding/selfie")}>
+      <Button className="mt-auto" disabled={busy || photos.length < MIN_PHOTOS} onClick={() => goNext(null, { keepHistory: true }).catch((e) => setProblems([message(e)]))}>
         {photos.length < MIN_PHOTOS ? `Add ${MIN_PHOTOS - photos.length} more to continue` : "Continue"}
       </Button>
     </Screen>

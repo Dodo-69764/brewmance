@@ -1,6 +1,6 @@
 # 07 · API
 
-Docs version: v0.4.0 · Last updated: 2026-12-19
+Docs version: v0.5.0 · Last updated: 2026-12-19
 
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
@@ -10,7 +10,8 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 | GET | `/auth/callback` | Finishes Google sign-in and reset links, then redirects to the right step | `?next=` accepts only our own pages |
 | GET | `/api/me` | Own profile, photos and the next step | Uses `lib/auth/next-step.ts` |
 | POST | `/api/judge/redeem` | `{code, terms, basics}` → checks a judge code, signs in anonymously, creates the judge profile (`is_judge`, badges granted) | Decrements `uses_left` |
-| POST | `/api/profile` | Creates the profile basics (or the client inserts them directly under RLS) | 18+ enforced by the DB |
+| GET | `/api/basics` | My own basics, to fill the form in again | The only way to read a date of birth back |
+| PUT | `/api/basics` | Creates the profile, or corrects it while sign-up is open | 18+ enforced here and by the DB. Changing the date of birth or gender after the selfie check resets it |
 | POST | `/api/photos/register` | After the browser uploads to Storage: calls ML `/v1/faces/embed`, saves the photo row + embedding + signed URL | Refuses photos with 0 or >1 faces |
 | POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored |
 | POST | `/api/answers/complete` | Called when the questions are done: hashes the answers, builds the personality if changed (Gemma + embed). Mock payment and `runMatching(signup)` are added with matching | Idempotent. Every answer is checked against `question_bank` |
@@ -53,7 +54,7 @@ Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed 
 | `/start` | Sends signed-in people to their next step |
 | `/terms`, `/privacy` | Draft legal pages |
 | `/judge` | Enter judge pass code |
-| `/onboarding/basics` | Name, DOB, gender, looking for, age range, city dropdown (warning: DOB/gender/city can't be changed later) |
+| `/onboarding/basics` | Name, DOB, gender, looking for, age range, city dropdown (editable until sign-up is finished) |
 | `/onboarding/photos` | Upload 2–6 photos, client resize, face check per photo |
 | `/onboarding/selfie` | Live camera + location permission → result screen with badges |
 | `/blocked` | Under-18 estimate: "CNIC verification coming soon" |

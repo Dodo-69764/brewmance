@@ -1,6 +1,6 @@
 # 10 · Build plan
 
-Docs version: v0.4.0 · Last updated: 2026-12-19
+Docs version: v0.5.0 · Last updated: 2026-12-19
 
 ## Timeline
 | When | Goal |

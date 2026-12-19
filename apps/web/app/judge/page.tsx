@@ -10,7 +10,7 @@ export default function Judge() {
   const client = useQueryClient();
   const goNext = useGoNext();
   return (
-    <Screen title="Welcome, judge" intro="Enter your pass code and a few basics. You'll skip the photos and selfie.">
+    <Screen back="/" title="Welcome, judge" intro="Enter your pass code and a few basics. You'll skip the photos and selfie.">
       <BasicsForm
         askTerms
         submitLabel="Start tasting"

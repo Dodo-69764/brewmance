@@ -25,6 +25,20 @@ export function nextStep(profile: { status: Enums["user_status_t"] } | null, pho
   }
 }
 
+const SIGNUP = ["/onboarding/basics", "/onboarding/photos", "/onboarding/selfie", "/onboarding/questions"];
+
+/** The sign-up step before this one, or null at the start. Judges skip photos and the selfie. */
+export function previousStep(page: string, isJudge = false): string | null {
+  const steps = isJudge ? [SIGNUP[0], SIGNUP[3]] : SIGNUP;
+  return steps[steps.indexOf(page) - 1] ?? null;
+}
+
+/** Earlier sign-up steps stay open for corrections until sign-up is finished. */
+export function canGoBackTo(page: string, me: { next: string; signup_open: boolean; profile: { is_judge: boolean } | null }) {
+  if (!me.signup_open || (me.profile?.is_judge && page !== SIGNUP[0])) return false;
+  return SIGNUP.includes(page) && SIGNUP.indexOf(page) < SIGNUP.indexOf(me.next);
+}
+
 /** Accepts only our own pages, so a crafted link can't send people to another site. */
 export function safeNext(raw: string | null | undefined): string | null {
   if (!raw?.startsWith("/")) return null;

@@ -1,6 +1,6 @@
 # 12 · Sign-in
 
-Docs version: v0.4.0 · Last updated: 2026-12-19
+Docs version: v0.5.0 · Last updated: 2026-12-19
 
 ## Ways to sign in
 | Method | How it works | Notes |
@@ -25,6 +25,13 @@ Docs version: v0.4.0 · Last updated: 2026-12-19
 
 - `proxy.ts` (Next.js 16's name for `middleware.ts`) refreshes the session and protects `/start`, `/onboarding`, `/match`, `/booking`, `/me`, `/date` and `/blocked`. Signed-out visitors go to `/auth?next=<path>`.
 - `?next=` accepts only our own pages, and only once sign-up is finished. Otherwise people resume at their current step.
+
+## Going back during sign-up
+- Every step has a **Back** button, and the device's own back button works too. Forms are filled in again.
+- **Everything is editable until sign-up is finished**, which is when the last question is submitted for the first time (a `personalities` row exists). After that, the basics and photos are locked.
+- The selfie check relies on the photos, date of birth and gender. Changing any of them after passing it removes the badges and sends the person back to the selfie, so nobody can get verified and then swap in someone else's details. Changing the city only removes the city check.
+- `blocked_age` accounts can't go back. Judges can go back to their basics.
+- Rules: `lib/signup.ts` (server) and `canGoBackTo` in `lib/auth/next-step.ts` (screens). The date of birth is never saved in the browser's cache.
 
 ## 18+ and Terms
 - The sign-up form has a required checkbox: "I am 18 or older and agree to the Terms".

@@ -122,10 +122,38 @@ try {
     assert.equal(data.length, 1);
     assert.equal((await call("/api/me")).json.next, "/onboarding/questions");
   });
-  await step("photos lock after verification", async () => {
+  const state = async () => (await admin.from("profiles").select("*").eq("id", uid).single()).data;
+  const reverify = async () => {
+    assert.equal((await state()).badge_photo_verified, false, "badge removed");
+    assert.equal((await state()).status, "onboarding");
+    const r = await call("/api/verify", { selfie: img("selfie.jpg").toString("base64"), detected_city: "Karachi" });
+    assert.equal(r.json.photo_badge, true, JSON.stringify(r.json));
+  };
+  await step("basics can be corrected, and the selfie is redone when it matters", async () => {
+    assert.equal((await call("/api/basics")).json.claimed_dob, basics.claimed_dob);
+    assert.equal((await call("/api/basics", { ...basics, display_name: "Fixed Typo" }, "PUT")).status, 200);
+    assert.equal((await state()).display_name, "Fixed Typo");
+    assert.equal((await state()).badge_photo_verified, true, "a name change keeps the badge");
+    assert.equal((await call("/api/basics", { ...basics, claimed_dob: years(10) }, "PUT")).status, 400, "under 18");
+    assert.equal((await call("/api/basics", { ...basics, status: "waiting", is_judge: true }, "PUT")).status, 200);
+    assert.deepEqual([(await state()).status, (await state()).is_judge], ["questions", false], "extra fields ignored");
+    assert.equal((await call("/api/basics", { ...basics, claimed_dob: years(40) }, "PUT")).status, 200);
+    await reverify();
+    assert.equal((await call("/api/basics", basics, "PUT")).status, 200);
+    await reverify();
+  });
+  await step("changing a photo after verification needs a new selfie", async () => {
+    assert.equal((await call("/api/photos/register", await upload("group.jpg"))).status, 422);
+    assert.equal((await state()).badge_photo_verified, true, "a refused photo changes nothing");
+    assert.equal((await call(`/api/photos/${randomUUID()}`, null, "DELETE")).status, 404);
+    assert.equal((await state()).badge_photo_verified, true);
+    const added = await call("/api/photos/register", await upload("photo1.jpg"));
+    assert.equal(added.status, 200, JSON.stringify(added.json));
+    await reverify();
+    assert.equal((await call(`/api/photos/${added.json.id}`, null, "DELETE")).status, 200);
+    await reverify();
     const me = (await call("/api/me")).json;
-    assert.equal((await call(`/api/photos/${me.photos[0].id}`, null, "DELETE")).status, 409);
-    assert.equal((await call("/api/photos/register", await upload("photo1.jpg"))).status, 409);
+    assert.equal(me.signup_open, true);
     const own = (await admin.from("photos").select("path_display").eq("user_id", uid)).data[0].path_display;
     await db.storage.from("photos").remove([own]);
     assert.equal((await fetch(me.photos[0].url, { cache: "no-store" })).status, 200, "file survives a direct delete");
@@ -163,10 +191,20 @@ try {
     assert.equal((await saved()).summary, first.summary, "browser can't edit it");
   });
 
+  await step("everything locks once sign-up is finished", async () => {
+    const me = (await call("/api/me")).json;
+    assert.equal(me.signup_open, false);
+    assert.equal((await call("/api/basics", { ...basics, display_name: "Too Late" }, "PUT")).status, 409);
+    assert.equal((await call(`/api/photos/${me.photos[0].id}`, null, "DELETE")).status, 409);
+    assert.equal((await call("/api/photos/register", await upload("photo1.jpg"))).status, 409);
+    assert.equal((await state()).badge_photo_verified, true);
+  });
+
   const judge = session();
   await step("judge pass", async () => {
     assert.equal((await judge.call("/api/judge/redeem", { code: "NOPE", terms: true, basics })).status, 403);
     assert.equal((await judge.call("/api/judge/redeem", { code: judgePass.code, basics })).status, 400, "terms needed");
+    const before = (await admin.from("judge_passes").select("uses_left").eq("code", judgePass.code).single()).data; // another test may use the pass too
     const r = await judge.call("/api/judge/redeem", { code: judgePass.code.toLowerCase(), terms: true, basics });
     assert.equal(r.status, 200, JSON.stringify(r.json));
     const me = (await judge.call("/api/me")).json;
@@ -174,7 +212,7 @@ try {
     assert.equal(me.profile.is_judge, true);
     assert.equal(me.next, "/onboarding/questions");
     const after = (await admin.from("judge_passes").select("uses_left").eq("code", judgePass.code).single()).data;
-    assert.equal(after.uses_left, judgePass.uses_left - 1);
+    assert.equal(after.uses_left, before.uses_left - 1);
   });
   console.log("ALL PASSED");
 } finally {

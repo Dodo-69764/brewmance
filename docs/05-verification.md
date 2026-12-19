@@ -1,6 +1,6 @@
 # 05 · Verification
 
-Docs version: v0.4.0 · Last updated: 2026-12-19
+Docs version: v0.5.0 · Last updated: 2026-12-19
 
 Everything comes from **one live selfie** taken in the app, plus the browser's location. There's no OCR and no ID card in the 72-hour build.
 
@@ -13,6 +13,7 @@ Everything comes from **one live selfie** taken in the app, plus the browser's l
 
 ## Hard rules
 1. **18+ only.** A claimed DOB under 18 is refused by the database trigger.
+   - Changing photos, date of birth or gender after the check removes the badges, and the selfie has to be taken again. See `12-auth.md`.
 2. **Estimated age under 18 → `blocked_age`.** This applies even when it's within ±5 of the claim (e.g. claims 19, looks 15). The user sees: *"We need to verify your age with your CNIC. This feature is coming soon."* They can't match. (The CNIC appeal is roadmap.)
 3. **Age off by more than 5 years** → no green badge. The user can retake the selfie. In the roadmap they can appeal with their CNIC.
 4. **Gender mismatch** (estimate differs from claim) → recorded as `gender_mismatch_flag`. In this build it's a **flag only**, not a block. See open questions.

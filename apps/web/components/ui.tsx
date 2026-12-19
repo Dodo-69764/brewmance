@@ -49,12 +49,25 @@ export const Wordmark = ({ plain }: { plain?: boolean }) => (
   </Link>
 );
 
+const backStyle = "-mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-bold text-espresso hover:bg-mist/60";
+const BackLabel = () => (
+  <>
+    <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M16 10H4M9 5l-5 5 5 5" />
+    </svg>
+    Back
+  </>
+);
+const BackButton = ({ to }: { to: string | (() => void) }) =>
+  typeof to === "string" ? <Link href={to} className={backStyle}><BackLabel /></Link> : <button type="button" onClick={to} className={backStyle}><BackLabel /></button>;
+
 /** `art` shows the Guard above the title, for screens with little else on them. */
-export function Screen({ title, intro, step, art, children }: { title: string; intro?: ReactNode; step?: number; art?: Pose; children?: ReactNode }) {
+export function Screen({ title, intro, step, art, back, children }: { title: string; intro?: ReactNode; step?: number; art?: Pose; back?: string | (() => void) | null; children?: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-6">
       <header className="flex items-center justify-between">
         <Wordmark plain={!!step} /* the Guard is already on the line below */ />
+        {back && <BackButton to={back} />}
       </header>
       {step && <StepLine step={step} />}
       {art && <Guard pose={art} className={`mx-auto mt-8 ${art === "hot" ? "w-40" : "w-72"}`} />}

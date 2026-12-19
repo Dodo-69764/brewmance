@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Guard } from "@/components/guard";
 import { Alert, Button, control, Loading, Screen } from "@/components/ui";
 import { MAX_TEXT } from "@/lib/answers";
+import { previousStep } from "@/lib/auth/next-step";
 import { api, message } from "@/lib/fetcher";
 import { useStep } from "@/lib/hooks";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -86,6 +87,8 @@ export default function QuestionsPage() {
   const userId = me.profile.id;
   const value = edits[q.id] ?? saved[q.id];
   const last = index === questions.length - 1;
+  const earlier = me.signup_open ? previousStep("/onboarding/questions", me.profile.is_judge) : "/me";
+  const back = index > 0 ? () => setIndex(index - 1) : earlier;
 
   async function save() {
     setBusy(true);
@@ -98,7 +101,8 @@ export default function QuestionsPage() {
       if (last) {
         await query.refetch();
         await api("/api/answers/complete", { method: "POST" });
-        await client.invalidateQueries({ queryKey: ["personality"], refetchType: "all" });
+        // "me" too: sign-up is now finished, so the earlier steps are locked.
+        await Promise.all(["personality", "me"].map((key) => client.invalidateQueries({ queryKey: [key], refetchType: "all" })));
         router.push("/me");
       } else setIndex(index + 1);
     } catch (e) {
@@ -119,12 +123,11 @@ export default function QuestionsPage() {
   }
 
   return (
-    <Screen step={4} title={q.prompt} intro={`Question ${index + 1} of ${questions.length}`}>
+    <Screen step={4} back={back} title={q.prompt} intro={`Question ${index + 1} of ${questions.length}`}>
       <QuestionInput key={q.id} q={q} value={value} onChange={(v) => setEdits({ ...edits, [q.id]: v })} />
       {problem && <Alert>{problem}</Alert>}
       <div className="mt-auto space-y-3">
         <Button onClick={save} disabled={busy || !isAnswered(q, value)}>{busy ? "Saving…" : last ? "Finish" : "Next"}</Button>
-        {index > 0 && <Button variant="quiet" onClick={() => setIndex(index - 1)}>Back</Button>}
       </div>
     </Screen>
   );

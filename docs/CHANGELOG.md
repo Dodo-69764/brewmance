@@ -1,8 +1,17 @@
 # Docs changelog
 
-Docs version: v0.4.0 · Last updated: 2026-12-19
+Docs version: v0.5.0 · Last updated: 2026-12-19
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.5.0] - 2026-12-19
+
+### Added
+- Going back during sign-up, and the rules for correcting details (`12-auth.md`).
+- `GET` and `PUT /api/basics`.
+
+### Decided
+- Basics and photos are editable until sign-up is finished. Changing photos, date of birth or gender after the selfie check means taking it again.
 
 ## [0.4.0] - 2026-12-19
 

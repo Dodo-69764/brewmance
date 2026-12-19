@@ -79,6 +79,15 @@ export default function SelfiePage() {
     }
   }
 
+  async function proceed() {
+    try {
+      await goNext(null, { keepHistory: true });
+      setResult(undefined); // this screen stays in memory, and the photos may change later
+    } catch (e) {
+      setProblem(message(e));
+    }
+  }
+
   async function capture() {
     const v = video.current!;
     v.pause();
@@ -99,9 +108,18 @@ export default function SelfiePage() {
     }
   }
 
+  if (!result && me.profile?.badge_photo_verified) {
+    return (
+      <Screen step={3} back="/onboarding/photos" title="You're already verified" intro="Your selfie matched your photos, so there's nothing more to do here.">
+        <Badges photo age={me.profile.badge_age_verified} />
+        <LinkButton href="/onboarding/questions" className="mt-auto">Continue</LinkButton>
+      </Screen>
+    );
+  }
+
   if (result) {
     return (
-      <Screen step={3} art={result.photo_badge ? undefined : "sorry"} title={result.photo_badge ? "It's really you" : "That didn't quite match"}>
+      <Screen step={3} back="/onboarding/photos" art={result.photo_badge ? undefined : "sorry"} title={result.photo_badge ? "It's really you" : "That didn't quite match"}>
         <Badges photo={result.photo_badge} age={result.age_badge} />
         <p>Your selfie matched {result.photos_matched} of your {result.photos_total} photos.</p>
         {!result.photo_badge && <p className="text-mocha">We need at least 2 matches. Retake your selfie in good light, or use clearer photos.</p>}
@@ -110,7 +128,7 @@ export default function SelfiePage() {
         <div className="mt-auto space-y-3">
           {problem && <Alert>{problem}</Alert>}
           {result.photo_badge ? (
-            <Button onClick={() => goNext().catch((e) => setProblem(message(e)))}>Continue</Button>
+            <Button onClick={proceed}>Continue</Button>
           ) : (
             <>
               <Button onClick={() => setResult(undefined)}>Retake selfie</Button>
@@ -123,7 +141,7 @@ export default function SelfiePage() {
   }
 
   return (
-    <Screen step={3} title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
+    <Screen step={3} back="/onboarding/photos" title="Take a live selfie" intro="Face the light and fill the oval. We check it against your photos, then discard it. It's never saved.">
       <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-espresso">
         <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
         <div aria-hidden className="pointer-events-none absolute inset-x-[16%] inset-y-[12%] rounded-[50%] border-2 border-dashed border-milk/70" />
@@ -142,7 +160,6 @@ export default function SelfiePage() {
         ) : (
           <Button onClick={start} disabled={camera === "starting"}>{camera === "starting" ? "Starting camera…" : "Turn on camera"}</Button>
         )}
-        <LinkButton href="/onboarding/photos" variant="quiet">Back to photos</LinkButton>
       </div>
     </Screen>
   );

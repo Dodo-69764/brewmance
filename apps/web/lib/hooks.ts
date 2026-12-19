@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { destination } from "./auth/next-step";
+import { canGoBackTo, destination } from "./auth/next-step";
 import { CACHE_KEY, storage } from "./cache";
 import { api, type Me, type Vibe } from "./fetcher";
 import { supabaseBrowser } from "./supabase/client";
@@ -34,13 +34,14 @@ export const useCities = () =>
 export function useGoNext() {
   const client = useQueryClient();
   const router = useRouter();
-  return async (wanted?: string | null) => {
+  return async (wanted?: string | null, { keepHistory = false } = {}) => {
     const me = await client.fetchQuery({
       queryKey: ["me"],
       queryFn: () => api<Me>("/api/me"),
       staleTime: 0,
     });
-    router.replace(destination(me.next, wanted));
+    // Between sign-up steps, keep the last one in history so the device's own back button works.
+    router[keepHistory ? "push" : "replace"](destination(me.next, wanted));
   };
 }
 
@@ -48,7 +49,7 @@ export function useGoNext() {
 export function useStep(...allowed: string[]) {
   const me = useMe();
   const router = useRouter();
-  const ok = !!me.data && allowed.includes(me.data.next);
+  const ok = !!me.data && (allowed.includes(me.data.next) || canGoBackTo(allowed[0], me.data));
   const target = me.data && !ok ? me.data.next : null;
   useEffect(() => {
     if (target) router.replace(target);

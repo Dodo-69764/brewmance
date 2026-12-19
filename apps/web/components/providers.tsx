@@ -1,7 +1,7 @@
 "use client";
 
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
-import { QueryClient } from "@tanstack/react-query";
+import { defaultShouldDehydrateQuery, QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useEffect, useState } from "react";
 import { CACHE_KEY, CACHE_USER_KEY, storage } from "@/lib/cache";
@@ -41,7 +41,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [restored, setRestored] = useState(false);
   useClearOnUserChange(client, restored);
   return (
-    <PersistQueryClientProvider client={client} persistOptions={{ persister, buster: pkg.version }} onSuccess={() => setRestored(true)}>
+    <PersistQueryClientProvider client={client} persistOptions={{ persister, buster: `${pkg.version}-2`, dehydrateOptions: { shouldDehydrateQuery: (q) => defaultShouldDehydrateQuery(q) && !q.meta?.private } }} onSuccess={() => setRestored(true)}>
       {children}
     </PersistQueryClientProvider>
   );

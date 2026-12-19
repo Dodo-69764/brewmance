@@ -8,11 +8,14 @@ import { TermsCheckbox } from "./terms-checkbox";
 import { Alert, Button, control, Field } from "./ui";
 
 /** Shared by normal sign-up and the judge pass. */
-export function BasicsForm({ submitLabel, onSubmit, askTerms, children }: {
+export function BasicsForm({ submitLabel, onSubmit, askTerms, saved, note, children }: {
   submitLabel: string;
   onSubmit: (basics: Basics, form: FormData) => Promise<void>;
   /** Judges and Google sign-ups haven't ticked the box on the sign-up form. */
   askTerms: boolean;
+  /** Fills the form in again when someone goes back to it. */
+  saved?: Basics | null;
+  note?: string;
   children?: React.ReactNode;
 }) {
   const cities = useCities();
@@ -41,13 +44,14 @@ export function BasicsForm({ submitLabel, onSubmit, askTerms, children }: {
       await onSubmit(parsed.data, form);
     } catch (err) {
       setFailure(message(err));
-      setBusy(false);
+    } finally {
+      setBusy(false); // this screen stays in memory, and people can come back to it
     }
   }
 
-  const select = (name: string, label: string, options: [string, string][]) => (
+  const select = (name: "gender" | "seeking", label: string, options: [string, string][]) => (
     <Field label={label} error={errors[name]}>
-      <select name={name} defaultValue="" className={control}>
+      <select name={name} defaultValue={saved?.[name] ?? ""} className={control}>
         <option value="" disabled>Choose one</option>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -58,10 +62,10 @@ export function BasicsForm({ submitLabel, onSubmit, askTerms, children }: {
     <form onSubmit={submit} noValidate className="space-y-5">
       {children}
       <Field label="First name" error={errors.display_name}>
-        <input name="display_name" autoComplete="given-name" maxLength={40} className={control} />
+        <input name="display_name" defaultValue={saved?.display_name} autoComplete="given-name" maxLength={40} className={control} />
       </Field>
       <Field label="Date of birth" error={errors.claimed_dob} hint="You must be 18 or over.">
-        <input name="claimed_dob" type="date" autoComplete="bday" className={control} />
+        <input name="claimed_dob" type="date" defaultValue={saved?.claimed_dob} autoComplete="bday" className={control} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         {select("gender", "I am a", [["female", "Woman"], ["male", "Man"]])}
@@ -69,24 +73,24 @@ export function BasicsForm({ submitLabel, onSubmit, askTerms, children }: {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Their age, from" error={errors.pref_age_min}>
-          <input name="pref_age_min" type="number" inputMode="numeric" min={18} max={99} defaultValue={18} className={control} />
+          <input name="pref_age_min" type="number" inputMode="numeric" min={18} max={99} defaultValue={saved?.pref_age_min ?? 18} className={control} />
         </Field>
         <Field label="To" error={errors.pref_age_max}>
-          <input name="pref_age_max" type="number" inputMode="numeric" min={18} max={99} defaultValue={40} className={control} />
+          <input name="pref_age_max" type="number" inputMode="numeric" min={18} max={99} defaultValue={saved?.pref_age_max ?? 40} className={control} />
         </Field>
       </div>
       <Field label="City" error={errors.city_id ?? (cities.error ? message(cities.error) : undefined)}>
-        <select name="city_id" defaultValue="" key={cities.data ? "ready" : "loading"} className={control}>
+        <select name="city_id" defaultValue={saved?.city_id ?? ""} key={cities.data ? "ready" : "loading"} className={control}>
           <option value="" disabled>{cities.data ? "Choose your city" : "Loading cities…"}</option>
           {cities.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </Field>
       <p className="rounded-lg bg-mist/50 px-4 py-3 text-sm">
-        Check these carefully. Your date of birth, gender, who you&apos;re looking for and city can&apos;t be changed later.
+        {note ?? "You can change these until you finish signing up. After that, your date of birth, gender, who you're looking for and city are locked."}
       </p>
       {askTerms && <TermsCheckbox />}
       {failure && <Alert>{failure}</Alert>}
-      <Button type="submit" disabled={busy}>{busy ? "Saving…" : submitLabel}</Button>
+      <Button type="submit" disabled={busy || !cities.data}>{busy ? "Saving…" : submitLabel}</Button>
     </form>
   );
 }

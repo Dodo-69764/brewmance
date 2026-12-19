@@ -12,6 +12,7 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - Sign-in: Google button, sign up/sign in tabs, reset password, a required 18+ and Terms checkbox, clear error messages, and draft Terms and Privacy pages.
 - People return to the page they asked for, or resume at the right sign-up step.
 - Vibe profiles: Gemma reads what the answers suggest about a person and writes a short summary and three questions a date could ask, shown on the profile page. If Gemma is busy, the app says so and offers a retry. The prompt is a placeholder.
+- Back buttons throughout sign-up, with every answer editable until it's finished.
 - The Line: a new look for every screen, with a train-line sign-up, a logo and an app icon.
 - The Guard, a coffee cup mascot with a conductor's cap and cupid's wings. He goes cold when nobody's around.
 - Friendly pages for errors and missing pages.
@@ -21,7 +22,7 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 ### Security
 - Signing out removes saved data and typed passwords from the device. Switching user removes the last person's saved data.
 - Dates of birth and face embeddings are hidden from other users.
-- Photos can't be added or removed after verification.
+- Changing photos, date of birth or gender after the selfie check removes the badges until a new selfie is taken. Everything locks once sign-up is finished.
 
 ### Not built yet
 - Matching, café booking and feedback are placeholders.

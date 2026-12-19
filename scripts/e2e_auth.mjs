@@ -114,6 +114,62 @@ try {
     assert.equal(await page.locator("[name=terms]:visible").count(), 0, "not asked twice");
   });
 
+  await step("sign-up steps can be reopened and corrected", async (page) => {
+    const back = () => page.locator("header:visible").getByText("Back").click();
+    const name = page.getByLabel("First name");
+    const next = () => page.getByRole("button", { name: "Continue" }).click();
+    const user = await account(null);
+    await signIn(page, user);
+    await at(page, "/onboarding/basics");
+    await name.fill("Sanaa");
+    await page.getByLabel("Date of birth").fill("1995-05-05");
+    await page.getByLabel("I am a").selectOption("female");
+    await page.getByLabel("Looking for").selectOption("male");
+    await page.getByLabel("City").selectOption("1");
+    await next();
+    await at(page, "/onboarding/photos");
+    await snap(page, "photos-back");
+    await back();
+    await at(page, "/onboarding/basics");
+    await page.waitForFunction(() => [...document.querySelectorAll("[name=display_name]")].some((i) => i.value === "Sanaa" && i.checkVisibility()));
+    assert.equal(await page.getByLabel("Date of birth").inputValue(), "1995-05-05");
+    assert.equal(await page.getByLabel("City").inputValue(), "1");
+    await page.waitForTimeout(1500);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /1995-05-05/, "date of birth isn't saved on the device");
+    await name.fill("Sana");
+    await next();
+    await at(page, "/onboarding/photos");
+    const profile = async () => (await admin.from("profiles").select("*").eq("id", user.id).single()).data;
+    assert.equal((await profile()).display_name, "Sana");
+    await page.goBack();
+    await at(page, "/onboarding/basics");
+    await name.waitFor();
+    assert.equal(await name.inputValue(), "Sana", "the device's back button works too");
+
+    await admin.from("profiles").update({ status: "questions", badge_photo_verified: true, badge_age_verified: true }).eq("id", user.id);
+    await page.evaluate(() => localStorage.clear());
+    await page.goto("/onboarding/questions");
+    await back();
+    await page.getByRole("heading", { name: "You're already verified" }).waitFor();
+    await back();
+    await page.getByText("You're verified with these photos").waitFor();
+    await back();
+    await page.getByText("you'll need to take your selfie again").waitFor();
+    await snap(page, "basics-edit");
+    await page.getByLabel("Date of birth").fill("1996-06-06");
+    await next();
+    await at(page, "/onboarding/photos");
+    assert.deepEqual([(await profile()).status, (await profile()).badge_photo_verified], ["onboarding", false]);
+
+    await admin.from("profiles").update({ status: "questions" }).eq("id", user.id);
+    await admin.from("personalities").insert({ user_id: user.id, summary: "x".repeat(30), traits: {}, answers_hash: "x", prompt_version: "x", llm_model: "x", embed_model: "x" });
+    await page.evaluate(() => localStorage.clear());
+    await page.goto("/onboarding/basics");
+    await at(page, "/onboarding/questions"); // finished, so the earlier steps are closed
+    await back();
+    await at(page, "/me");
+  });
+
   await step("friendly errors", async (page) => {
     await page.goto("/auth");
     await page.getByLabel("Email").fill(email);
@@ -243,6 +299,12 @@ try {
     await page.getByRole("button", { name: "Start tasting" }).click();
     await at(page, "/onboarding/questions");
     created.add(await page.evaluate(() => fetch("/api/me").then((r) => r.json()).then((m) => m.profile.id)));
+    await page.locator("header:visible").getByText("Back").click(); // judges skip photos and the selfie
+    await at(page, "/onboarding/basics");
+    await page.locator("[name=display_name]:visible").fill("Judge Two");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await at(page, "/onboarding/questions");
+    assert.equal(await page.evaluate(() => fetch("/api/me").then((r) => r.json()).then((m) => m.profile.display_name + m.profile.badge_photo_verified)), "Judge Twotrue");
     await page.goto("/auth");
     await page.getByText("You're using a judge pass").waitFor();
     await snap(page, "judge-notice");

@@ -1,6 +1,6 @@
 # 03 · User flows
 
-Docs version: v0.4.0 · Last updated: 2026-12-19
+Docs version: v0.5.0 · Last updated: 2026-12-19
 
 ## 1. Full journey (overview)
 
@@ -165,6 +165,8 @@ flowchart TD
     NS -- "waiting, matched, on_cooldown" --> S5["/match"]
     NS -- "dating" --> S6["/me"]
 ```
+
+Until sign-up is finished, people can also go **back** to any earlier step and correct it. Changing photos, date of birth or gender after the selfie check means taking the selfie again.
 
 After sign-up is finished, `?next=` takes people back to the page they first asked for. See `12-auth.md`.
 

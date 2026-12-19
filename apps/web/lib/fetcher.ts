@@ -31,7 +31,8 @@ export type PublicProfile = {
 };
 /** `ready` is false while Gemma hasn't managed to write the profile yet. */
 export type Vibe = { ready: boolean; summary: string; talking_points: string[] };
-export type Me = { profile: PublicProfile | null; photos: Photo[]; next: string };
+/** `signup_open` means earlier sign-up steps can still be edited. */
+export type Me = { profile: PublicProfile | null; photos: Photo[]; next: string; signup_open: boolean };
 
 export const message = (e: unknown) =>
   e instanceof Error ? e.message : "Something went wrong. Please try again.";

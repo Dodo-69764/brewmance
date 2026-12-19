@@ -32,7 +32,7 @@ function ForgotForm() {
       </Screen>
     );
   return (
-    <Screen title="Reset your password" intro="Enter your email and we'll send you a link.">
+    <Screen back="/auth" title="Reset your password" intro="Enter your email and we'll send you a link.">
       <form onSubmit={submit} className="space-y-5">
         <Field label="Email">
           <input name="email" type="email" required autoComplete="email" className={control} />
@@ -40,7 +40,6 @@ function ForgotForm() {
         {note && <Alert>{note}</Alert>}
         <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send reset link"}</Button>
       </form>
-      <LinkButton href="/auth" variant="quiet">Back to sign in</LinkButton>
     </Screen>
   );
 }
