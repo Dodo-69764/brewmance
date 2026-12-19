@@ -27,7 +27,7 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 ### In the 72-hour build
 | Feature | Notes |
 |---|---|
-| Sign-up / sign-in | Supabase Auth (Google OAuth and email). Judges use a pass code (anonymous sign-in) |
+| Sign-up / sign-in | Google, or email + password. Judges use a pass code (anonymous sign-in). A required 18+ and Terms checkbox. See `12-auth.md` |
 | Basics | Name, date of birth (claimed), gender, who they're looking for, age range, city (dropdown) |
 | Photo upload | 2–6 photos, resized **in the browser** (display copy plus thumbnail) |
 | Live selfie verification | In-app camera only, no gallery upload. Gives two badges (see `05-verification.md`) |
@@ -49,6 +49,7 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 - Real payments (JazzCash / Easypaisa / Safepay).
 - Café partner portal (manage slots, scan vouchers).
 - Push notifications.
+- Phone number sign-in (SMS codes cost money).
 
 ## Pricing (not final, mocked in the build)
 - PKR 300 to sign up

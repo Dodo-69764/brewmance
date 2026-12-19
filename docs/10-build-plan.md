@@ -32,6 +32,12 @@
 
 **Not tonight:** quirky question content, the scoring algorithm, real demo profiles, booking logic, Gemma prompts beyond a stub.
 
+## Done since square one
+- **AI vibe profiles** (placeholder prompt and questions).
+- **Sign-in:** Google, email + password, reset password, judge pass and one routing helper (`12-auth.md`).
+
+**Before the demo:** deploy to Vercel, add its URL in Supabase, publish the Google app and change the judge code.
+
 ## Team split (Team Cupid 2.0)
 | Role | Owns |
 |---|---|

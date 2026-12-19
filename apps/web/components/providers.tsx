@@ -3,29 +3,25 @@
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { CACHE_KEY, CACHE_USER_KEY, storage } from "@/lib/cache";
+import { supabaseBrowser } from "@/lib/supabase/client";
 import pkg from "@/package.json";
 
-/** localStorage can throw (private mode, quota), so every access is guarded. */
-const storage = {
-  getItem: (k: string) => {
-    try {
-      return window.localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  setItem: (k: string, v: string) => {
-    try {
-      window.localStorage.setItem(k, v);
-    } catch {}
-  },
-  removeItem: (k: string) => {
-    try {
-      window.localStorage.removeItem(k);
-    } catch {}
-  },
-};
+/** Drops saved data whenever the signed-in person changes, including after an expired session. */
+function useClearOnUserChange(client: QueryClient, restored: boolean) {
+  useEffect(() => {
+    if (!restored) return;
+    const { data } = supabaseBrowser().auth.onAuthStateChange((_event, session) => {
+      const user = session?.user.id ?? "";
+      if (user === (storage.getItem(CACHE_USER_KEY) ?? "")) return;
+      storage.setItem(CACHE_USER_KEY, user);
+      // Requests already running use the new session, so leave those alone.
+      client.resetQueries({ predicate: (q) => q.state.fetchStatus === "idle" });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [client, restored]);
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -38,12 +34,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
   const [persister] = useState(() =>
     createSyncStoragePersister({
-      key: "brewmance-cache",
+      key: CACHE_KEY,
       storage: typeof window === "undefined" ? undefined : storage,
     }),
   );
+  const [restored, setRestored] = useState(false);
+  useClearOnUserChange(client, restored);
   return (
-    <PersistQueryClientProvider client={client} persistOptions={{ persister, buster: pkg.version }}>
+    <PersistQueryClientProvider client={client} persistOptions={{ persister, buster: pkg.version }} onSuccess={() => setRestored(true)}>
       {children}
     </PersistQueryClientProvider>
   );

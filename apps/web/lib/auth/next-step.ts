@@ -1,0 +1,45 @@
+import { MIN_PHOTOS } from "../basics";
+import type { Enums } from "../supabase/types";
+
+/** Pages that need a session. Used by proxy.ts and to check ?next= values. */
+const PROTECTED = ["/start", "/onboarding", "/match", "/booking", "/me", "/date", "/blocked"];
+export const RESET_PATH = "/auth/reset";
+
+export const isProtected = (pathname: string) =>
+  PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+/** The one place that decides which step someone is on. */
+export function nextStep(profile: { status: Enums["user_status_t"] } | null, photoCount: number): string {
+  if (!profile) return "/onboarding/basics";
+  switch (profile.status) {
+    case "onboarding":
+      return photoCount < MIN_PHOTOS ? "/onboarding/photos" : "/onboarding/selfie";
+    case "blocked_age":
+      return "/blocked";
+    case "questions":
+      return "/onboarding/questions";
+    case "dating":
+      return "/me";
+    default: // waiting, matched, on_cooldown
+      return "/match";
+  }
+}
+
+/** Accepts only our own pages, so a crafted link can't send people to another site. */
+export function safeNext(raw: string | null | undefined): string | null {
+  if (!raw?.startsWith("/")) return null;
+  try {
+    const url = new URL(raw, "http://app.invalid");
+    if (url.origin !== "http://app.invalid") return null;
+    if (url.pathname !== RESET_PATH && (url.pathname === "/start" || !isProtected(url.pathname))) return null;
+    return url.pathname + url.search;
+  } catch {
+    return null;
+  }
+}
+
+/** Goes to the page they asked for, unless they still have sign-up steps to finish. */
+export function destination(step: string, wanted?: string | null): string {
+  const next = safeNext(wanted);
+  return next && (next === RESET_PATH || step === "/match" || step === "/me") ? next : step;
+}

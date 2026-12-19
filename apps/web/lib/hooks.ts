@@ -3,6 +3,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
+import { destination } from "./auth/next-step";
+import { CACHE_KEY, storage } from "./cache";
 import { api, type Me, type Vibe } from "./fetcher";
 import { supabaseBrowser } from "./supabase/client";
 
@@ -28,17 +30,17 @@ export const useCities = () =>
     }),
   );
 
-/** Refetches my state, then goes wherever the server says is next. */
+/** Refetches my state, then goes to the page they asked for, or the step they are on. */
 export function useGoNext() {
   const client = useQueryClient();
   const router = useRouter();
-  return async () => {
+  return async (wanted?: string | null) => {
     const me = await client.fetchQuery({
       queryKey: ["me"],
       queryFn: () => api<Me>("/api/me"),
       staleTime: 0,
     });
-    router.replace(me.next);
+    router.replace(destination(me.next, wanted));
   };
 }
 
@@ -56,11 +58,13 @@ export function useStep(...allowed: string[]) {
 
 export function useSignOut() {
   const client = useQueryClient();
-  const router = useRouter();
   return async () => {
     await supabaseBrowser().auth.signOut();
-    client.clear(); // the cache is saved on this device
-    router.replace("/");
+    client.clear();
+    storage.removeItem(CACHE_KEY); // the saver runs about a second later, so remove it now
+    // A full load also drops screens and form values Next.js keeps in memory.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full load
+    window.location.assign("/");
   };
 }
 

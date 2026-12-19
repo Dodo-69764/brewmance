@@ -5,9 +5,9 @@ Judges should experience **the AI part themselves**: answer the quirky questions
 
 ## Judge pass
 1. The landing page has an **"I have a judge pass"** button → `/judge`.
-2. The judge enters a code (seeded: `CUPID-JUDGE-2026`, **change it before the demo**).
+2. The judge enters a code (seeded: `CUPID-JUDGE-2026`, **change it before the demo**), the short basics (name, date of birth, gender, looking for, age range, city) and ticks the 18+ and Terms box.
 3. The server checks `judge_passes` (`uses_left > 0`, not expired), signs the judge in with **Supabase anonymous sign-in**, and creates their profile with `is_judge = true`, both badges granted, and `status = 'questions'`.
-4. The judge fills in the short basics (name, age, gender, looking for, city), then goes straight to the **quirky questions**.
+4. The judge goes straight to the **quirky questions**.
 5. Their vibe profile is shown ("how Brewmance sees you"), then matching runs. **Judges are matched only with demo profiles.**
 6. Demo profiles **auto-accept** and **auto-confirm bookings**, so the judge can walk the whole flow: match card → accept → café booking → voucher.
 7. A judge can tap **"Try again"** to reset their answers and get a different match (deletes their personality and their open match; demo profiles go back to `waiting`).

@@ -12,5 +12,6 @@ Set `NEXT_PUBLIC_GOOGLE_AUTH=true` once Google sign-in is configured in Supabase
 ## Checks
 - `npx tsc --noEmit` and `npm run lint`
 - With the app running: `node --env-file=.env.local ../../scripts/e2e_web.mjs`. It uses the real database and ML service with temporary accounts, then deletes them.
+- Sign-in in a real browser: `node --env-file=.env.local ../../scripts/e2e_auth.mjs` (needs Chrome and `npm i --no-save playwright-core`).
 
 After a schema change, run `node --env-file=.env.local ../../scripts/gen_types.mjs`.

@@ -5,7 +5,9 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 
 | Method | Path | Does | Notes |
 |---|---|---|---|
-| POST | `/api/judge/redeem` | Checks a judge code, signs in anonymously, creates the judge profile (`is_judge`, badges granted) | Decrements `uses_left` |
+| GET | `/auth/callback` | Finishes Google sign-in and reset links, then redirects to the right step | `?next=` accepts only our own pages |
+| GET | `/api/me` | Own profile, photos and the next step | Uses `lib/auth/next-step.ts` |
+| POST | `/api/judge/redeem` | `{code, terms, basics}` → checks a judge code, signs in anonymously, creates the judge profile (`is_judge`, badges granted) | Decrements `uses_left` |
 | POST | `/api/profile` | Creates the profile basics (or the client inserts them directly under RLS) | 18+ enforced by the DB |
 | POST | `/api/photos/register` | After the browser uploads to Storage: calls ML `/v1/faces/embed`, saves the photo row + embedding + signed URL | Refuses photos with 0 or >1 faces |
 | POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored |
@@ -32,7 +34,7 @@ See `05-verification.md` for the request and response bodies.
 Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed (only the Next.js server calls it).
 
 ## Client-only calls
-- Supabase Auth (sign-in, session)
+- Supabase Auth (sign-up, sign-in, reset password, session)
 - Supabase Storage upload to `photos/{uid}/...`
 - Reads of own data under RLS (profile, answers, matches, bookings)
 - Supabase Realtime subscription on `matches` and `bookings`
@@ -43,7 +45,11 @@ Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed 
 | Route | Screen |
 |---|---|
 | `/` | Landing: one-liner, "Get started", "I have a judge pass" |
-| `/auth` | Sign in (Google / email) |
+| `/auth` | Sign up / sign in (Google or email). Shows "You're using a judge pass" to judges |
+| `/auth/forgot` | Ask for a password reset email |
+| `/auth/reset` | Choose a new password |
+| `/start` | Sends signed-in people to their next step |
+| `/terms`, `/privacy` | Draft legal pages |
 | `/judge` | Enter judge pass code |
 | `/onboarding/basics` | Name, DOB, gender, looking for, age range, city dropdown (warning: DOB/gender/city can't be changed later) |
 | `/onboarding/photos` | Upload 2–6 photos, client resize, face check per photo |

@@ -16,7 +16,7 @@ export default function MePage() {
       {data.profile && <ProfileCard profile={data.profile} photos={data.photos} />}
       {vibe.data && <VibeCard vibe={vibe.data} />}
       <div className="mt-auto space-y-3">
-        <LinkButton href={next}>Continue</LinkButton>
+        {next !== "/me" && <LinkButton href={next}>Continue</LinkButton>}
         <Button variant="outline" onClick={signOut}>Sign out</Button>
       </div>
     </Screen>

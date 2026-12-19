@@ -26,6 +26,8 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 apps/web/app/            routes (see docs/07-api.md for the screen list)
 apps/web/app/api/        route handlers
 apps/web/lib/supabase/   client.ts (browser) · server.ts (SSR) · admin.ts (service role, server-only) · types.ts
+apps/web/proxy.ts        session refresh + protected pages (Next.js 16's middleware)
+apps/web/lib/auth/       next-step.ts (the only place that routes people) · sign-in messages
 apps/web/lib/ml.ts       typed client for the ML service
 apps/web/lib/gemma.ts    Gemma calls (JSON + zod + one retry + template fallback)
 apps/web/lib/matching/   run.ts (plumbing) · score.ts (placeholder, swap later)

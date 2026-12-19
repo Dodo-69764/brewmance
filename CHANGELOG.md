@@ -9,10 +9,13 @@ Versions follow [semantic versioning](https://semver.org). See `CONTRIBUTING.md`
 - ML service on a free Hugging Face Space: face matching, age and gender estimates, text embeddings.
 - Database schema, private photo storage and access rules.
 - Face-match calibration, database type generation, deployment and end-to-end test scripts.
+- Sign-in: Google button, sign up/sign in tabs, reset password, a required 18+ and Terms checkbox, clear error messages, and draft Terms and Privacy pages.
+- People return to the page they asked for, or resume at the right sign-up step.
 - Vibe profiles: Gemma turns the answers into a short summary and three talking points, shown on the profile page. The prompt is a placeholder.
 - Branch, version and commit rules, with automatic checks on GitHub.
 
 ### Security
+- Signing out removes saved data and typed passwords from the device. Switching user removes the last person's saved data.
 - Dates of birth and face embeddings are hidden from other users.
 - Photos can't be added or removed after verification.
 

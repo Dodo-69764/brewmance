@@ -17,4 +17,6 @@
 12. **No in-app chat** (just slot picking + icebreakers) — confirm. It's simpler and supports the safety pitch.
 13. After a good date (`dating`), can a user ask for a new match right away?
 14. Real partner cafés for the demo, or keep the placeholders?
-15. How does a user learn about a new match: in-app only (Realtime), or email too?
+15. **Reset emails:** which domain and free SMTP service do we use? The built-in mailer only reaches our own team.
+16. Who reviews the Terms and Privacy drafts before a public launch?
+17. How does a user learn about a new match: in-app only (Realtime), or email too?

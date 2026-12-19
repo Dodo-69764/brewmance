@@ -1,5 +1,6 @@
 import { must, requireUserId, route } from "@/lib/api";
-import { ageFromDob, MIN_PHOTOS } from "@/lib/basics";
+import { nextStep } from "@/lib/auth/next-step";
+import { ageFromDob } from "@/lib/basics";
 import { listPhotos } from "@/lib/photos";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -7,24 +8,14 @@ export const GET = route(async () => {
   const id = await requireUserId();
   const db = supabaseAdmin();
   const profile = must(await db.from("profiles").select("*").eq("id", id).maybeSingle());
-  if (!profile) return Response.json({ profile: null, photos: [], next: "/onboarding/basics" });
+  if (!profile) return Response.json({ profile: null, photos: [], next: nextStep(null, 0) });
 
   const [photos, city] = await Promise.all([
     listPhotos(id),
     db.from("cities").select("name").eq("id", profile.city_id).single().then(must),
   ]);
-  const next =
-    profile.status === "blocked_age"
-      ? "/blocked"
-      : profile.status === "questions"
-        ? "/onboarding/questions"
-        : profile.status !== "onboarding"
-          ? "/match"
-          : photos.length < MIN_PHOTOS
-            ? "/onboarding/photos"
-            : "/onboarding/selfie";
   return Response.json({
-    next,
+    next: nextStep(profile, photos.length),
     photos,
     profile: {
       id,

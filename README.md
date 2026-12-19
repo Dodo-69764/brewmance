@@ -15,7 +15,9 @@ Brewmance gives each user **one match at a time**. Matches come from AI-read per
 | Area | Status |
 |---|---|
 | Product decisions, architecture, DB schema | ✅ Decided (see `docs/`) |
-| Repo scaffold, DB, verification service | 🚧 Building now ("square one") |
+| Repo scaffold, DB, verification service | ✅ Built |
+| Sign-in, AI vibe profiles | ✅ Built (placeholder prompt and questions) |
+| Matching flow, café booking, feedback | 🚧 Next |
 | Matching algorithm + quirky questions | ⏳ Next work day. These set the app apart, so they get a full day of their own |
 | CNIC appeal, real payments, liveness | 🗺️ Roadmap (not in the 72-hour build) |
 
@@ -54,11 +56,12 @@ brewmance/
 │   ├── 09-demo-and-judges.md  # Demo profiles and judge pass
 │   ├── 10-build-plan.md       # Tonight's tasks, team split, proof-of-start video
 │   ├── 11-open-questions.md   # To settle in the algorithm/questions session
+│   ├── 12-auth.md             # Sign-in, routing and dashboard settings
 │   └── diagrams.html          # Every diagram rendered in one page (open in a browser)
 ├── supabase/
-│   └── migrations/0001_init.sql
-├── apps/web/                  # Next.js app (to be scaffolded)
-├── services/ml/               # FastAPI ML service for the HF Space (to be scaffolded)
+│   └── migrations/            # 0001_init.sql, then follow-ups
+├── apps/web/                  # Next.js app
+├── services/ml/               # FastAPI ML service for the HF Space
 └── scripts/                   # Seeding and calibration scripts
 ```
 
@@ -70,7 +73,8 @@ brewmance/
 2. **Supabase:** create a free project. Copy the project URL, the anon key and the service-role key.
 3. **Google AI Studio:** create an API key and check which Gemma 4 models and rate limits your key has.
 4. **Hugging Face:** create an account. Accept the **EmbeddingGemma** licence on its model page. Create a read token, a write token and a new **Gradio Space** called `brewmance-ml` on free ZeroGPU.
-5. **Vercel:** sign in with GitHub. Import the repo later, once `apps/web` exists.
-6. Copy `.env.example` to `.env.local` (web) and fill in the values. **Never commit real keys.**
+5. **Google sign-in:** in Google Cloud, set up Google Auth Platform (External), create a **Web application** client with the redirect URI `https://<project>.supabase.co/auth/v1/callback`, and paste its ID and secret into Supabase. All settings are in `docs/12-auth.md`.
+6. **Vercel:** sign in with GitHub. Import the repo later, once `apps/web` exists.
+7. Copy `.env.example` to `.env.local` (web) and fill in the values. **Never commit real keys.**
 
 Then open Claude Code in this folder and paste the prompt from `PROMPT_FOR_CLAUDE_CODE.md`.

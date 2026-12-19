@@ -4,12 +4,15 @@ import { useState } from "react";
 import { basicsSchema, type Basics } from "@/lib/basics";
 import { message } from "@/lib/fetcher";
 import { useCities } from "@/lib/hooks";
+import { TermsCheckbox } from "./terms-checkbox";
 import { Alert, Button, control, Field } from "./ui";
 
 /** Shared by normal sign-up and the judge pass. */
-export function BasicsForm({ submitLabel, onSubmit, children }: {
+export function BasicsForm({ submitLabel, onSubmit, askTerms, children }: {
   submitLabel: string;
   onSubmit: (basics: Basics, form: FormData) => Promise<void>;
+  /** Judges and Google sign-ups haven't ticked the box on the sign-up form. */
+  askTerms: boolean;
   children?: React.ReactNode;
 }) {
   const cities = useCities();
@@ -22,6 +25,10 @@ export function BasicsForm({ submitLabel, onSubmit, children }: {
     const form = new FormData(e.currentTarget);
     const parsed = basicsSchema.safeParse(Object.fromEntries(form));
     setFailure("");
+    if (askTerms && !form.get("terms")) {
+      setFailure("Please confirm that you're 18 or older and agree to the Terms.");
+      return;
+    }
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const i of parsed.error.issues) next[String(i.path[0])] ??= i.message;
@@ -77,6 +84,7 @@ export function BasicsForm({ submitLabel, onSubmit, children }: {
       <p className="rounded-xl bg-oat/50 px-4 py-3 text-sm">
         Check these carefully. Your date of birth, gender, who you&apos;re looking for and city can&apos;t be changed later.
       </p>
+      {askTerms && <TermsCheckbox />}
       {failure && <Alert>{failure}</Alert>}
       <Button type="submit" disabled={busy}>{busy ? "Saving…" : submitLabel}</Button>
     </form>

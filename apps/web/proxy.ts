@@ -1,9 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
+import { isProtected } from "@/lib/auth/next-step";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED = ["/start", "/onboarding", "/match", "/booking", "/me", "/date", "/blocked"];
-
-/** Refreshes the session cookie and sends signed-out visitors to /auth. */
+/** Refreshes the session cookie and sends signed-out visitors to /auth?next=<path>. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
@@ -22,9 +21,11 @@ export async function proxy(request: NextRequest) {
     },
   );
   const { data } = await supabase.auth.getClaims();
-  const { pathname } = request.nextUrl;
-  if (!data?.claims && PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
-    const redirect = NextResponse.redirect(new URL("/auth", request.url));
+  const { pathname, search } = request.nextUrl;
+  if (!data?.claims && isProtected(pathname)) {
+    const url = new URL("/auth", request.url);
+    if (pathname !== "/start") url.searchParams.set("next", pathname + search);
+    const redirect = NextResponse.redirect(url);
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
   }

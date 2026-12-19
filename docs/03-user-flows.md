@@ -135,3 +135,31 @@ flowchart LR
     POOL -- No --> WAIT["User joins waiting pool"]
     NOTE["No timers or cron.<br/>Each new arrival searches the pool,<br/>so people waiting get picked up<br/>when someone who fits shows up."]
 ```
+
+## 6. Sign-in & routing
+
+```mermaid
+flowchart TD
+    V([Opens a page]) --> P{"proxy.ts:<br/>signed in?"}
+    P -- "No, protected page" --> A["/auth?next=page"]
+    P -- "Yes, or public page" --> PAGE["Shows the page"]
+    A --> G["Continue with Google"]
+    A --> E["Email + password"]
+    A --> J["Judge pass /judge"]
+    A --> F["Forgot password?"]
+    G --> GO["Google account screen"] --> CB["/auth/callback"]
+    GO -- "Cancelled" --> A
+    F --> M["Reset email"] --> CB
+    CB -- "Reset link" --> R["/auth/reset"] --> NS
+    CB --> NS{{"next-step.ts"}}
+    E --> NS
+    J --> RD["/api/judge/redeem<br/>anonymous sign-in"] --> NS
+    NS -- "no profile" --> S1["/onboarding/basics"]
+    NS -- "onboarding" --> S2["/onboarding/photos or selfie"]
+    NS -- "blocked_age" --> S3["/blocked"]
+    NS -- "questions" --> S4["/onboarding/questions"]
+    NS -- "waiting, matched, on_cooldown" --> S5["/match"]
+    NS -- "dating" --> S6["/me"]
+```
+
+After sign-up is finished, `?next=` takes people back to the page they first asked for. See `12-auth.md`.

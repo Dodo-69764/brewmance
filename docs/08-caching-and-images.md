@@ -24,6 +24,7 @@ A fresh signed URL has a new token every time, so the browser treats it as a new
 - Long-lived queries (`staleTime: Infinity`): `['me']`, `['personality']`, `['match','current']`, `['cities']`, `['questions']`.
 - **Invalidate on events, not timers.** Match accepted/rejected, booking confirmed and Realtime messages invalidate `['match','current']` / `['booking']`.
 - Realtime: subscribe to `matches` and `bookings` rows for the current user and call `queryClient.invalidateQueries` on change.
+- **Sign-out clears the cache** in memory and in `localStorage`. The cache is also dropped when a different person signs in (see `12-auth.md`).
 - Wrap `localStorage` access in try/catch (private mode can throw).
 
 ## Server-side "never twice"

@@ -43,7 +43,7 @@
     end
 
     subgraph Supabase[&quot;Supabase (free)&quot;]
-        AUTH[&quot;Auth&quot;]
+        AUTH[&quot;Auth&lt;br/&gt;Google · email · judge pass&quot;]
         DB[(&quot;Postgres + pgvector&quot;)]
         ST[(&quot;Storage&lt;br/&gt;private &#x27;photos&#x27; bucket&quot;)]
     end
@@ -52,10 +52,12 @@
         ML[&quot;FastAPI ML service&lt;br/&gt;buffalo_sc face embed&lt;br/&gt;genderage age/gender&lt;br/&gt;EmbeddingGemma text embed&quot;]
     end
 
+    GOOGLE[&quot;Google OAuth&quot;]
     GEMMA[&quot;Gemini API&lt;br/&gt;Gemma 4 (AI Studio key)&quot;]
     BDC[&quot;BigDataCloud&lt;br/&gt;reverse geocode (client)&quot;]
 
     UI --&gt; AUTH
+    AUTH --&gt; GOOGLE
     UI -- &quot;read own data (RLS)&quot; --&gt; DB
     RESIZE -- &quot;upload&quot; --&gt; ST
     GEO --&gt; BDC
@@ -176,7 +178,29 @@
     POOL -- No --&gt; WAIT[&quot;User joins waiting pool&quot;]
     NOTE[&quot;No timers or cron.&lt;br/&gt;Each new arrival searches the pool,&lt;br/&gt;so people waiting get picked up&lt;br/&gt;when someone who fits shows up.&quot;]
 </pre></section>
-<section class="card"><div class="eyebrow">04 · Database (Supabase Postgres + pgvector)</div><h2>ER diagram</h2><pre class="mermaid" id="d8">erDiagram
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>6. Sign-in &amp; routing</h2><pre class="mermaid" id="d8">flowchart TD
+    V([Opens a page]) --&gt; P{&quot;proxy.ts:&lt;br/&gt;signed in?&quot;}
+    P -- &quot;No, protected page&quot; --&gt; A[&quot;/auth?next=page&quot;]
+    P -- &quot;Yes, or public page&quot; --&gt; PAGE[&quot;Shows the page&quot;]
+    A --&gt; G[&quot;Continue with Google&quot;]
+    A --&gt; E[&quot;Email + password&quot;]
+    A --&gt; J[&quot;Judge pass /judge&quot;]
+    A --&gt; F[&quot;Forgot password?&quot;]
+    G --&gt; GO[&quot;Google account screen&quot;] --&gt; CB[&quot;/auth/callback&quot;]
+    GO -- &quot;Cancelled&quot; --&gt; A
+    F --&gt; M[&quot;Reset email&quot;] --&gt; CB
+    CB -- &quot;Reset link&quot; --&gt; R[&quot;/auth/reset&quot;] --&gt; NS
+    CB --&gt; NS{{&quot;next-step.ts&quot;}}
+    E --&gt; NS
+    J --&gt; RD[&quot;/api/judge/redeem&lt;br/&gt;anonymous sign-in&quot;] --&gt; NS
+    NS -- &quot;no profile&quot; --&gt; S1[&quot;/onboarding/basics&quot;]
+    NS -- &quot;onboarding&quot; --&gt; S2[&quot;/onboarding/photos or selfie&quot;]
+    NS -- &quot;blocked_age&quot; --&gt; S3[&quot;/blocked&quot;]
+    NS -- &quot;questions&quot; --&gt; S4[&quot;/onboarding/questions&quot;]
+    NS -- &quot;waiting, matched, on_cooldown&quot; --&gt; S5[&quot;/match&quot;]
+    NS -- &quot;dating&quot; --&gt; S6[&quot;/me&quot;]
+</pre></section>
+<section class="card"><div class="eyebrow">04 · Database (Supabase Postgres + pgvector)</div><h2>ER diagram</h2><pre class="mermaid" id="d9">erDiagram
     AUTH_USERS ||--|| PROFILES : &quot;id&quot;
     CITIES ||--o{ PROFILES : &quot;city_id&quot;
     CITIES ||--o{ CAFES : &quot;city_id&quot;

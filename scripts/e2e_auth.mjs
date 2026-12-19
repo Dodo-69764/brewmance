@@ -1,0 +1,251 @@
+// Browser test of sign-in, routing, password reset and cache clearing.
+// Uses the real Supabase project and deletes the accounts it creates.
+// Needs the app on :3000, Chrome, and playwright-core (npm i --no-save playwright-core).
+// Usage (from apps/web): node --env-file=.env.local ../../scripts/e2e_auth.mjs [screenshot-folder]
+import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+
+const require = createRequire(join(process.cwd(), "package.json"));
+const { createClient } = require("@supabase/supabase-js");
+const { chromium } = createRequire(join(process.env.PLAYWRIGHT_FROM ?? process.cwd(), "package.json"))("playwright-core");
+
+const APP = process.env.APP_URL ?? "http://localhost:3000";
+const shots = process.argv[2];
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const pass = () => randomBytes(12).toString("hex");
+const created = new Set();
+const judgePass = (await admin.from("judge_passes").select("*").limit(1).single()).data;
+const basics = { display_name: "E2E Auth", claimed_dob: "1990-01-01", gender: "female", seeking: "male", pref_age_min: 25, pref_age_max: 60, city_id: 1 };
+
+async function account(profile, meta = { terms_accepted_at: "test" }) {
+  const creds = { email: `e2e-${randomUUID()}@example.com`, password: pass() };
+  const { data, error } = await admin.auth.admin.createUser({ ...creds, email_confirm: true, user_metadata: meta });
+  assert.ifError(error);
+  created.add(data.user.id);
+  if (profile) assert.ifError((await admin.from("profiles").insert({ ...basics, ...profile, id: data.user.id })).error);
+  return { ...creds, id: data.user.id };
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+const problems = [];
+let shot = 0;
+async function open() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: APP });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  page.on("pageerror", (e) => problems.push(e.message.slice(0, 200)));
+  return { context, page };
+}
+const snap = async (page, name) => shots && page.screenshot({ path: join(shots, `${++shot}-${name}.png`), fullPage: true });
+const at = (page, path) => page.waitForURL((u) => u.pathname === path);
+async function signIn(page, { email, password }, from = "/auth") {
+  await page.goto(from);
+  await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.locator("form button[type=submit]").click();
+}
+async function step(name, fn) {
+  const t = Date.now();
+  const { context, page } = await open();
+  try {
+    await fn(page, context);
+    console.log(`ok  ${name} (${((Date.now() - t) / 1000).toFixed(1)}s)`);
+  } catch (e) {
+    await snap(page, "failure");
+    throw new Error(`${name}: ${e.message}`);
+  } finally {
+    await context.close();
+  }
+}
+
+try {
+  await step("signed-out visitors go to /auth with the page they wanted", async (page) => {
+    for (const p of ["/onboarding/basics", "/match", "/booking", "/me", "/date/feedback", "/blocked"]) {
+      await page.goto(p);
+      const u = new URL(page.url());
+      assert.equal(u.pathname + u.search, `/auth?next=${encodeURIComponent(p)}`);
+    }
+    for (const p of ["/", "/terms", "/privacy", "/judge", "/auth/forgot"]) {
+      await page.goto(p);
+      assert.equal(new URL(page.url()).pathname, p);
+      await page.locator("h1:visible").waitFor();
+      await snap(page, p.replace(/\W+/g, "-"));
+    }
+  });
+
+  const email = `e2e-${randomUUID()}@example.com`;
+  await step("email sign-up needs the checkbox, then starts at basics", async (page) => {
+    await page.goto("/auth");
+    await page.getByLabel("Email").fill(email);
+    const box = page.getByLabel("Password", { exact: true });
+    await box.fill("short");
+    await page.getByRole("button", { name: "Show password" }).click();
+    assert.equal(await box.getAttribute("type"), "text");
+    await page.getByRole("button", { name: "Create account" }).click();
+    assert.equal(await box.evaluate((i) => i.validity.valid), false, "8 characters");
+    await box.evaluate((i) => (i.value = ""));
+    await box.fill(pass());
+    await page.getByRole("button", { name: "Create account" }).click();
+    assert.equal(await page.locator("[name=terms]").evaluate((i) => i.validity.valid), false, "checkbox required");
+    await snap(page, "sign-up");
+    await page.locator("[name=terms]:visible").check();
+    await page.getByRole("button", { name: "Create account" }).click();
+    await at(page, "/onboarding/basics");
+    const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
+    const user = data.users.find((u) => u.email === email);
+    created.add(user.id);
+    assert.ok(user.user_metadata.terms_accepted_at);
+    await page.getByLabel("First name").waitFor();
+    assert.deepEqual(await page.locator("input[name=password]").evaluateAll((l) => l.map((i) => i.value).filter(Boolean)), [], "password cleared");
+    assert.equal(await page.locator("[name=terms]:visible").count(), 0, "not asked twice");
+  });
+
+  await step("friendly errors", async (page) => {
+    await page.goto("/auth");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(pass());
+    await page.locator("[name=terms]:visible").check();
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByText("You already have an account").waitFor();
+    await signIn(page, { email, password: "wrong-password" });
+    await page.getByText("That email and password don't match").waitFor();
+    await snap(page, "wrong-password");
+    await page.route("**/auth/v1/token**", (r) => r.fulfill({ status: 429, json: { code: "over_request_rate_limit", message: "x" } }));
+    await page.locator("form button[type=submit]").click();
+    await page.getByText("Too many tries").waitFor();
+    await page.goto("/auth/callback?error=access_denied");
+    await page.getByText("Google sign-in was cancelled").waitFor();
+    await page.goto("/auth/callback?code=bad");
+    await page.getByText("We couldn't sign you in").waitFor();
+    await page.goto("/auth/callback?code=bad&next=/auth/reset");
+    await page.getByText("That reset link has expired").waitFor();
+  });
+
+  const steps = { onboarding: "/onboarding/photos", blocked_age: "/blocked", questions: "/onboarding/questions", waiting: "/match", matched: "/match", on_cooldown: "/match", dating: "/me" };
+  for (const [status, path] of Object.entries(steps))
+    await step(`${status} resumes at ${path}`, async (page) => {
+      const user = await account({ status });
+      await signIn(page, user);
+      await at(page, path);
+      await page.locator("h1:visible").waitFor();
+      await page.waitForTimeout(700);
+      assert.equal(new URL(page.url()).pathname, path, "stays there");
+      if (status === "onboarding") {
+        const photo = (position) => ({ user_id: user.id, position, path_display: "x", path_thumb: "x", signed_url: "http://localhost/x", signed_url_expires_at: "2099-01-01" });
+        assert.ifError((await admin.from("photos").insert([photo(1), photo(2)])).error);
+        await page.goto("/auth/callback?code=none"); // unrelated error must not sign them out
+        await page.goto("/start");
+        await at(page, "/onboarding/selfie");
+      }
+    });
+
+  await step("?next= is honoured only for our own pages and finished sign-ups", async (page, context) => {
+    const done = await account({ status: "waiting" });
+    await signIn(page, done, "/auth?next=/me");
+    await at(page, "/me");
+    for (const bad of ["https://example.com", "//example.com", "/\\example.com", "/api/me"]) {
+      await context.clearCookies();
+      await signIn(page, done, `/auth?next=${encodeURIComponent(bad)}`);
+      await at(page, "/match");
+      assert.equal(new URL(page.url()).origin, APP);
+    }
+    await context.clearCookies();
+    await signIn(page, await account({ status: "questions" }), "/auth?next=/match");
+    await at(page, "/onboarding/questions");
+  });
+
+  await step("sign-out clears this device, and so does switching user", async (page, context) => {
+    const a = await account({ status: "waiting", display_name: "Firstperson" });
+    const b = await account({ status: "waiting", display_name: "Secondperson" });
+    const saved = () => page.evaluate(() => JSON.stringify({ ...localStorage }));
+    await signIn(page, a, "/auth?next=/me");
+    await page.getByText("Firstperson").waitFor();
+    await page.waitForTimeout(1500);
+    assert.match(await saved(), /Firstperson/, "cache is saved");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await at(page, "/");
+    assert.doesNotMatch(await saved(), /Firstperson/, "cleared at once");
+    await page.waitForTimeout(1500);
+    assert.doesNotMatch(await saved(), /Firstperson/, "and stays cleared");
+    assert.doesNotMatch(await page.content(), /Firstperson/, "gone from the page too");
+    await page.goto("/me");
+    await at(page, "/auth");
+    await signIn(page, a, "/auth?next=/me");
+    await page.getByText("Firstperson").waitFor();
+    await page.waitForTimeout(1500);
+    await context.clearCookies(); // session ended without signing out
+    await signIn(page, b, "/auth?next=/me");
+    await page.getByText("Secondperson").waitFor();
+    await page.waitForTimeout(1500);
+    assert.doesNotMatch(await saved(), /Firstperson/);
+  });
+
+  await step("reset password", async (page, context) => {
+    const user = await account({ status: "waiting" });
+    await page.goto("/auth/reset");
+    await page.getByText("This link has expired").waitFor();
+    const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email: user.email });
+    assert.ifError(error);
+    await page.goto(`/auth/callback?token_hash=${data.properties.hashed_token}&next=/auth/reset`);
+    await at(page, "/auth/reset");
+    await page.getByLabel("New password").waitFor();
+    await snap(page, "reset");
+    const password = pass();
+    await page.getByLabel("New password").fill(password);
+    await page.getByRole("button", { name: "Save password" }).click();
+    await at(page, "/match");
+    await context.clearCookies();
+    await signIn(page, user);
+    await page.getByText("don't match").waitFor();
+    await signIn(page, { ...user, password });
+    await at(page, "/match");
+  });
+
+  await step("someone new from Google must accept the Terms", async (page) => {
+    await signIn(page, await account(null, {}));
+    await at(page, "/onboarding/basics");
+    await page.getByLabel("First name").fill("Googler");
+    await page.getByLabel("Date of birth").fill("1990-01-01");
+    await page.getByLabel("I am a").selectOption("male");
+    await page.getByLabel("Looking for").selectOption("female");
+    await page.getByLabel("City").selectOption({ label: "Lahore" });
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByText("Please confirm that you're 18").waitFor();
+    await snap(page, "basics-terms");
+    await page.locator("[name=terms]:visible").check();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await at(page, "/onboarding/photos");
+  });
+
+  await step("judge pass, then /auth explains it", async (page) => {
+    await page.goto("/judge");
+    await page.getByLabel("Pass code").fill(judgePass.code);
+    await page.getByLabel("First name").fill("Judge");
+    await page.getByLabel("Date of birth").fill("1985-01-01");
+    await page.getByLabel("I am a").selectOption("female");
+    await page.getByLabel("Looking for").selectOption("male");
+    await page.getByLabel("City").selectOption({ label: "Karachi" });
+    await page.locator("[name=terms]:visible").check();
+    await page.getByRole("button", { name: "Start tasting" }).click();
+    await at(page, "/onboarding/questions");
+    created.add(await page.evaluate(() => fetch("/api/me").then((r) => r.json()).then((m) => m.profile.id)));
+    await page.goto("/auth");
+    await page.getByText("You're using a judge pass").waitFor();
+    await snap(page, "judge-notice");
+    await page.goto("/auth/reset");
+    await page.getByText("This link has expired").waitFor();
+    await page.goto("/auth");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await at(page, "/");
+  });
+  assert.deepEqual(problems, [], "no page errors");
+  console.log("ALL PASSED");
+} finally {
+  await browser.close();
+  for (const id of created) await admin.auth.admin.deleteUser(id);
+  await admin.from("judge_passes").update({ uses_left: judgePass.uses_left }).eq("code", judgePass.code);
+  console.log(`cleaned up ${created.size} test accounts`);
+}

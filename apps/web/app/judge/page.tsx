@@ -12,9 +12,10 @@ export default function Judge() {
   return (
     <Screen title="Welcome, judge" intro="Enter your pass code and a few basics. You'll skip the photos and selfie.">
       <BasicsForm
+        askTerms
         submitLabel="Start tasting"
         onSubmit={async (basics, form) => {
-          await api("/api/judge/redeem", { body: { code: form.get("code"), basics } });
+          await api("/api/judge/redeem", { body: { code: form.get("code"), terms: true, basics } });
           client.clear();
           await goNext();
         }}

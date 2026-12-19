@@ -16,7 +16,7 @@ flowchart LR
     end
 
     subgraph Supabase["Supabase (free)"]
-        AUTH["Auth"]
+        AUTH["Auth<br/>Google · email · judge pass"]
         DB[("Postgres + pgvector")]
         ST[("Storage<br/>private 'photos' bucket")]
     end
@@ -25,10 +25,12 @@ flowchart LR
         ML["FastAPI ML service<br/>buffalo_sc face embed<br/>genderage age/gender<br/>EmbeddingGemma text embed"]
     end
 
+    GOOGLE["Google OAuth"]
     GEMMA["Gemini API<br/>Gemma 4 (AI Studio key)"]
     BDC["BigDataCloud<br/>reverse geocode (client)"]
 
     UI --> AUTH
+    AUTH --> GOOGLE
     UI -- "read own data (RLS)" --> DB
     RESIZE -- "upload" --> ST
     GEO --> BDC
@@ -39,6 +41,9 @@ flowchart LR
     API -- "X-Service-Key" --> ML
     API --> GEMMA
 ```
+
+## Sign-in
+Supabase Auth handles Google, email + password and anonymous judge sessions. Sessions live in cookies through `@supabase/ssr`. `proxy.ts` refreshes them and protects signed-in pages, and `lib/auth/next-step.ts` decides where each person resumes. Details and dashboard settings: `12-auth.md`.
 
 ## Who does what
 
@@ -67,6 +72,8 @@ flowchart LR
 | `GEMINI_API_KEY`, `GEMMA_MODEL` | Vercel (server only) | Server only |
 | `ML_SERVICE_URL`, `ML_SERVICE_KEY` | Vercel (server only) | Server only |
 | `ML_SERVICE_KEY`, `HF_TOKEN` | HF Space secrets | ML service |
+| `NEXT_PUBLIC_GOOGLE_AUTH` | Vercel + `.env.local` | Browser. Shows the Google button |
+| Google OAuth client secret | Supabase dashboard **only** | Supabase Auth |
 
 ## Model choices
 | Job | Model | Size / output |

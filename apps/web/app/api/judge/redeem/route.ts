@@ -4,7 +4,11 @@ import { basicsSchema } from "@/lib/basics";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 
-const body = z.object({ code: z.string().trim().min(1, "Enter your pass code").max(60), basics: basicsSchema });
+const body = z.object({
+  terms: z.literal(true, "Please agree to the Terms first"),
+  code: z.string().trim().min(1, "Enter your pass code").max(60),
+  basics: basicsSchema,
+});
 
 export const POST = route(async (req: Request) => {
   const { code, basics } = await readBody(req, body);
@@ -16,7 +20,9 @@ export const POST = route(async (req: Request) => {
   if (!must(await db.rpc("redeem_judge_pass", { p_code: code })))
     throw new ApiError(403, "That pass code isn't valid");
 
-  const { data, error } = await (await supabaseServer()).auth.signInAnonymously();
+  const { data, error } = await (await supabaseServer()).auth.signInAnonymously({
+    options: { data: { terms_accepted_at: new Date().toISOString() } },
+  });
   if (error || !data.user) throw new Error(`Anonymous sign-in failed: ${error?.message}`);
 
   // The database needs the basics to create a profile, so they come with the code.

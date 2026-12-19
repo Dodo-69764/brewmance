@@ -68,7 +68,7 @@ try {
     assert.equal((await call("/api/me")).status, 401);
     const r = await call("/match");
     assert.equal(r.status, 307);
-    assert.match(r.location, /\/auth$/);
+    assert.match(r.location, /\/auth\?next=%2Fmatch$/);
     assert.equal((await call("/")).status, 200);
   });
   await step("sign up", async () => {
@@ -163,8 +163,9 @@ try {
 
   const judge = session();
   await step("judge pass", async () => {
-    assert.equal((await judge.call("/api/judge/redeem", { code: "NOPE", basics })).status, 403);
-    const r = await judge.call("/api/judge/redeem", { code: judgePass.code.toLowerCase(), basics });
+    assert.equal((await judge.call("/api/judge/redeem", { code: "NOPE", terms: true, basics })).status, 403);
+    assert.equal((await judge.call("/api/judge/redeem", { code: judgePass.code, basics })).status, 400, "terms needed");
+    const r = await judge.call("/api/judge/redeem", { code: judgePass.code.toLowerCase(), terms: true, basics });
     assert.equal(r.status, 200, JSON.stringify(r.json));
     const me = (await judge.call("/api/me")).json;
     created.push(me.profile.id);
