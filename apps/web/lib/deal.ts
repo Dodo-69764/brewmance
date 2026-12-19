@@ -1,4 +1,4 @@
-import { dealOf, type Item, type Jar, type Note, optionsOf, type Question, SCALES, SCENES, SHOWN_ITEMS, validHand, withDeal } from "./answers";
+import { dealOf, type FlagCard, type Jar, type Note, optionsOf, type Question, SCALES, SCENES, SHOWN_ITEMS, validHand, withDeal } from "./answers";
 import { storage } from "./cache";
 import type { Json } from "./supabase/types";
 
@@ -51,7 +51,12 @@ export function deal(q: Question): string[] {
     case "pick_one":
       return draw("dates", optionsOf(q, "pick_one").asks, 1);
     case "flags":
-      return draw("flags", ids(q.options as Item[]), q.max_picks ?? 6);
+    {
+      // Six different traits, then one card from each, so friends see different cards that ask the same things.
+      const cards = q.options as FlagCard[];
+      const traits = draw("flag-traits", [...new Set(cards.map((c) => c.trait))], q.max_picks ?? 6);
+      return traits.flatMap((t) => draw(`flag-${t}`, ids(cards.filter((c) => c.trait === t)), 1));
+    }
     case "coins": {
       const jars = q.options as Jar[];
       return shuffle([...new Set(jars.map((j) => j.kind))].flatMap((kind) => draw(`jar-${kind}`, ids(jars.filter((j) => j.kind === kind)), 1)));

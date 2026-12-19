@@ -13,6 +13,8 @@ export type Stage = Item & { hint: string };
 /** One thing a partner could do. `tags` are for the matching algorithm. */
 export type Jar = Item & { kind: string; tags: string[] };
 export type Flag = "red" | "green";
+/** A red-or-green card. Every card in a trait gives the AI the same kind of signal (supabase/questions/flags.txt). */
+export type FlagCard = Item & { trait: string };
 /** What question_bank holds for each kind: far more than one person sees (docs/14). */
 type Pools = { briefcase: { asks: string[]; items: Item[]; scenes: Scene[] }; pick_one: { asks: string[]; choices: Option[] }; tabs: Tab[] };
 /** What they did with a notification: "open", "snooze", "dismiss" or a reply's id. */
@@ -28,6 +30,9 @@ export const PER_DROP = 10;
 /** Tabs we never send to an AI model: a match reads what it writes, and it can give away someone's politics. */
 const PRIVATE_TABS = ["political"];
 export const DRAIN = ["Hardly at all", "Slowly", "Steadily", "Quickly", "Almost at once"];
+/** How long they need to recharge, saved in hours so matching can compare it. */
+export const RECHARGE = [[3, "Watching a movie"], [8, "A good night's sleep"], [48, "A short drive or small trip"], [168, "A proper getaway"]] as const;
+export const hoursWords = (h: number) => (h < 24 ? `about ${h} hours` : h < 168 ? `about ${h / 24} days` : "about a week");
 
 /** The two sides of each scale in the phone game. */
 export const SCALES = [
@@ -90,8 +95,11 @@ export function validHand(q: Question, deal: string[]): boolean {
       return optionsOf(mine, "pick_one").asks.length === 1;
     case "tabs":
       return optionsOf(mine, "tabs").every((t) => t.asks.length === 1);
-    case "flags":
-      return (mine.options as Option[]).length === q.max_picks;
+    case "flags": {
+      // One card from each of six different traits.
+      const cards = mine.options as FlagCard[];
+      return cards.length === q.max_picks && new Set(cards.map((c) => c.trait)).size === cards.length;
+    }
     case "coins": {
       const jars = mine.options as Jar[];
       return jars.length === q.max_picks && new Set(jars.map((j) => j.kind)).size === jars.length;
@@ -120,8 +128,9 @@ export const textOf = (value: Json | undefined, key = "text") => {
   return typeof text === "string" ? text : "";
 };
 export const batteryOf = (value?: Json) => {
-  const { capacity, drain } = record(value);
-  return { capacity: typeof capacity === "number" ? capacity : null, drain: typeof drain === "number" ? drain : null };
+  const { capacity, drain, recharge_hours } = record(value);
+  const num = (n?: Json) => (typeof n === "number" ? n : null);
+  return { capacity: num(capacity), drain: num(drain), recharge_hours: num(recharge_hours) };
 };
 
 /** `growth` runs from 0 (a bean) to 100 (full harvest). Null until they've touched it. */
@@ -214,19 +223,24 @@ export function cleanAnswer(full: Question, value: Json | undefined): CleanAnswe
       return { ...base, value: filled.map((t) => [t.id, t.hint, t.text]), labels: filled.filter((t) => !PRIVATE_TABS.includes(t.id)).map((t) => `${t.hint}: ${t.text}`) };
     }
     case "battery": {
-      const { capacity, drain } = batteryOf(value);
-      if (capacity === null || !drain || !DRAIN[drain - 1] || !Number.isInteger(capacity) || capacity < 0 || capacity > 100) return null;
+      const { capacity, drain, recharge_hours } = batteryOf(value);
+      const recharge = RECHARGE.find(([h]) => h === recharge_hours);
+      if (capacity === null || !drain || !DRAIN[drain - 1] || !recharge || !Number.isInteger(capacity) || capacity < 0 || capacity > 100) return null;
       return {
         ...base,
-        value: [capacity, drain],
-        labels: [`Battery size: ${capacity} out of 100`, `Drains around people: ${DRAIN[drain - 1].toLowerCase()} (${drain} out of 5, 5 is fastest)`],
+        value: [capacity, drain, recharge[0]],
+        labels: [
+          `Battery size: ${capacity} out of 100`,
+          `Drains around people: ${DRAIN[drain - 1].toLowerCase()} (${drain} out of 5, 5 is fastest)`,
+          `Recharges with: ${recharge[1].toLowerCase()} (${hoursWords(recharge[0])})`,
+        ],
       };
     }
     case "flags": {
-      const cards = q.options as Option[];
+      const cards = q.options as FlagCard[];
       const flags = flagsOf(q, value);
       if (cards.some((c) => !flags[c.id])) return null;
-      return { ...base, value: cards.map((c) => [c.id, flags[c.id]]), labels: cards.map((c) => `${c.label}: ${flags[c.id]} flag`) };
+      return { ...base, value: cards.map((c) => [c.id, flags[c.id]]), labels: cards.map((c) => `${c.label} (tests: ${c.trait.replaceAll("_", " ")}): ${flags[c.id]} flag`) };
     }
     case "phone": {
       const notes = q.options as Note[];

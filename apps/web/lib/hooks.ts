@@ -7,7 +7,7 @@ import { canGoBackTo, destination } from "./auth/next-step";
 import { CACHE_KEY, storage } from "./cache";
 import type { Details } from "./details";
 import { api, type Me, type Vibe } from "./fetcher";
-import { socialType } from "./social";
+import { type Battery, socialType } from "./social";
 import { supabaseBrowser } from "./supabase/client";
 
 const noStore = () => () => {};
@@ -99,15 +99,15 @@ export function useSignOut(to = "/") {
 /** My saved vibe profile, or null before the questions are done. Reading it never calls the AI. */
 export const usePersonality = (userId?: string) =>
   useQuery({
-    queryKey: ["personality", userId, 5], // bump when the shape of Vibe changes, because browsers save a copy
+    queryKey: ["personality", userId, 6], // bump when the shape of Vibe changes, because browsers save a copy
     enabled: !!userId,
     staleTime: (q) => (q.state.data?.ready ? Infinity : 0), // an unfinished copy saved by the browser must not stick
     queryFn: async (): Promise<Vibe | null> => {
       const { data, error } = await supabaseBrowser()
         .from("personalities").select("summary, traits, llm_model").eq("user_id", userId!).maybeSingle();
       if (error) throw new Error("We couldn't load your vibe profile.");
-      const traits = (data?.traits ?? {}) as { title?: string; order?: string; talking_points?: string[]; social_energy?: number | null; social_type?: string | null; personality_type?: { chosen: string } | null };
+      const traits = (data?.traits ?? {}) as { title?: string; order?: string; talking_points?: string[]; social_energy?: number | null; social_type?: string | null; personality_type?: { chosen: string } | null; battery?: Battery | null };
       const energy = traits.social_energy ?? null;
-      return data && { ready: data.llm_model !== "template", title: traits.title ?? "", order: traits.order ?? "", summary: data.summary, social_energy: energy, social_type: socialType(traits.social_type, energy), personality_type: traits.personality_type?.chosen ?? null, talking_points: traits.talking_points ?? [] };
+      return data && { ready: data.llm_model !== "template", title: traits.title ?? "", order: traits.order ?? "", summary: data.summary, social_energy: energy, social_type: socialType(traits.social_type, energy), personality_type: traits.personality_type?.chosen ?? null, battery: traits.battery ?? null, talking_points: traits.talking_points ?? [] };
     },
   });

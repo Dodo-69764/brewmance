@@ -3,11 +3,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { CupStop, Guard } from "@/components/guard";
-import { Track, Train } from "@/components/train";
+import { BatteryReadings } from "@/components/battery";
+import { Station, Track, Train } from "@/components/train";
 import { Alert, Button } from "@/components/ui";
 import { type Details, EDUCATION, GOALS, heightLabel, labelOf, LANGUAGES, type MustHave, RELIGIONS } from "@/lib/details";
 import { api, message, type Photo, type PublicProfile, type Vibe } from "@/lib/fetcher";
-import { SOCIAL_TYPES } from "@/lib/social";
+import { socialLabel } from "@/lib/social";
 
 export function Badges({ photo, age, judge }: { photo: boolean; age: boolean; judge?: boolean }) {
   // Judges skip the checks, so don't claim they passed them.
@@ -74,33 +75,22 @@ function BrewingCard() {
 
 const ROUTE = ["Sign-up", "Your vibe", "Your match"];
 
-/** The end of sign-up: where someone sits between introvert and extrovert, and their train one stop from their match. */
+/** The end of sign-up: their social battery, and their train nearly at their match. */
 export function LastStop({ vibe, almost, unverified, children }: { vibe: Vibe; /** Matching is the next step. */ almost: boolean; /** They skipped the selfie. */ unverified: boolean; children: React.ReactNode }) {
-  const { social_energy: energy, social_type, personality_type } = vibe;
+  const { social_type, personality_type, battery } = vibe;
   if (!vibe.ready) return children;
-  const word = energy === null ? "" : energy < 35 ? "More introvert" : energy > 65 ? "More extrovert" : SOCIAL_TYPES.balanced[0];
-  const [name, about] = social_type ? SOCIAL_TYPES[social_type] : [word, ""];
+  const [name, about] = socialLabel(personality_type, battery, social_type);
   return (
     <section className="pass overflow-hidden p-5 lg:p-10">
       <h2 className="text-3xl leading-tight font-extrabold tracking-tight text-balance text-espresso lg:text-5xl">{almost ? "You're one stop away from your match" : "Your social battery"}</h2>
-      {energy !== null && (
+      {(battery || personality_type) && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12">
           <div>
             <h3 className="text-2xl font-extrabold text-espresso">{name}</h3>
             {about && <p className="mt-1 text-lg text-mocha">{about}</p>}
             {personality_type && <p className="mt-2 text-mocha">Your type: <strong className="text-espresso">{personality_type}</strong></p>}
           </div>
-          <div>
-            <p className="sr-only">{energy} out of 100, where 0 is introvert and 100 is extrovert.</p>
-            <div aria-hidden className="relative pt-16">
-              <div className="spectrum h-5 rounded-full" />
-              <div className="absolute bottom-0 w-14 -translate-x-1/2" style={{ left: `${5 + energy * 0.9}%` }}>
-                <Guard />
-                <span className="mx-auto block h-7 w-1.5 rounded-full bg-espresso" />
-              </div>
-            </div>
-            <div aria-hidden className="mt-3 flex justify-between font-bold"><span>Introvert</span><span>Extrovert</span></div>
-          </div>
+          {battery && <BatteryReadings {...battery} />}
         </div>
       )}
       {almost && unverified && <p className="mt-6 text-lg">We only match people with the Photo verified badge, so take your selfie before matching opens.</p>}
@@ -111,12 +101,12 @@ export function LastStop({ vibe, almost, unverified, children }: { vibe: Vibe; /
           <Track className="absolute top-0 right-[32%] -left-40 text-signal sm:right-[18%]" />
           {ROUTE.map((stop, i) => (
             <div key={stop} className="absolute top-4" style={{ left: `${i * 50}%` }}>
-              {i < 2 && <span className="absolute size-5 -translate-1/2 rounded-full border-[3px] border-espresso bg-signal" />}
+              {i < 2 && <Station className="absolute bottom-[0.55rem] w-12 max-w-none -translate-x-1/2 sm:w-20" />}
               {i === 2 && <CupStop className="absolute size-14 max-w-none -translate-1/2" />}
-              <span className={`absolute top-8 -translate-x-1/2 whitespace-nowrap ${i === 2 ? "font-extrabold text-espresso" : "font-medium text-mocha"}`}>{i < 2 && "✓ "}{stop}</span>
+              <span className={`station-board absolute top-9 -translate-x-1/2 ${i === 2 ? "is-here" : ""}`}>{i < 2 && "✓ "}{stop}</span>
             </div>
           ))}
-          <div className="step-train absolute bottom-[calc(100%-1.6rem)] left-[68%] w-24 -translate-x-1/2 sm:left-[82%] sm:w-44"><Train color="var(--color-signal)" /></div>
+          <div className="step-train absolute bottom-[calc(100%-1.6rem)] left-[74%] w-[4.5rem] -translate-x-1/2 sm:left-[82%] sm:w-44"><Train color="var(--color-signal)" /></div>
         </div>
       )}
     </section>

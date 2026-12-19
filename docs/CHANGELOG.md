@@ -1,8 +1,19 @@
 # Docs changelog
 
-Docs version: v0.10.1 · Last updated: 2026-12-20
+Docs version: v0.11.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.11.0] - 2026-12-20
+
+### Added
+- The social battery asks how people recharge, saved as `recharge_hours`, with all three answers in `traits.battery` (`14-connection-points.md`).
+- Red and green flags grouped by 20 traits, one card from each of six (`14-connection-points.md`).
+- How the profile's social label is chosen (`14-connection-points.md`).
+
+### Changed
+- The profile shows three battery meters instead of the introvert-to-extrovert line, and little stations on the track (`13-design.md`).
+- Vibe prompt `p7`: the recharge answer, and the trait behind each flag card.
 
 ## [0.10.1] - 2026-12-20
 

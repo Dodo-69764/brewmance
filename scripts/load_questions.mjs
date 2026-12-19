@@ -32,11 +32,12 @@ function sections(file) {
   return out;
 }
 
-const labelled = (lines) => lines.map((label) => ({ id: id(label), label }));
 const asks = sections("asks.txt");
 const items = sections("items.txt")[""].map((l) => l.split("|").map((x) => x.trim())).map(([key, label]) => ({ id: key, label }));
 const scenes = sections("scenes.txt")[""].map((text) => ({ id: id(text), text }));
-const flags = labelled(sections("flags.txt")[""]);
+// "[warmth]": the trait every card under it tests. Each person gets one card from each of six traits.
+const flags = Object.entries(sections("flags.txt")).flatMap(([trait, lines]) => lines.map((label) => ({ id: id(label), label, trait }))).filter((f) => f.trait);
+const traits = Object.groupBy(flags, (f) => f.trait);
 // "[E/I]": opening counts for E, anything else for I. N/S and S/N are two halves of one pair.
 const notes = Object.entries(sections("phone.txt")).flatMap(([name, lines]) =>
   lines.map((line) => {
@@ -73,9 +74,9 @@ const rows = {
 };
 
 const axes = Object.groupBy(notes, (n) => n.axis);
-console.log({ flags: flags.length, scenes: scenes.length, items: items.length, jars: jars.length, notes: Object.fromEntries(Object.entries(axes).map(([k, v]) => [k, v.length])), asks: Object.fromEntries(Object.entries(asks).filter(([k]) => k).map(([k, v]) => [k, v.length])) });
+console.log({ flags: `${flags.length} in ${Object.keys(traits).length} traits`, scenes: scenes.length, items: items.length, jars: jars.length, notes: Object.fromEntries(Object.entries(axes).map(([k, v]) => [k, v.length])), asks: Object.fromEntries(Object.entries(asks).filter(([k]) => k).map(([k, v]) => [k, v.length])) });
 console.log("full sign-ups before anything repeats:", {
-  flags: Math.floor(flags.length / 6), scenes: Math.floor(scenes.length / 4), phone: Math.min(...Object.values(axes).map((v) => Math.floor(v.length / 2))), jars: Math.min(...Object.values(Object.groupBy(jars, (j) => j.kind)).map((v) => v.length)), other: Math.min(...Object.entries(asks).filter(([k]) => k).map(([, v]) => v.length)),
+  flags: Math.floor((Math.min(...Object.values(traits).map((v) => v.length)) * Object.keys(traits).length) / 6), scenes: Math.floor(scenes.length / 4), phone: Math.min(...Object.values(axes).map((v) => Math.floor(v.length / 2))), jars: Math.min(...Object.values(Object.groupBy(jars, (j) => j.kind)).map((v) => v.length)), other: Math.min(...Object.entries(asks).filter(([k]) => k).map(([, v]) => v.length)),
 });
 
 if (process.argv.includes("--apply")) {

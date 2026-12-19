@@ -461,7 +461,12 @@ try {
     assert.ok(held > 15 && held < 70, `filled to ${held}`);
     await page.waitForTimeout(400);
     assert.equal(await level(), held, "stops when let go");
+    assert.equal(await finish.isDisabled(), true, "the recharge question too");
+    await pick("A good night's sleep");
+    assert.equal(await page.getByRole("button", { name: "A good night's sleep" }).getAttribute("aria-pressed"), "true");
     assert.equal(await finish.isEnabled(), true);
+    await pick("Steadily");
+    assert.equal(await finish.isEnabled(), true, "changing the drain keeps the recharge answer");
     await pick("Empty it");
     assert.equal(await level(), 0);
     await battery.press("ArrowUp");

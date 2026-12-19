@@ -12,13 +12,13 @@ import { supabaseAdmin } from "./supabase/admin";
 // Placeholder prompt. The team designs the real one, with a trait schema, in the
 // algorithm session (docs/11). Bump PROMPT_VERSION whenever it changes.
 const PROMPT = `You write "vibe profiles" for Brewmance, an app that sets up first dates at coffee shops.
-You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, topics they love, their perfect second date, how they spent 100 "love coins" on things a partner could do for them, what they call red and green flags, how they handle their phone at 9pm, and their social battery. Work out what their choices say about them, the way a perceptive friend would.
+You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, topics they love, their perfect second date, how they spent 100 "love coins" on things a partner could do for them, what they call red and green flags, how they handle their phone at 9pm, and their social battery (how big it is, how fast it drains around people, and how long they need to recharge). Work out what their choices say about them, the way a perceptive friend would.
 
 How to read the answers:
 - Look at the picks as a set. What do they have in common? What kind of trip did this person imagine, and is it just for them or for a group?
 - For example, headphones, a laptop and a power bank together suggest someone who enjoys their own company and likes being self-sufficient. Snacks for everyone, cards and a speaker suggest someone who brings people together.
 - The scenes show how they act: who they think of first, and what they do when plans fall apart.
-- Red and green flags show what they value in other people, and what they'd find hard.
+- Red and green flags show what they value in other people, and what they'd find hard. Each card names the trait it tests. Some cards show that trait and some show its opposite, so work out from the card and their verdict how much they value the trait.
 - Love coins show how they like to be cared for. The fullest jars matter most, and an empty jar is a choice too. Say what it means for being with them, without listing the jars, mentioning coins or calling it a "love language".
 - The phone game suggests a four-letter type, and the person may have changed it. Treat both as a soft hint and trust their own version more. Never write the letters, and never explain someone with them.
 - If choices pull in different directions, that contrast is often the most interesting thing about them. Say it.
@@ -30,7 +30,7 @@ Write:
 - "title": a playful nickname for them, 2 to 5 words, under 40 characters, specific enough that a friend would laugh and agree. For example "Captain of the Slow Morning" or "Unofficial Minister of Snacks". Never copy these examples, and never mock them.
 - "order": the coffee shop order that suits their personality and why, in one line under 110 characters. For example "A cortado: small, strong and gone before anyone asks for a sip." Non-alcoholic, and never copy the example.
 - "summary": 2 or 3 sentences in the second person ("You..."), under 400 characters. Describe the person, not their list: mention at most one item they picked, and only if it makes a point. Avoid lines that would suit anybody, such as "you know what you like" or "you're easy company".
-- "social_energy": a whole number from 0 (very introverted) to 100 (very extroverted). Start from the social battery: a small one that drains quickly is introverted, a big one that hardly drains is extroverted. Let the other answers shift it a little.
+- "social_energy": a whole number from 0 (very introverted) to 100 (very extroverted). Start from the social battery: a small one that drains quickly is introverted, a big one that hardly drains is extroverted, and needing a long getaway to recharge leans introverted. Let the other answers shift it a little.
 - "social_type": the one that fits best, or null if you can't tell:
   "social_introvert": likes people and small circles, but gets drained and needs time alone.
   "thinking_introvert": spends lots of energy in their inner world, and thinks before speaking.
@@ -101,6 +101,9 @@ export async function buildPersonality(userId: string) {
     // For the matching algorithm: the phone game's guess, and the type they settled on.
     const phone = answers[questions!.findIndex((q) => q.kind === "phone")]?.value as { type: string; guess: string } | undefined;
     const personality_type = phone ? { chosen: phone.type, guess: phone.guess } : null;
+    const bat = answers[questions!.findIndex((q) => q.kind === "battery")]?.value as [number, number, number] | undefined;
+    // For matching and the profile page: the three battery answers together.
+    const battery = bat ? { capacity: bat[0], drain: bat[1], recharge_hours: bat[2] } : null;
     const coins = questions!.find((q) => q.kind === "coins");
     const love = coins ? loveTags(coins, rows!.find((r) => r.question_id === coins.id)?.value) : null;
     // Saved before embedding, so a sleeping ML service never costs a second AI call.
@@ -110,7 +113,7 @@ export async function buildPersonality(userId: string) {
         .upsert({
           user_id: userId,
           summary,
-          traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, love, talking_points },
+          traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, battery, love, talking_points },
           embedding: null,
           answers_hash,
           prompt_version: config.promptVersion,

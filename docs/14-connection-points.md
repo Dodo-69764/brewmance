@@ -1,6 +1,6 @@
 # 14 · Connection points
 
-Docs version: v0.10.1 · Last updated: 2026-12-20
+Docs version: v0.11.0 · Last updated: 2026-12-20
 
 What Brewmance asks people, and why. The list comes from the team. **The scenes, options and wording are placeholders** until Daniyal confirms them, and can be changed without touching code (see "Changing the cards").
 
@@ -32,10 +32,10 @@ Asked at `/onboarding/questions`. The AI turns the answers into the vibe profile
 | **Three tabs** | `tabs` | Movies, a political topic, and a hot topic they'd defend till death. **At least one**, so nobody has to share political views |
 | **Perfect second date** | `pick_one` with `art` | Eight couple silhouettes, drawn in `components/date-scene.tsx` |
 | **Love coins** | `coins` | Spend 100 coins, 10 at a time, on ten jars. Each jar is something a partner could do. All the coins have to be spent, and empty jars are fine |
-| **Red flag or green flag** | `flags` | Six cards. Lift the Guard's red or green flag, or use the buttons. Any card can be changed afterwards |
+| **Red flag or green flag** | `flags` | Six cards, each from a different trait (planning, warmth, honesty and so on). Lift the Guard's red or green flag, or use the buttons. Any card can be changed afterwards |
 | **Your phone at 9pm** | `phone` | Eight notifications arrive one by one on a fake phone. Slide right to open or left to snooze, dismiss it, or send a one-tap reply |
 | **The coffee plant** | `plant` | Slide to water a bean until it looks like their longest relationship (0 to 100, shown as five stages). "Still brewing?" is optional, for people who are in something now or just left it |
-| **Social battery** | `battery` | Its size (0 to 100, press and hold to fill it) and how fast it drains (1 to 5). Solid colour is the charge, and the faded part shows how fast it goes |
+| **Social battery** | `battery` | Its size (0 to 100, press and hold to fill it), how fast it drains (1 to 5), and how they recharge: watching a movie, a good night's sleep, a short drive or small trip, or a proper getaway. Solid colour is the charge, and the faded part shows how fast it goes. All three are needed |
 
 **The more they pack, the more scenes they get:** 2 scenes with 5 or 6 items, 3 with 7 or 8, and 4 with 9 or 10.
 
@@ -44,7 +44,7 @@ Everybody is dealt their own cards, so signing up twice never feels like the sam
 
 | Pool | Cards | Each person gets | Sign-ups before this browser repeats one |
 |---|---|---|---|
-| Red and green flags | 315 | 6 | 52 |
+| Red and green flags | 300 (15 for each of 20 traits) | 6, from 6 different traits | 50 |
 | Briefcase scenes | 203 | 4 | 50 |
 | Phone notifications | 400 (100 for each pair of letters) | 8 (2 for each pair) | 50 |
 | Love coin jars | 500 (50 for each kind) | 10 (1 of each kind) | 50 |
@@ -68,7 +68,16 @@ Saved profiles aren't affected. Someone halfway through a question whose card wa
 
 > **For the team to decide:** what "Still brewing?" does in matching. Nothing uses it yet, and some people who turn it on are in a relationship right now.
 
-**Introvert or extrovert:** The AI returns `social_energy` from 0 (introvert) to 100 (extrovert). It starts from the battery, and the other answers shift it a little. It also picks a `social_type` from the team's list: social, thinking or restrained introvert, sensory or ideas extrovert, or a bit of both (`lib/social.ts`). A type that contradicts the number is dropped. Both are saved in `personalities.traits` and shown at the bottom of the profile.
+**The social battery is saved as numbers:** `{ "capacity": 0-100, "drain": 1-5, "recharge_hours": 3 | 8 | 48 | 168 }`. The hours stand for the four answers: 3 for a movie, 8 for sleep, 48 for a short trip and 168 for a proper getaway. The app copies all three to `traits.battery` so matching can read them together.
+
+**Red and green flags by trait:** `supabase/questions/flags.txt` groups the cards under 20 traits. Each person gets six different traits and one random card from each, so two friends see different cards that ask about the same things. The AI is told which trait each card tests. Some cards show the trait and some show its opposite (for example "They tell white lies to keep the peace" under honesty), so the AI works out the meaning from the card and the verdict.
+
+**The label on the profile** comes from `socialLabel()` in `lib/social.ts`, never from the AI alone, so it always agrees with the type shown under it:
+- Its side is the E or I of their type.
+- If the battery answers clearly lean the other way, it says both: "Social, but recharges alone" for an E with a small, fast-draining battery, or "Quiet, but goes the distance" for an I with a big one.
+- Otherwise it uses the AI's kind (for example "Ideas extrovert") if that's on the same side, or plain "Extrovert" or "Introvert".
+
+**Introvert or extrovert:** The AI returns `social_energy` from 0 (introvert) to 100 (extrovert). It starts from the battery, and the other answers shift it a little. It also picks a `social_type` from the team's list: social, thinking or restrained introvert, sensory or ideas extrovert, or a bit of both (`lib/social.ts`). A type that contradicts the number is dropped. Both are saved in `personalities.traits` and used by matching. The profile shows the label above instead.
 
 **"Anxious introvert" is left out.** It's close to guessing someone's mental health, and a match may read the profile. The team can add it back in `lib/social.ts` and the prompt.
 
@@ -77,7 +86,7 @@ Saved profiles aren't affected. Someone halfway through a question whose card wa
 **Politics:** a match can read the vibe profile, so the political answer is **never sent to an AI model** (`PRIVATE_TABS` in `lib/answers.ts`). It's saved for the matching algorithm only. If someone answers only that tab, the AI works from the other questions.
 
 ## For the algorithm session
-- `traits.social_energy`, `traits.social_type`, `traits.personality_type`, `traits.love` and everything in `profile_details` are ready to use for scoring.
+- `traits.social_energy`, `traits.social_type`, `traits.personality_type`, `traits.battery`, `traits.love` and everything in `profile_details` are ready to use for scoring.
 - People no longer answer the same cards, so compare what the answers say about them (`traits`, the summary's embedding), not the cards themselves.
 - `traits.title` and `traits.order` are for fun. Don't score them.
 - A new kind of question also needs a case in `lib/answers.ts` and `components/question-input.tsx`, and the `question_kind` check updated.

@@ -28,6 +28,23 @@ const Wheel = ({ x, r = 12 }: { x: number; r?: number }) => (
   </g>
 );
 
+/** A little station with a red roof, drawn like the train. It stands just above the track. */
+export const Station = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 90 76" className={`overflow-visible ${className ?? ""}`} aria-hidden>
+    <g stroke={INK} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
+      <rect x={60} y={6} width={10} height={20} fill="var(--color-brew-dark)" />
+      <rect x={14} y={30} width={62} height={42} rx={3} fill="#fbd9b0" />
+      <path d="M5 35L45 7l40 28Z" fill="var(--color-signal)" />
+      <circle cx={45} cy={24} r={6} fill="#fff" strokeWidth={3} />
+      <path d="M45 20v4h3" strokeWidth={2} />
+      <rect x={20} y={42} width={12} height={12} rx={2} fill="#ffe9b8" strokeWidth={3} />
+      <rect x={58} y={42} width={12} height={12} rx={2} fill="#ffe9b8" strokeWidth={3} />
+      <path d="M37 72V55a8 8 0 0 1 16 0v17" fill="var(--color-brew-dark)" />
+      <path d="M6 72h78" strokeWidth={5} />
+    </g>
+  </svg>
+);
+
 /** A little steam train that faces right. Wrap it in a mirrored box to face left. */
 export function Train({ color, beam, className }: { color: string; beam?: boolean; className?: string }) {
   return (

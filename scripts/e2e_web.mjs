@@ -56,7 +56,7 @@ const handOf = (q) => {
   if (q.kind === "briefcase") return [q.options.asks[0], ...ids(q.options.items, 20), ...ids(q.options.scenes, 4)];
   if (q.kind === "tabs") return q.options.map((t) => t.asks[0]);
   if (q.kind === "pick_one") return [q.options.asks[0]];
-  if (q.kind === "flags") return ids(q.options, 6);
+  if (q.kind === "flags") return Object.values(Object.groupBy(q.options, (f) => f.trait)).slice(0, 6).map(([f]) => f.id);
   if (q.kind === "phone") return ["E", "S", "T", "J"].flatMap((axis) => ids(q.options.filter((n) => n.axis === axis), 2));
   if (q.kind === "coins") return Object.values(Object.groupBy(q.options, (j) => j.kind)).map(([j]) => j.id);
   return [];
@@ -195,6 +195,20 @@ try {
     assert.ok(!JSON.stringify(both.labels).includes("Secret"));
   });
 
+  await step("the profile's label agrees with the type", async () => {
+    const { socialLabel } = await import("../apps/web/lib/social.ts");
+    const small = { capacity: 20, drain: 5, recharge_hours: 168 };
+    const big = { capacity: 90, drain: 1, recharge_hours: 3 };
+    const middle = { capacity: 50, drain: 3, recharge_hours: 8 };
+    assert.equal(socialLabel("ENTP", middle, "thinking_introvert")[0], "Extrovert", "an introvert kind never sits next to an E");
+    assert.equal(socialLabel("ENTP", middle, "ideas_extrovert")[0], "Ideas extrovert");
+    assert.equal(socialLabel("ENTP", small, "ideas_extrovert")[0], "Social, but recharges alone");
+    assert.equal(socialLabel("INFP", big, null)[0], "Quiet, but goes the distance");
+    assert.equal(socialLabel("INFP", small, "thinking_introvert")[0], "Thinking introvert");
+    assert.equal(socialLabel(null, big, null)[0], "Extrovert", "no type: the battery decides");
+    assert.equal(socialLabel(null, null, null)[0], "A bit of both");
+  });
+
   await step("the phone game adds up to a type", async () => {
     const { cleanAnswer, guessType } = await import("../apps/web/lib/answers.ts");
     const { data: q } = await db.from("question_bank").select("*").eq("id", "phone").single();
@@ -230,7 +244,7 @@ try {
     const hand = Object.fromEntries(Object.values(bank).map((q) => [q.id, handOf(q)]));
     await answer("topics", { deal: hand.topics, hot_topic: "Chai beats coffee", political: "Public transport in Karachi" });
     await answer("second_date", { deal: hand.second_date, picked: ["stars"] });
-    await answer("social_battery", { capacity: 20, drain: 5 });
+    await answer("social_battery", { capacity: 20, drain: 5, recharge_hours: 168 });
     await answer("flags", { deal: hand.flags, [hand.flags[0]]: "red" });
     await answer("phone", { deal: hand.phone, actions: Object.fromEntries(hand.phone.map((id) => [id, { did: "dismiss", quick: false }])), type: "INFP" });
     const jar = Object.fromEntries(bank.coins.options.map((j) => [j.kind, hand.coins.find((id) => id === j.id) ?? null]).filter(([, id]) => id));
@@ -251,10 +265,15 @@ try {
       assert.equal((await complete()).status, 400, why);
     }
     assert.equal(await saved(), null);
-    await answer("social_battery", { capacity: 20 });
     await answer("briefcase", { deal: hand.briefcase, items, scenes });
-    assert.equal((await complete()).status, 400, "battery needs both parts");
-    await answer("social_battery", { capacity: 20, drain: 5 });
+    for (const [why, bad] of Object.entries({ "battery needs all three parts": { capacity: 20, drain: 5 }, "only the four recharge times": { capacity: 20, drain: 5, recharge_hours: 5 } })) {
+      await answer("social_battery", bad);
+      assert.equal((await complete()).status, 400, why);
+    }
+    await answer("social_battery", { capacity: 20, drain: 5, recharge_hours: 168 });
+    const sameTrait = bank.flags.options.filter((f) => f.trait === bank.flags.options[0].trait).slice(0, 6).map((f) => f.id);
+    await answer("flags", { deal: sameTrait, ...Object.fromEntries(sameTrait.map((id) => [id, "green"])) });
+    assert.equal((await complete()).status, 400, "six cards from one trait isn't a real hand");
     assert.equal((await complete()).status, 400, "every flag card needs an answer");
     await answer("flags", { deal: hand.flags, ...Object.fromEntries(hand.flags.map((id, i) => [id, i % 2 ? "red" : "green"])) });
     for (const [why, coins] of Object.entries({
@@ -287,6 +306,7 @@ try {
     assert.ok([null, "social_introvert", "thinking_introvert", "restrained_introvert", "balanced"].includes(r.json.traits.social_type), r.json.traits.social_type);
     assert.deepEqual(r.json.traits.personality_type, { chosen: "INFP", guess: first.traits.personality_type.guess });
     assert.match(first.traits.personality_type.guess, /^I[SN][TF]P$/, "dismissed everything");
+    assert.deepEqual(r.json.traits.battery, { capacity: 20, drain: 5, recharge_hours: 168 }, "all three battery answers together");
     const { love } = r.json.traits;
     assert.deepEqual([love.quality_time, love.independence, love.low_maintenance, love.gifts], [60, 40, 40, 0], "coins by tag, empty jars included");
     assert.equal(Object.keys(love).length, 15);
