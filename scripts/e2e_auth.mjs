@@ -124,6 +124,7 @@ try {
     // A ticket arrives whole, then tears into a left and a right half.
     const halfGap = (y) => page.locator(".ticket").last().evaluate((t, y) => {
       t.style.setProperty("--y", y);
+      t.querySelectorAll(".ticket-half").forEach((half) => half.style.setProperty("--apart", Math.max(0, -y)));
       const [main, stub] = [".ticket-main", ".ticket-stub"].map((c) => t.querySelector(c).getBoundingClientRect());
       return Math.round(stub.left - main.right);
     }, y);

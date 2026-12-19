@@ -1,8 +1,13 @@
 # Docs changelog
 
-Docs version: v0.6.3 · Last updated: 2026-12-19
+Docs version: v0.6.4 · Last updated: 2026-12-19
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.6.4] - 2026-12-19
+
+### Added
+- Rules that keep the landing page smooth on older laptops (`13-design.md`).
 
 ## [0.6.3] - 2026-12-19
 

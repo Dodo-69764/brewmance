@@ -37,10 +37,19 @@ export function Meeting() {
 
   useEffect(() => {
     const el = section.current!;
-    const set = (name: string, value: string | number) => el.style.setProperty(name, String(value));
+    const all = (selector: string) => [...el.querySelectorAll<HTMLElement>(selector)];
+    // Only the moving parts get new values. Setting them on the section would restyle the whole scene on every frame.
+    const put = (parts: HTMLElement[], name: string, value: string) => {
+      for (const part of parts) if (part.style.getPropertyValue(name) !== value) part.style.setProperty(name, value);
+    };
+    const trains = all(".train");
+    const riders = all(".train, .train-sign, .train-wheel, .train-beam");
+    const headline = all(".headline");
+    const ending = all(".finale");
+    const tickets = all(".ticket").map((ticket) => ({ ticket, halves: [...ticket.querySelectorAll<HTMLElement>(".ticket-half")] }));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      set("--p", 1);
-      set("--finale", 1);
+      put(riders, "--p", "1");
+      put(ending, "--finale", "1");
       const still = requestAnimationFrame(() => setMet(true));
       return () => cancelAnimationFrame(still);
     }
@@ -52,24 +61,29 @@ export function Meeting() {
     function tick() {
       frame = 0;
       const box = el.getBoundingClientRect();
+      const places = mouse ? trains.map((train) => train.getBoundingClientRect()) : []; // read before writing, so the page is laid out once
       const target = clamp(-box.top / (box.height - window.innerHeight), 0, 1);
       const wanted = mouse ? (mouse.x / window.innerWidth - 0.5) * 60 : 0;
       p = p < 0 ? target : p + (target - p) * 0.14; // trains are heavy: they ease in and out
       lean += (wanted - lean) * 0.08;
       if (Math.abs(target - p) < 0.0005) p = target;
       const ride = Math.min(1, p / ARRIVE);
-      set("--p", ride.toFixed(4));
-      set("--away", clamp(p / START, 0, 1).toFixed(3));
-      set("--finale", clamp((p - FINALE) / 0.08, 0, 1).toFixed(3));
-      set("--lean", `${(lean * (1 - ride)).toFixed(1)}px`);
-      el.querySelectorAll<HTMLElement>("[data-ticket]").forEach((ticket, i) => ticket.style.setProperty("--y", ticketPosition(p, STEPS[i].at).toFixed(3)));
-      el.querySelectorAll<HTMLElement>("[data-train]").forEach((train) => {
-        const r = train.getBoundingClientRect();
-        const left = train.dataset.train === "left";
+      put(riders, "--p", ride.toFixed(4));
+      put(headline, "--away", clamp(p / START, 0, 1).toFixed(3));
+      put(ending, "--finale", clamp((p - FINALE) / 0.08, 0, 1).toFixed(3));
+      put(trains, "--lean", `${(lean * (1 - ride)).toFixed(1)}px`);
+      tickets.forEach(({ ticket, halves }, i) => {
+        const y = ticketPosition(p, STEPS[i].at);
+        put([ticket], "--y", y.toFixed(3));
+        put(halves, "--apart", Math.max(0, -y).toFixed(3));
+        ticket.classList.toggle("is-still", Math.abs(y) === 1);
+      });
+      places.forEach((r, i) => {
+        const left = trains[i].dataset.train === "left";
         const x = left ? r.right : r.left;
-        const ahead = mouse ? Math.max(40, left ? mouse.x - x : x - mouse.x) : 1;
-        const angle = mouse ? (Math.atan2(mouse.y - (r.top + r.height / 2), ahead) * 180) / Math.PI : 0;
-        train.style.setProperty("--beam", `${clamp(angle, -24, 12).toFixed(1)}deg`);
+        const ahead = Math.max(40, left ? mouse!.x - x : x - mouse!.x);
+        const angle = (Math.atan2(mouse!.y - (r.top + r.height / 2), ahead) * 180) / Math.PI;
+        put([trains[i].querySelector<HTMLElement>(".train-beam")!], "--beam", `${clamp(angle, -24, 12).toFixed(1)}deg`);
       });
       setStop(p < START ? -1 : p >= FINALE ? STEPS.length : Math.max(0, STEPS.findLastIndex((s) => p >= s.at - 0.115)));
       setMet(ride > 0.98);
@@ -132,14 +146,16 @@ export function Meeting() {
 
         <ol className="tickets pointer-events-none absolute inset-x-0 mx-auto max-w-5xl px-5 motion-reduce:static motion-reduce:space-y-6 motion-reduce:py-10">
           {STEPS.map((s, i) => (
-            <li key={s.title} data-ticket className="ticket absolute inset-0 flex items-center justify-center px-5 motion-reduce:static">
+            <li key={s.title} className="ticket absolute inset-0 flex items-center justify-center px-5 motion-reduce:static">
               <div className="ticket-paper flex w-full flex-col-reverse text-white sm:flex-row">
-                <div className={`ticket-main flex flex-1 flex-col justify-center p-6 sm:p-8 lg:p-12 ${s.ticket}`}>
+                <div className="ticket-half ticket-main flex-1">
+                  <div className={`ticket-face flex h-full flex-col justify-center p-6 sm:p-8 lg:p-12 ${s.ticket}`}>
                   <p className="font-bold">Stop {i + 1} of {STEPS.length}</p>
                   <h2 className="mt-1 text-3xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-4xl lg:mt-3 lg:text-6xl">{s.title}</h2>
                   <p className="mt-2 text-lg lg:mt-5 lg:text-2xl">{s.text}</p>
+                  </div>
                 </div>
-                <div className={`ticket-stub grid shrink-0 place-items-center ${s.stub}`}><Guard pose={s.pose} className={`h-[22dvh] max-h-72 sm:h-auto sm:max-h-none ${s.pose === "drinking" ? "sm:w-[68%]" : "sm:w-[90%]"}`} /></div>
+                <div className="ticket-half ticket-stub shrink-0"><div className={`ticket-face grid h-full place-items-center ${s.stub}`}><Guard pose={s.pose} className={`h-[22dvh] max-h-72 sm:h-auto sm:max-h-none ${s.pose === "drinking" ? "sm:w-[68%]" : "sm:w-[90%]"}`} /></div></div>
               </div>
             </li>
           ))}
@@ -163,7 +179,7 @@ export function Meeting() {
               <Train beam color={side === "left" ? "var(--color-signal)" : "var(--color-green)"} className={`block w-full ${side === "right" ? "-scale-x-100" : ""}`} />
             </div>
           ))}
-          <div className={`platform-guard absolute bottom-[5.45rem] left-1/2 sm:bottom-[7.5rem] ${moving && !finale ? "is-off" : ""}`}>
+          <div className={`platform-guard absolute bottom-[5.45rem] left-1/2 sm:bottom-[7.5rem] ${moving && !finale ? "is-off is-still" : ""}`}>
             <Guard pose={met ? "match" : "hot"} cold={cold && !met} className={met ? "w-52 sm:w-72 lg:tall:w-96" : "w-28 sm:w-40 lg:tall:w-52"} />
           </div>
           <CupStop className="absolute bottom-2 left-1/2 size-14 -translate-x-1/2 sm:bottom-2 sm:size-24" />

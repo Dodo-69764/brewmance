@@ -53,12 +53,21 @@ body {
 }
 .track-sm { --gauge: 0.8rem; --rail: 0.18rem; --sleeper: 0.35rem; height: calc(var(--gauge) + 0.5rem); background-position: 0 0.25rem, 0 var(--gauge), 0 0; }
 
+/* The landing page's moving values. They don't inherit, so a change restyles one element and not everything inside it. */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --lean { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --away { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --finale { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --y { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --apart { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 /* The landing page's two trains. --p runs from 0 (apart) to 1 (met), set by components/meeting.tsx. */
-.meeting { --p: 0; --lean: 0px; --w: 9.5rem; --start: calc(var(--w) * -0.45); --gap: 1.9rem; }
+.meeting { --w: 9.5rem; --start: calc(var(--w) * -0.45); --gap: 1.9rem; }
 .station { container-type: inline-size; }
-.train { width: var(--w); --go: calc(var(--start) + var(--p) * (50cqw - var(--gap) - var(--w) - var(--start))); }
-.train-left { transform: translateX(calc(var(--go) + var(--lean))); }
-.train-right { transform: translateX(calc(var(--lean) - var(--go))); }
+.train { width: var(--w); will-change: transform; }
+.train-left { transform: translateX(calc((var(--start) + var(--p) * (50cqw - var(--gap) - var(--w) - var(--start))) + var(--lean))); }
+.train-right { transform: translateX(calc(var(--lean) - (var(--start) + var(--p) * (50cqw - var(--gap) - var(--w) - var(--start))))); }
 /* On phones the trains start half off the screen, so their signs slide back along the roof as they arrive. */
 .sign-left { right: calc(var(--p) * 70%); }
 .sign-right { left: calc(var(--p) * 65% - 22%); }
@@ -67,15 +76,20 @@ body {
 /* The headline leaves upwards, three tickets rise from behind the tracks one by one, then the finale arrives. */
 .headline { transform: translateY(calc(var(--away, 0) * -30vh)); opacity: calc(1 - var(--away, 0)); }
 .tickets { top: 4.5rem; bottom: 11rem; }
-.ticket { --y: 1; --apart: max(-1 * var(--y), 0); transform: translateY(calc(var(--y) * 75vh)) rotate(calc(max(var(--y), 0) * 7deg)) scale(calc(1 - max(var(--y), -1 * var(--y)) * 0.12)); opacity: calc(1.6 - 1.6 * max(var(--y), -1 * var(--y))); filter: drop-shadow(0 14px 18px rgb(43 23 16 / 0.22)); }
-/* A ticket arrives whole, then tears from the top and its halves leave in a V. Each has half of the two punched holes. */
-.ticket-main, .ticket-stub {
+.ticket { transform: translateY(calc(var(--y) * 75vh)) rotate(calc(max(var(--y), 0) * 7deg)) scale(calc(1 - max(var(--y), -1 * var(--y)) * 0.12)); opacity: calc(1.6 - 1.6 * max(var(--y), -1 * var(--y))); will-change: transform, opacity; }
+/* A ticket arrives whole, then tears from the top and its halves leave in a V. Each face has half of the two punched holes. */
+.ticket-half { border-radius: var(--corners); box-shadow: 0 1.6rem 1.5rem -1.3rem rgb(43 23 16 / 0.4); will-change: transform; }
+.ticket-face {
   --hole: transparent 0.88rem, #000 0.9rem;
+  border-radius: var(--corners);
   mask: radial-gradient(circle at var(--hole-1), var(--hole)), radial-gradient(circle at var(--hole-2), var(--hole));
   mask-composite: intersect;
 }
-.ticket-main { --hole-1: 0 0; --hole-2: 100% 0; border-radius: 0 0 1.25rem 1.25rem; transform: translateX(calc(var(--apart) * -48vw)) rotate(calc(var(--apart) * -32deg)); }
-.ticket-stub { --hole-1: 0 100%; --hole-2: 100% 100%; border-radius: 1.25rem 1.25rem 0 0; height: min(calc(22dvh + 2rem), 20rem); border-bottom: 4px dashed var(--color-foam); transform: translateX(calc(var(--apart) * 48vw)) rotate(calc(var(--apart) * 32deg)); }
+.ticket-main { --hole-1: 0 0; --hole-2: 100% 0; --corners: 0 0 1.25rem 1.25rem; transform: translateX(calc(var(--apart) * -48vw)) rotate(calc(var(--apart) * -32deg)); }
+.ticket-stub { --hole-1: 0 100%; --hole-2: 100% 100%; --corners: 1.25rem 1.25rem 0 0; height: min(calc(22dvh + 2rem), 20rem); transform: translateX(calc(var(--apart) * 48vw)) rotate(calc(var(--apart) * 32deg)); }
+.ticket-stub .ticket-face { border-bottom: 4px dashed var(--color-foam); }
+/* Whatever can't be seen stops moving. */
+.is-still * { animation-play-state: paused !important; }
 .finale { opacity: var(--finale, 0); transform: translateY(calc((1 - var(--finale, 0)) * 45vh)); }
 .platform-guard { transform: translateX(-50%); transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s; }
 .platform-guard.is-off { transform: translate(-50%, 35%) scale(0.5); opacity: 0; }
@@ -88,8 +102,9 @@ body {
 @media (min-width: 40rem) {
   .tickets { top: 5rem; bottom: 12.5rem; }
   .ticket-paper { height: min(100%, 25rem); }
-  .ticket-main { --hole-1: 100% 0; --hole-2: 100% 100%; transform-origin: 100% 100%; border-radius: 1.25rem 0 0 1.25rem; }
-  .ticket-stub { --hole-1: 0 0; --hole-2: 0 100%; transform-origin: 0 100%; border-radius: 0 1.25rem 1.25rem 0; width: 38%; height: auto; border-bottom: 0; border-left: 4px dashed var(--color-foam); }
+  .ticket-main { --hole-1: 100% 0; --hole-2: 100% 100%; --corners: 1.25rem 0 0 1.25rem; transform-origin: 100% 100%; }
+  .ticket-stub { --hole-1: 0 0; --hole-2: 0 100%; --corners: 0 1.25rem 1.25rem 0; transform-origin: 0 100%; width: 38%; height: auto; }
+  .ticket-stub .ticket-face { border-bottom: 0; border-left: 4px dashed var(--color-foam); }
   .hint-bubble { bottom: 18.6rem; }
   .hint-board { bottom: 7.9rem; }
 }
@@ -145,7 +160,7 @@ body {
 @keyframes heart-puff { from { transform: translateY(0) scale(0); opacity: 1; } 60% { opacity: 1; } to { transform: translateY(-130px) scale(1); opacity: 0; } }
 @keyframes train-arrive { from { transform: translateX(-9rem); } }
 @keyframes guard-hop { 40% { transform: translateY(-14px); } }
-@media (prefers-reduced-motion: reduce) { .headline, .ticket, .ticket-main, .ticket-stub, .finale { transform: none; opacity: 1; } .heart-puff { display: none; } }
+@media (prefers-reduced-motion: reduce) { .headline, .ticket, .ticket-half, .finale { transform: none; opacity: 1; } .heart-puff { display: none; } }
 @keyframes battery-drain { 0%, 8% { transform: none; } 88%, 100% { transform: scaleX(0.08); } }
 @keyframes guard-ask { 0%, 100% { transform: translateY(4px) rotate(-6deg); } 50% { transform: translateY(-8px) rotate(6deg); } }
 @keyframes guard-tap { from { transform: translateY(0); } to { transform: translateY(-9px); } }
