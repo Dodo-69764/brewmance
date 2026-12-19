@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.6.1 · Last updated: 2026-12-19
+Docs version: v0.6.2 · Last updated: 2026-12-19
 
 > ⏳ **The scoring algorithm is deliberately NOT designed yet.** It sets Brewmance apart and gets a full session of its own. The questions and must-haves are in `14-connection-points.md`. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
 

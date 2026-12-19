@@ -6,7 +6,7 @@ import { CupStop, Guard, Heart, type Pose, useIdle } from "./guard";
 import { Track, Train } from "./train";
 import { LinkButton, Wordmark } from "./ui";
 
-/** Each step is a train ticket that rises from behind the tracks. `at` is the scroll position where it rests. */
+/** Each step is a train ticket. Its two halves climb from the left and the right, like the legs of an A, and join at the top. `at` is the scroll position where it rests. */
 const STEPS: { title: string; text: string; pose: Pose; at: number; ticket: string; stub: string; next: string }[] = [
   { title: "Answer a few odd questions", text: "What you'd pack in a mystery briefcase says more than a bio.", pose: "typing", at: 0.22, ticket: "bg-signal", stub: "bg-[#fbd9b0]", next: "One match" },
   { title: "Get one match at a time", text: "No swiping. If nobody fits yet, we keep looking.", pose: "match", at: 0.45, ticket: "bg-green", stub: "bg-[#fbd0d0]", next: "Coffee" },
@@ -133,8 +133,8 @@ export function Meeting() {
         <ol className="tickets pointer-events-none absolute inset-x-0 mx-auto max-w-5xl px-5 motion-reduce:static motion-reduce:space-y-6 motion-reduce:py-10">
           {STEPS.map((s, i) => (
             <li key={s.title} data-ticket className="ticket absolute inset-0 flex items-center justify-center px-5 motion-reduce:static">
-              <div className={`ticket-paper flex w-full flex-col-reverse text-white sm:flex-row ${s.ticket}`}>
-                <div className="flex flex-1 flex-col justify-center p-6 sm:p-8 lg:p-12">
+              <div className="ticket-paper flex w-full flex-col-reverse text-white sm:flex-row">
+                <div className={`ticket-main flex flex-1 flex-col justify-center p-6 sm:p-8 lg:p-12 ${s.ticket}`}>
                   <p className="font-bold">Stop {i + 1} of {STEPS.length}</p>
                   <h2 className="mt-1 text-3xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-4xl lg:mt-3 lg:text-6xl">{s.title}</h2>
                   <p className="mt-2 text-lg lg:mt-5 lg:text-2xl">{s.text}</p>

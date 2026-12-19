@@ -120,6 +120,15 @@ try {
       assert.equal(await opacity(title), 1);
     }
     assert.equal(await opacity("Answer a few odd questions"), 0, "earlier tickets have left");
+
+    // The halves start apart, left and right, and join into one ticket.
+    const halfGap = (y) => page.locator(".ticket").last().evaluate((t, y) => {
+      t.style.setProperty("--y", y);
+      const [main, stub] = [".ticket-main", ".ticket-stub"].map((c) => t.querySelector(c).getBoundingClientRect());
+      return Math.round(stub.left - main.right);
+    }, y);
+    assert.ok((await halfGap(0.6)) > 100, "halves start apart");
+    assert.equal(await halfGap(0), 0, "halves join");
     await page.getByRole("button", { name: "Next stop: Your first date" }).click();
     await page.locator(".platform-guard svg.guard-match").waitFor();
 

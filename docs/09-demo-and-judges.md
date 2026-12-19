@@ -1,6 +1,6 @@
 # 09 · Demo profiles and judge pass
 
-Docs version: v0.6.1 · Last updated: 2026-12-19
+Docs version: v0.6.2 · Last updated: 2026-12-19
 
 ## Goal
 Judges should experience **the AI part themselves**: answer the quirky questions, see how Brewmance reads their personality, and see who they're matched with and why, without doing the full sign-up and selfie flow.

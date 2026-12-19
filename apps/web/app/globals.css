@@ -67,15 +67,15 @@ body {
 /* The headline leaves upwards, three tickets rise from behind the tracks one by one, then the finale arrives. */
 .headline { transform: translateY(calc(var(--away, 0) * -30vh)); opacity: calc(1 - var(--away, 0)); }
 .tickets { top: 4.5rem; bottom: 11rem; }
-.ticket { --y: 1; transform: translateY(calc(var(--y) * 75vh)) rotate(calc(var(--y) * 7deg)) scale(calc(1 - max(var(--y), -1 * var(--y)) * 0.12)); opacity: calc(1.6 - 1.6 * max(var(--y), -1 * var(--y))); filter: drop-shadow(0 14px 18px rgb(43 23 16 / 0.22)); }
-.ticket-paper {
-  --bite: 0.9rem;
-  border-radius: 1.25rem;
-  overflow: hidden;
-  mask: radial-gradient(circle var(--bite) at 0 var(--tear), transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--bite) at 100% var(--tear), transparent 98%, #000) 100% 0 / 51% 100% no-repeat;
-  --tear: calc(22dvh + 2rem);
+.ticket { --y: 1; --apart: max(var(--y), 0); transform: translateY(calc(var(--y) * 75vh)) rotate(calc(min(var(--y), 0) * 7deg)) scale(calc(1 - max(var(--y), -1 * var(--y)) * 0.12)); opacity: calc(1.6 - 1.6 * max(var(--y), -1 * var(--y))); filter: drop-shadow(0 14px 18px rgb(43 23 16 / 0.22)); }
+/* The halves climb like the legs of an A and join at the top. Each has half of the two punched holes. */
+.ticket-main, .ticket-stub {
+  --hole: transparent 0.88rem, #000 0.9rem;
+  mask: radial-gradient(circle at var(--hole-1), var(--hole)), radial-gradient(circle at var(--hole-2), var(--hole));
+  mask-composite: intersect;
 }
-.ticket-stub { height: min(calc(22dvh + 2rem), 20rem); border-bottom: 4px dashed var(--color-foam); }
+.ticket-main { --hole-1: 0 0; --hole-2: 100% 0; border-radius: 0 0 1.25rem 1.25rem; transform: translateX(calc(var(--apart) * -48vw)) rotate(calc(var(--apart) * 26deg)); }
+.ticket-stub { --hole-1: 0 100%; --hole-2: 100% 100%; border-radius: 1.25rem 1.25rem 0 0; height: min(calc(22dvh + 2rem), 20rem); border-bottom: 4px dashed var(--color-foam); transform: translateX(calc(var(--apart) * 48vw)) rotate(calc(var(--apart) * -26deg)); }
 .finale { opacity: var(--finale, 0); transform: translateY(calc((1 - var(--finale, 0)) * 45vh)); }
 .platform-guard { transform: translateX(-50%); transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s; }
 .platform-guard.is-off { transform: translate(-50%, 35%) scale(0.5); opacity: 0; }
@@ -87,12 +87,9 @@ body {
 .hint-board { bottom: 5.75rem; }
 @media (min-width: 40rem) {
   .tickets { top: 5rem; bottom: 12.5rem; }
-  .ticket-paper {
-    --stub: 38%;
-    height: min(100%, 25rem);
-    mask: radial-gradient(circle var(--bite) at calc(100% - var(--stub)) 0, transparent 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--bite) at calc(100% - var(--stub)) 100%, transparent 98%, #000) 0 100% / 100% 51% no-repeat;
-  }
-  .ticket-stub { width: var(--stub); height: auto; border-bottom: 0; border-left: 4px dashed var(--color-foam); }
+  .ticket-paper { height: min(100%, 25rem); }
+  .ticket-main { --hole-1: 100% 0; --hole-2: 100% 100%; border-radius: 1.25rem 0 0 1.25rem; }
+  .ticket-stub { --hole-1: 0 0; --hole-2: 0 100%; border-radius: 0 1.25rem 1.25rem 0; width: 38%; height: auto; border-bottom: 0; border-left: 4px dashed var(--color-foam); }
   .hint-bubble { bottom: 18.6rem; }
   .hint-board { bottom: 7.9rem; }
 }
@@ -148,7 +145,7 @@ body {
 @keyframes heart-puff { from { transform: translateY(0) scale(0); opacity: 1; } 60% { opacity: 1; } to { transform: translateY(-130px) scale(1); opacity: 0; } }
 @keyframes train-arrive { from { transform: translateX(-9rem); } }
 @keyframes guard-hop { 40% { transform: translateY(-14px); } }
-@media (prefers-reduced-motion: reduce) { .headline, .ticket, .finale { transform: none; opacity: 1; } .heart-puff { display: none; } }
+@media (prefers-reduced-motion: reduce) { .headline, .ticket, .ticket-main, .ticket-stub, .finale { transform: none; opacity: 1; } .heart-puff { display: none; } }
 @keyframes battery-drain { 0%, 8% { transform: none; } 88%, 100% { transform: scaleX(0.08); } }
 @keyframes guard-ask { 0%, 100% { transform: translateY(4px) rotate(-6deg); } 50% { transform: translateY(-8px) rotate(6deg); } }
 @keyframes guard-tap { from { transform: translateY(0); } to { transform: translateY(-9px); } }
