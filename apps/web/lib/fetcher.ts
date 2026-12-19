@@ -1,13 +1,23 @@
+import type { SocialType } from "./social";
 import type { Enums } from "./supabase/types";
 
 export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
-  const res = await fetch(path, {
-    method: init?.method ?? (init?.body ? "POST" : "GET"),
-    headers: init?.body ? { "Content-Type": "application/json" } : undefined,
-    body: init?.body ? JSON.stringify(init.body) : undefined,
-  }).catch(() => {
-    throw new Error("You seem to be offline. Check your connection and try again.");
-  });
+  const method = init?.method ?? (init?.body ? "POST" : "GET");
+  const send = () =>
+    fetch(path, {
+      method,
+      headers: init?.body ? { "Content-Type": "application/json" } : undefined,
+      body: init?.body ? JSON.stringify(init.body) : undefined,
+    });
+  const res = await send()
+    .catch(async (e) => {
+      if (method !== "GET" && method !== "PUT") throw e; // anything else might happen twice
+      await new Promise((r) => setTimeout(r, 800));
+      return send();
+    })
+    .catch(() => {
+      throw new Error(navigator.onLine ? "We couldn't reach Brewmance. Please try again in a moment." : "You seem to be offline. Check your connection and try again.");
+    });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
   return data as T;
@@ -30,7 +40,7 @@ export type PublicProfile = {
   is_judge: boolean;
 };
 /** `ready` is false while the AI hasn't managed to write the profile yet. */
-export type Vibe = { ready: boolean; summary: string; social_energy: number | null; talking_points: string[] };
+export type Vibe = { ready: boolean; summary: string; social_energy: number | null; social_type: SocialType | null; personality_type: string | null; talking_points: string[] };
 /** `signup_open` means earlier sign-up steps can still be edited. */
 export type Me = { profile: PublicProfile | null; photos: Photo[]; next: string; signup_open: boolean };
 

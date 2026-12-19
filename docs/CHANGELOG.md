@@ -1,8 +1,19 @@
 # Docs changelog
 
-Docs version: v0.7.0 · Last updated: 2026-12-20
+Docs version: v0.8.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.8.0] - 2026-12-20
+
+### Added
+- Two personality games, red or green flag and your phone at 9pm, and kinds of introvert and extrovert (`14-connection-points.md`, migration `0004`).
+- The end-of-sign-up train and spectrum, and the playable question designs (`13-design.md`).
+
+### Changed
+- Vibe prompt `p4`.
+- Judges' profiles no longer claim verified badges (`09-demo-and-judges.md`).
+- The planned café map and safety check-in migrations are now `0005` and `0006`.
 
 ## [0.7.0] - 2026-12-20
 

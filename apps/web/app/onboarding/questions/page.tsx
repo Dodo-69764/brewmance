@@ -48,6 +48,8 @@ function isAnswered({ q, scene }: Slide, value?: Json) {
 const SAYS: Record<string, string> = {
   briefcase: "Pack light, or pack everything. Both tell me something.",
   tabs: "Go on, I can keep a secret.",
+  flags: "Trust your gut.",
+  phone: "Mine's on silent. It's a coffee thing.",
   battery: "Mine runs on caffeine.",
   pick_one: "Ooh, good choices.",
 };

@@ -2,13 +2,16 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { Guard } from "@/components/guard";
+import { CupStop, Guard } from "@/components/guard";
 import { Track, Train } from "@/components/train";
 import { Alert, Button } from "@/components/ui";
 import { type Details, EDUCATION, GOALS, heightLabel, labelOf, LANGUAGES, type MustHave, RELIGIONS } from "@/lib/details";
 import { api, message, type Photo, type PublicProfile, type Vibe } from "@/lib/fetcher";
+import { SOCIAL_TYPES } from "@/lib/social";
 
-export function Badges({ photo, age }: { photo: boolean; age: boolean }) {
+export function Badges({ photo, age, judge }: { photo: boolean; age: boolean; judge?: boolean }) {
+  // Judges skip the checks, so don't claim they passed them.
+  if (judge) return <p className="w-fit rounded-md bg-mist/70 px-2.5 py-1 text-sm font-medium">Judge pass: photo and age checks skipped</p>;
   return (
     <ul className="flex flex-wrap gap-2 text-sm font-medium">
       {photo && <li className="rounded-md bg-[#e3edfb] px-2.5 py-1 text-[#1d4f91]">✓ Photo verified</li>}
@@ -40,7 +43,7 @@ export function ProfileCard({ profile, photos }: { profile: PublicProfile; photo
         </h2>
         <p className="text-mocha">{profile.city}</p>
         {profile.bio && <p>{profile.bio}</p>}
-        <Badges photo={profile.badge_photo_verified} age={profile.badge_age_verified} />
+        <Badges photo={profile.badge_photo_verified} age={profile.badge_age_verified} judge={profile.is_judge} />
       </div>
     </article>
   );
@@ -69,18 +72,53 @@ function BrewingCard() {
   );
 }
 
-/** Where the AI places someone between introvert and extrovert, as a train on a line. */
-function EnergyLine({ energy }: { energy: number }) {
-  const word = energy < 35 ? "more introvert" : energy > 65 ? "more extrovert" : "a bit of both";
+const ROUTE = ["Sign-up", "Your vibe", "Your match"];
+
+/** The end of sign-up: where someone sits between introvert and extrovert, and their train one stop from their match. */
+export function LastStop({ vibe, almost, children }: { vibe: Vibe; /** Matching is the next step. */ almost: boolean; children: React.ReactNode }) {
+  const { social_energy: energy, social_type, personality_type } = vibe;
+  if (!vibe.ready) return children;
+  const word = energy === null ? "" : energy < 35 ? "More introvert" : energy > 65 ? "More extrovert" : SOCIAL_TYPES.balanced[0];
+  const [name, about] = social_type ? SOCIAL_TYPES[social_type] : [word, ""];
   return (
-    <div>
-      <h3 className="font-bold">Your social battery: {word}</h3>
-      <div aria-hidden className="relative mt-12 h-6">
-        <Track className="track-sm absolute inset-x-0 top-0 text-white/80" />
-        <div className="absolute bottom-[calc(100%-0.9rem)] w-20 -translate-x-1/2" style={{ left: `${8 + energy * 0.84}%` }}><Train color="var(--color-signal)" /></div>
-      </div>
-      <div className="mt-1 flex justify-between text-sm"><span>Introvert</span><span>Extrovert</span></div>
-    </div>
+    <section className="pass overflow-hidden p-5 lg:p-10">
+      <h2 className="text-3xl leading-tight font-extrabold tracking-tight text-balance text-espresso lg:text-5xl">{almost ? "You're one stop away from your match" : "Your social battery"}</h2>
+      {energy !== null && (
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12">
+          <div>
+            <h3 className="text-2xl font-extrabold text-espresso">{name}</h3>
+            {about && <p className="mt-1 text-lg text-mocha">{about}</p>}
+            {personality_type && <p className="mt-2 text-mocha">Your type: <strong className="text-espresso">{personality_type}</strong></p>}
+          </div>
+          <div>
+            <p className="sr-only">{energy} out of 100, where 0 is introvert and 100 is extrovert.</p>
+            <div aria-hidden className="relative pt-16">
+              <div className="spectrum h-5 rounded-full" />
+              <div className="absolute bottom-0 w-14 -translate-x-1/2" style={{ left: `${5 + energy * 0.9}%` }}>
+                <Guard />
+                <span className="mx-auto block h-7 w-1.5 rounded-full bg-espresso" />
+              </div>
+            </div>
+            <div aria-hidden className="mt-3 flex justify-between font-bold"><span>Introvert</span><span>Extrovert</span></div>
+          </div>
+        </div>
+      )}
+      <div className="mt-8">{children}</div>
+      {almost && (
+        <div aria-hidden className="relative mx-8 mt-24 h-16 sm:mx-16 sm:mt-28">
+          <Track className="absolute top-0 -right-40 -left-40 text-steel/60" />
+          <Track className="absolute top-0 right-1/2 -left-40 text-signal" />
+          {ROUTE.map((stop, i) => (
+            <div key={stop} className="absolute top-4" style={{ left: `${i * 50}%` }}>
+              {i === 0 && <span className="absolute size-5 -translate-1/2 rounded-full border-[3px] border-espresso bg-signal" />}
+              {i === 2 && <CupStop className="absolute size-14 max-w-none -translate-1/2" />}
+              <span className={`absolute top-8 -translate-x-1/2 whitespace-nowrap ${i === 1 ? "font-extrabold text-espresso" : "font-medium text-mocha"}`}>{i === 0 && "✓ "}{stop}</span>
+            </div>
+          ))}
+          <div className="step-train absolute bottom-[calc(100%-1.6rem)] left-1/2 w-28 -translate-x-1/2 sm:w-44"><Train color="var(--color-signal)" /></div>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -124,7 +162,6 @@ export function VibeCard({ vibe }: { vibe: Vibe }) {
       </div>
       <div className="space-y-5 rounded-b-[1.25rem] bg-green p-5 text-white lg:p-7">
       <p className="text-lg leading-relaxed">{vibe.summary}</p>
-      {vibe.social_energy !== null && <EnergyLine energy={vibe.social_energy} />}
       {vibe.talking_points.length > 0 && (
         <>
           <h3 className="font-bold">What your date could ask you</h3>

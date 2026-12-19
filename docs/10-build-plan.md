@@ -1,6 +1,6 @@
 # 10 · Build plan
 
-Docs version: v0.7.0 · Last updated: 2026-12-20
+Docs version: v0.8.0 · Last updated: 2026-12-20
 
 ## Timeline
 | When | Goal |
@@ -38,7 +38,7 @@ Docs version: v0.7.0 · Last updated: 2026-12-20
 - **AI vibe profiles** (placeholder prompt and questions).
 - **Sign-in:** Google, email + password, reset password, judge pass and one routing helper (`12-auth.md`).
 
-**Decided, to build later:** café map with flat PKR coupons (migration `0004`) and the safety check-in (migration `0005`).
+**Decided, to build later:** café map with flat PKR coupons (migration `0005`) and the safety check-in (migration `0006`).
 
 **Before the demo:** deploy to Vercel, add its URL in Supabase, publish the Google app and change the judge code.
 

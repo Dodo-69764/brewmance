@@ -1,6 +1,6 @@
 # 03 · User flows
 
-Docs version: v0.7.0 · Last updated: 2026-12-20
+Docs version: v0.8.0 · Last updated: 2026-12-20
 
 ## 1. Full journey (overview)
 
@@ -19,7 +19,7 @@ flowchart TD
     P --> V["Live selfie + location check<br/>(see flow 2)"]
     V --> U18{"Estimated age<br/>under 18?"}
     U18 -- Yes --> BL(["Blocked: 'CNIC verification<br/>needed, coming soon'"])
-    U18 -- No --> Q["Questions: briefcase + scenes,<br/>topics, second date, social battery"]
+    U18 -- No --> Q["Questions: briefcase + scenes,<br/>topics, second date, red/green flags,<br/>phone at 9pm, social battery"]
     Q --> G["AI builds vibe profile<br/>+ EmbeddingGemma embedding<br/>(stored, done once)"]
     G --> PAY["Mock payment PKR 300"]
     PAY --> M["Run matching<br/>(trigger: signup)"]

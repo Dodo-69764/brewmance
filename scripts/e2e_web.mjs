@@ -181,9 +181,21 @@ try {
     assert.ok(!JSON.stringify(both.labels).includes("Secret"));
   });
 
+  await step("the phone game adds up to a type", async () => {
+    const { cleanAnswer, guessType } = await import("../apps/web/lib/answers.ts");
+    const { data: q } = await db.from("question_bank").select("*").eq("id", "phone").single();
+    const all = (did, quick = false) => Object.fromEntries(q.options.map((n) => [n.id, { did, quick }]));
+    assert.equal(guessType(q, all("dismiss")), "INTP", "S and N tie, so the later one decides");
+    assert.equal(guessType(q, { ...all("dismiss"), article: { did: "dismiss", quick: true } }), "ISTP", "a quick action counts for more");
+    assert.equal(cleanAnswer(q, { actions: all("going"), type: "ENFP" }), null, "a reply from another notification");
+    assert.equal(cleanAnswer(q, { actions: all("open"), type: "ABCD" }), null, "made-up type");
+    assert.equal(cleanAnswer(q, { actions: all("open"), type: null }), null, "unfinished");
+    assert.deepEqual(cleanAnswer(q, { actions: all("open"), type: "INFP" }).value.type, "INFP");
+  });
+
   await step("answers save", async () => {
     const { data } = await db.from("question_bank").select("id");
-    assert.equal(data.length, 4);
+    assert.equal(data.length, 6);
     const row = { user_id: uid, question_id: "topics", value: { hot_topic: "Chai" } };
     assert.ifError((await db.from("answers").upsert(row)).error);
     assert.ifError((await db.from("answers").upsert({ ...row, value: { hot_topic: "Chai beats coffee", political: "Public transport in Karachi" } })).error);
@@ -195,6 +207,9 @@ try {
     assert.equal((await complete()).status, 400, "missing answer");
     await answer("second_date", ["stars"]);
     await answer("social_battery", { capacity: 20, drain: 5 });
+    const { data: games } = await db.from("question_bank").select("*").in("id", ["flags", "phone"]).order("id");
+    await answer("flags", { [games[0].options[0].id]: "red" });
+    await answer("phone", { actions: Object.fromEntries(games[1].options.map((n) => [n.id, { did: "dismiss", quick: false }])), type: "INFP" });
     const items = ["umbrella", "novel", "map", "plant", "camera"];
     const scenes = { delay: "novel", rain: "umbrella" };
     for (const [why, bad] of Object.entries({
@@ -213,6 +228,8 @@ try {
     await answer("briefcase", { items, scenes });
     assert.equal((await complete()).status, 400, "battery needs both parts");
     await answer("social_battery", { capacity: 20, drain: 5 });
+    assert.equal((await complete()).status, 400, "every flag card needs an answer");
+    await answer("flags", Object.fromEntries(games[0].options.map((c, i) => [c.id, i % 2 ? "red" : "green"])));
     let r = await complete();
     for (let i = 0; i < 2 && r.json.ready === false; i++) r = await complete(); // the AI was busy: the "Try again" button
     assert.equal(r.status, 200, JSON.stringify(r.json));
@@ -221,6 +238,9 @@ try {
     assert.notEqual(first.llm_model, "template", "the AI answered");
     assert.equal(r.json.ready, true);
     assert.ok(r.json.traits.social_energy < 50, "a small battery that drains at once is introverted");
+    assert.ok([null, "social_introvert", "thinking_introvert", "restrained_introvert", "balanced"].includes(r.json.traits.social_type), r.json.traits.social_type);
+    assert.deepEqual(r.json.traits.personality_type, { chosen: "INFP", guess: "INTP" });
+    assert.doesNotMatch(r.json.summary, /INFP|INTP/, "no letters in the text");
     assert.doesNotMatch(r.json.traits.talking_points.join(" "), /\bpack|for an hour/i, "talking points don't repeat the questions");
     assert.equal(JSON.parse(first.embedding).length, 768);
     await answer("briefcase", { items: [...items].reverse(), scenes: { ...scenes, lost: "camera" } });

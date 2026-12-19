@@ -28,11 +28,11 @@ function ForgotForm() {
   if (sent)
     return (
       <Screen art="hot" title="Check your email" intro="If there's an account with that address, we've sent a link to reset your password. Open it in this browser.">
-        <LinkButton href="/auth" variant="outline" className="mt-auto lg:mt-0">Back to sign in</LinkButton>
+        <LinkButton href="/auth?mode=signin" variant="outline" className="mt-auto lg:mt-0">Back to sign in</LinkButton>
       </Screen>
     );
   return (
-    <Screen back="/auth" fact="petition" title="Reset your password" intro="Enter your email and we'll send you a link.">
+    <Screen back="/auth?mode=signin" fact="petition" title="Reset your password" intro="Enter your email and we'll send you a link.">
       <form onSubmit={submit} className="space-y-5">
         <Field label="Email">
           <input name="email" type="email" required autoComplete="email" className={control} />

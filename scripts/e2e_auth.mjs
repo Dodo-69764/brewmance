@@ -91,6 +91,7 @@ try {
         await page.goto("/");
         await page.getByRole("link", { name }).click({ timeout: 3000 });
         await at(page, path);
+        if (name === "Sign in") await page.getByRole("heading", { name: "Welcome back" }).waitFor();
       }
     }
   });
@@ -263,6 +264,10 @@ try {
     assert.equal(await nextButton.isDisabled(), true, "four items aren't enough");
     await pick("Film camera");
     await page.getByText("You'll play 2 scenes").waitFor();
+    await page.getByRole("button", { name: "Take out Film camera" }).click();
+    await page.getByText("4 packed").waitFor();
+    await page.getByRole("button", { name: "Film camera", exact: true }).dragTo(page.getByRole("list", { name: "In your briefcase" }));
+    await page.getByText("You'll play 2 scenes").waitFor();
     for (const item of ["Perfume", "Journal", "Notebook", "Football", "Headphones"]) await pick(item);
     await page.getByText("10 of 10 packed. You'll play 5 scenes").waitFor();
     assert.equal(await page.getByRole("button", { name: "Sketchbook" }).isDisabled(), true, "ten is the limit");
@@ -292,10 +297,51 @@ try {
     assert.equal(await page.getByRole("group", { name: "Pick your perfect second date" }).getByRole("button").count(), 8);
     await pick("Stargazing");
     await nextButton.click();
+
+    // Red flag, green flag: one card dragged, the rest with buttons, then one flipped.
+    const first = await page.getByText("They turn up twenty minutes early").boundingBox();
+    await page.mouse.move(first.x + 20, first.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(first.x - 200, first.y + 10, { steps: 6 });
+    await page.mouse.up();
+    for (let i = 2; i <= 8; i++) {
+      await page.getByText(`Card ${i} of 8`).waitFor();
+      assert.equal(await nextButton.isDisabled(), true);
+      await pick(i % 2 ? "Red flag" : "Green flag");
+    }
+    await page.getByRole("button", { name: /twenty minutes early.*Red flag/ }).click();
+    await page.getByRole("button", { name: /twenty minutes early.*Green flag/ }).waitFor();
+    await nextButton.click();
+
+    // The phone: the answers below add up to ENFP, and any side can be changed.
+    for (const [i, name] of ["On my way!", "I'm here for you", "Sure, I'll wing it", "Open", "Open", "You look lovely", "Swipe away", "Keep it free"].entries()) {
+      await page.getByText(`Notification ${i + 1} of 8`).waitFor();
+      assert.equal(await nextButton.isDisabled(), true);
+      await pick(name);
+    }
+    await page.getByText("ENFP", { exact: true }).waitFor();
+    await pick("Introvert");
+    await page.getByText("INFP", { exact: true }).waitFor();
+    await nextButton.click();
     await page.getByRole("slider").fill("20");
     assert.equal(await page.getByRole("button", { name: "Finish" }).isDisabled(), true);
     await pick("Quickly");
     assert.equal(await page.getByRole("button", { name: "Finish" }).isEnabled(), true);
+  });
+
+  await step("an old saved copy of someone's progress doesn't send them back", async (page) => {
+    const user = await account({ status: "questions" });
+    await signIn(page, user);
+    await at(page, "/onboarding/questions");
+    await page.waitForTimeout(1500); // the browser saves its copy about a second later
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem("brewmance-cache"));
+      saved.clientState.queries.find((q) => q.queryKey[0] === "me").state.data.next = "/onboarding/details";
+      localStorage.setItem("brewmance-cache", JSON.stringify(saved));
+    });
+    await page.reload();
+    await page.getByRole("button", { name: "Umbrella" }).waitFor();
+    assert.equal(new URL(page.url()).pathname, "/onboarding/questions");
   });
 
   await step("friendly errors", async (page) => {

@@ -31,12 +31,18 @@ function JudgeNotice() {
 function AuthForm() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
-  const [mode, setMode] = useState<"signup" | "signin">(next ? "signin" : "signup");
   const [note, setNote] = useState(CALLBACK_ERRORS[params.get("error") ?? ""] ?? "");
   const [busy, setBusy] = useState(false);
   const [judge, setJudge] = useState(false);
   const goNext = useGoNext();
-  const signup = mode === "signup";
+  // The address holds the tab, so links can open either one and Next.js can't bring back an old choice.
+  const mode = params.get("mode") ?? (next ? "signin" : "signup");
+  const signup = mode !== "signin";
+  const setMode = (m: string) => {
+    const query = new URLSearchParams(params);
+    query.set("mode", m);
+    window.history.replaceState(null, "", `/auth?${query}`);
+  };
 
   useEffect(() => {
     supabaseBrowser().auth.getSession().then(({ data }) => setJudge(!!data.session?.user.is_anonymous));
@@ -103,8 +109,8 @@ function AuthForm() {
       )}
       <div className="grid grid-cols-2 rounded-lg bg-mist/60 p-1" role="group" aria-label="Sign up or sign in">
         {(["signup", "signin"] as const).map((m) => (
-          <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setNote(""); }}
-            className={`min-h-11 rounded-md text-sm font-bold ${mode === m ? "bg-espresso text-white" : "text-mocha"}`}>
+          <button key={m} type="button" aria-pressed={signup === (m === "signup")} onClick={() => { setMode(m); setNote(""); }}
+            className={`min-h-11 rounded-md text-sm font-bold ${signup === (m === "signup") ? "bg-espresso text-white" : "text-mocha"}`}>
             {m === "signup" ? "Sign up" : "Sign in"}
           </button>
         ))}

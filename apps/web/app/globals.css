@@ -131,6 +131,17 @@ body {
 .scrap { rotate: -1.2deg; }
 .scrap-paper { background: radial-gradient(circle at 92% 8%, transparent 2.1rem, rgb(138 75 34 / 0.16) 2.2rem 2.45rem, transparent 2.6rem), radial-gradient(ellipse at center, #ecd9bd 45%, #d9b98f); }
 
+/* The social battery. The liquid is as tall as the battery and slides down, so changing the level only moves it. */
+.battery { position: relative; width: 11rem; height: 19rem; overflow: hidden; border-radius: 1rem; background: var(--color-foam); }
+.battery-liquid { position: absolute; inset: 0; background: var(--charge); transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.5s; }
+.battery-fade { position: absolute; inset: 0; transform-origin: top; background: linear-gradient(rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.45) 55%, transparent); transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.battery-wave { position: absolute; top: -1px; left: 0; width: 200%; height: 1.1rem; }
+.battery-drop { position: absolute; top: 0.8rem; width: 0.6rem; height: 1.6rem; border-radius: 1rem; background: var(--charge); opacity: 0; }
+.battery-number { position: absolute; left: 50%; bottom: 0.75rem; translate: -50%; border-radius: 0.5rem; background: var(--color-foam); padding: 0.1rem 0.6rem; font-weight: 800; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.item-icon { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.phone-screen { background: linear-gradient(#173f4f, #0a6b57 65%, #c98b4b); }
+.spectrum { background: linear-gradient(90deg, var(--color-green), var(--color-brew) 50%, var(--color-signal)); }
+
 /* The Guard. Coffee cools slowly and warms up quickly. */
 .guard-cup { fill: #fff; }
 .guard-cup-line { stroke: #fff; }
@@ -166,7 +177,14 @@ body {
   .guard-sip { transform-origin: 116px 205px; animation: guard-sip 3.6s ease-in-out infinite; }
   .hint-arrow { animation: hint-arrow 1.2s ease-in-out infinite; }
   .hint-text { animation: hint-text 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-  .battery-fill { animation: battery-drain linear infinite; }
+  .battery-wave { animation: battery-wave 3.5s linear infinite; }
+  .battery-drop { animation: battery-drop var(--speed) linear infinite; }
+  .case-bump-a { animation: case-bump-a 0.35s ease-out; }
+  .case-bump-b { animation: case-bump-b 0.35s ease-out; }
+  .item-in { animation: item-in 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .item:enabled:hover .item-icon { transform: translateY(-3px) rotate(-6deg); }
+  .card-in { animation: card-in 0.25s ease-out; }
+  .note-in { animation: note-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
   .guard-cold .guard-wing { animation: none; }
   .guard-cold .guard-body { animation: guard-shiver 0.16s linear 1.2s 14 alternate; }
 }
@@ -182,7 +200,13 @@ body {
 @keyframes train-arrive { from { transform: translateX(-9rem); } }
 @keyframes guard-hop { 40% { transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .headline, .ticket, .ticket-half, .finale { transform: none; opacity: 1; } .heart-puff { display: none; } }
-@keyframes battery-drain { 0%, 8% { transform: none; } 88%, 100% { transform: scaleX(0.08); } }
+@keyframes battery-wave { to { transform: translateX(-50%); } }
+@keyframes battery-drop { from { transform: translateY(0); opacity: 0; } 15% { opacity: 0.7; } to { transform: translateY(16rem); opacity: 0; } }
+@keyframes case-bump-a { 40% { transform: translateY(5px) rotate(-0.5deg); } }
+@keyframes case-bump-b { 40% { transform: translateY(5px) rotate(0.5deg); } }
+@keyframes item-in { from { transform: translateY(3rem) rotate(-14deg) scale(0.6); opacity: 0; } }
+@keyframes card-in { from { transform: translateY(1rem) scale(0.95); } }
+@keyframes note-in { from { transform: translateY(-2.5rem); opacity: 0; } }
 @keyframes guard-ask { 0%, 100% { transform: translateY(4px) rotate(-6deg); } 50% { transform: translateY(-8px) rotate(6deg); } }
 @keyframes guard-tap { from { transform: translateY(0); } to { transform: translateY(-9px); } }
 @keyframes guard-sip { 0%, 30%, 85%, 100% { transform: translateY(6px); } 42%, 70% { transform: translateY(-12px) rotate(-5deg); } }

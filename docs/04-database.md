@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.7.0 · Last updated: 2026-12-20
+Docs version: v0.8.0 · Last updated: 2026-12-20
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -137,18 +137,18 @@ erDiagram
         smallint city_id FK
         smallint discount_percent "replaced by coupon_pkr"
         bool is_placeholder
-        float lat "planned in 0004"
-        float lng "planned in 0004"
-        text image_url "planned in 0004"
-        jsonb opening_hours "planned in 0004"
-        int coupon_pkr "planned in 0004"
-        text coupon_terms "planned in 0004"
+        float lat "planned in 0005"
+        float lng "planned in 0005"
+        text image_url "planned in 0005"
+        jsonb opening_hours "planned in 0005"
+        int coupon_pkr "planned in 0005"
+        text coupon_terms "planned in 0005"
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK "planned in 0005"
-        uuid user_id PK "planned in 0005"
-        text status "planned in 0005"
-        timestamptz created_at "planned in 0005"
+        uuid booking_id PK "planned in 0006"
+        uuid user_id PK "planned in 0006"
+        text status "planned in 0006"
+        timestamptz created_at "planned in 0006"
     }
     CAFE_SLOTS {
         uuid id PK
@@ -177,9 +177,9 @@ erDiagram
 (`judge_passes` stands alone: `code`, `label`, `uses_left`, `expires_at`. Only the server can see it.)
 
 ## Planned migrations (not applied)
-The numbers start at `0004` because `0003` (connection points) is already applied.
+The numbers start at `0005` because `0004` (the two personality games) is already applied.
 
-**`0004`: café map and coupons.** Adds to `cafes`:
+**`0005`: café map and coupons.** Adds to `cafes`:
 
 | Column | Type | Use |
 |---|---|---|
@@ -191,7 +191,7 @@ The numbers start at `0004` because `0003` (connection points) is already applie
 
 `coupon_pkr` replaces `discount_percent`.
 
-**`0005`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
+**`0006`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
 
 ## Table notes
 

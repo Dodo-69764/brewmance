@@ -1,6 +1,6 @@
 # 07 · API
 
-Docs version: v0.7.0 · Last updated: 2026-12-20
+Docs version: v0.8.0 · Last updated: 2026-12-20
 
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
@@ -60,7 +60,7 @@ Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed 
 | `/onboarding/photos` | Upload 2–6 photos, client resize, face check per photo |
 | `/onboarding/selfie` | Live camera + location permission → result screen with badges |
 | `/blocked` | Under-18 estimate: "CNIC verification coming soon" |
-| `/onboarding/questions` | Renders `question_bank`: briefcase and scenes, topic tabs, second date, social battery |
+| `/onboarding/questions` | Renders `question_bank`: briefcase and scenes, topic tabs, second date, red or green flags, phone at 9pm, social battery |
 | `/onboarding/pay` | Mock PKR 300 |
 | `/match` | Match card / waiting pool / cooldown countdown |
 | `/match/feedback` | "Why didn't you like them?" |

@@ -123,7 +123,7 @@ export function Meeting() {
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 lg:px-10">
           <header className="flex items-center justify-between py-5">
             <Wordmark />
-            <Link href="/auth" className="inline-flex min-h-11 items-center font-bold text-espresso underline-offset-4 hover:underline">Sign in</Link>
+            <Link href="/auth?mode=signin" className="inline-flex min-h-11 items-center font-bold text-espresso underline-offset-4 hover:underline">Sign in</Link>
           </header>
           <div className="pt-2 lg:pt-6">
             <div inert={moving} className="headline">

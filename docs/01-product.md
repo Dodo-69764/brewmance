@@ -1,6 +1,6 @@
 # 01 · Product
 
-Docs version: v0.7.0 · Last updated: 2026-12-20
+Docs version: v0.8.0 · Last updated: 2026-12-20
 
 ## One-liner
 **Brewmance: AI matchmaking that sets up first dates at local coffee spots.**
@@ -36,7 +36,7 @@ App name and team name are final: **Brewmance** by **Team Cupid 2.0**.
 | Live selfie verification | In-app camera only, no gallery upload. Gives two badges (see `05-verification.md`) |
 | City check | Browser geolocation → reverse geocode → compare with the claimed city |
 | Under-18 block | If the estimated age is under 18, the user can't match. Screen: "CNIC verification needed, coming soon" |
-| Quirky questions | Briefcase with scenes, topic tabs, perfect second date, social battery. The team's list, with placeholder wording. See `14-connection-points.md` |
+| Quirky questions | Briefcase with scenes, topic tabs, perfect second date, red or green flags, your phone at 9pm, social battery. The team's list, with placeholder wording. See `14-connection-points.md` |
 | AI vibe profile | AI turns answers into a summary + traits (stored, generated once per answer set) |
 | Matching | Event-triggered (sign-up, rejection, bad date). Waiting pool. Minimum score. **Placeholder scoring for now** |
 | Match card | Shows the other person, the AI's "why you two might click" line and icebreakers. Accept or reject |

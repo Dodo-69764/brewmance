@@ -2,52 +2,77 @@
 
 import { useState } from "react";
 import {
-  batteryOf, briefcaseOf, DRAIN, limits, MAX_TEXT, type Option, packedItems, type Question, type Scene, sceneChoice, type Tab, textOf,
+  briefcaseOf, limits, MAX_TEXT, type Option, packedItems, type Question, type Scene, sceneChoice, type Tab, textOf,
 } from "@/lib/answers";
 import type { Json } from "@/lib/supabase/types";
+import { BatteryInput } from "./battery";
 import { DateScene } from "./date-scene";
+import { Flags, Phone } from "./games";
+import { ItemIcon } from "./item-icon";
 import { control } from "./ui";
 
 type Props = { q: Question; value?: Json; onChange: (v: Json) => void };
 const chosen = (on: boolean) => (on ? "border-green bg-green text-white" : "border-steel bg-foam text-ink hover:bg-mist/50");
+const tile = (on: boolean) => (on ? "border-green bg-mint text-green" : "border-mist bg-foam text-ink hover:border-steel");
 const chip = "min-h-11 rounded-lg border px-4 text-base font-semibold transition-colors disabled:opacity-40";
 const scenesOf = (value?: Json) => (value as { scenes?: Record<string, Json> } | undefined)?.scenes ?? {};
 
-/** The case has ten pockets. Each one shows an item, or waits for one. */
+/** Click or drag things in, and click a pocket to take something out. */
 function Briefcase({ q, value, onChange }: Props) {
   const items = packedItems(value);
   const { items: options, scenes } = briefcaseOf(q);
   const [min, max] = limits(q);
+  const [over, setOver] = useState(false);
   const shown = scenes.filter((s) => s.min_items <= items.length).length;
+  const labelOf = (id: string) => options.find((o) => o.id === id)?.label ?? id;
+  const full = items.length >= max;
+  const toggle = (id: string) => onChange({ items: items.includes(id) ? items.filter((i) => i !== id) : [...items, id], scenes: scenesOf(value) });
   return (
     <>
-      <div className="w-full">
+      <div
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          const id = e.dataTransfer.getData("text/plain");
+          if (options.some((o) => o.id === id) && !items.includes(id) && !full) toggle(id);
+        }}
+        className={`w-full ${items.length ? (items.length % 2 ? "case-bump-a" : "case-bump-b") : ""}`}
+      >
         <div aria-hidden className="mx-auto h-5 w-28 rounded-t-xl border-[6px] border-b-0 border-espresso" />
-        <ul aria-label="In your briefcase" className="grid min-h-20 grid-cols-2 gap-2 rounded-xl border-[6px] border-espresso bg-brew-dark p-3 sm:grid-cols-5">
-          {Array.from({ length: max }, (_, i) => (
-            <li key={i} className={`grid min-h-11 place-items-center rounded-lg px-2 text-center text-sm leading-tight sm:min-h-14 ${items[i] ? "bg-milk font-bold text-espresso" : "border-2 border-dashed border-milk/40 max-sm:hidden"}`}>
-              {items[i] && (options.find((o) => o.id === items[i])?.label ?? items[i])}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div role="group" aria-label={q.prompt} className="flex flex-wrap gap-2">
-        {options.map((o) => {
-          const on = items.includes(o.id);
-          const next = on ? items.filter((i) => i !== o.id) : [...items, o.id];
-          return (
-            <button key={o.id} type="button" aria-pressed={on} disabled={!on && items.length >= max}
-              onClick={() => onChange({ items: next, scenes: scenesOf(value) })} className={`${chip} ${chosen(on)}`}>
-              {o.label}
-            </button>
-          );
-        })}
+        <div className={`rounded-2xl border-[6px] border-espresso p-3 transition-colors ${over && !full ? "bg-brew" : "bg-brew-dark"}`}>
+          <ul aria-label="In your briefcase" className="grid grid-cols-5 gap-2">
+            {Array.from({ length: max }, (_, i) => (
+              <li key={i} className={`h-14 rounded-lg sm:h-[4.75rem] ${items[i] ? "bg-milk" : "border-2 border-dashed border-milk/40"}`}>
+                {items[i] && (
+                  <button type="button" aria-label={`Take out ${labelOf(items[i])}`} title={`${labelOf(items[i])}: click to take it out`} onClick={() => toggle(items[i])} className="grid size-full place-items-center rounded-lg hover:bg-blush">
+                    <span key={items[i]} className="item-in"><ItemIcon id={items[i]} className="size-10 sm:size-14" /></span>
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <p role="status" className="text-mocha">
         {items.length < min
           ? `${items.length} packed. Add at least ${min - items.length} more.`
           : `${items.length} of ${max} packed. You'll play ${shown} scenes with them${shown < scenes.length ? ". Pack more to unlock more." : "."}`}
       </p>
+      <div role="group" aria-label={q.prompt} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        {options.map((o) => {
+          const on = items.includes(o.id);
+          return (
+            <button key={o.id} type="button" aria-pressed={on} disabled={!on && full} onClick={() => toggle(o.id)}
+              draggable={!on && !full} onDragStart={(e) => { e.dataTransfer.setData("text/plain", o.id); e.dataTransfer.effectAllowed = "move"; }}
+              className={`item flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-1.5 py-2 text-center text-sm leading-tight font-semibold transition-colors disabled:opacity-40 ${tile(on)}`}>
+              <ItemIcon id={o.id} className="item-icon size-11" />
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
     </>
   );
 }
@@ -61,7 +86,8 @@ export function SceneInput({ q, scene, value, onChange }: Props & { scene: Scene
     <div role="group" aria-label={scene.text} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {items.map((id) => (
         <button key={id} type="button" aria-pressed={picked === id} onClick={() => onChange({ items, scenes: { ...scenesOf(value), [scene.id]: id } })}
-          className={`min-h-16 rounded-xl border-2 px-3 text-lg font-bold transition-colors lg:min-h-24 ${chosen(picked === id)}`}>
+          className={`item flex min-h-28 flex-col items-center justify-center gap-2 rounded-xl border-2 p-3 text-lg leading-tight font-bold transition-colors lg:min-h-36 ${tile(picked === id)}`}>
+          <ItemIcon id={id} className="item-icon size-14 lg:size-16" />
           {options.find((o) => o.id === id)?.label ?? id}
         </button>
       ))}
@@ -101,49 +127,13 @@ function Tabs({ q, value, onChange }: Props) {
   );
 }
 
-const SIZES: [number, string][] = [
-  [20, "Tiny: one good conversation is plenty"], [45, "Small: a quiet evening with a few people"],
-  [70, "Medium: a party, then a day off"], [90, "Big: bring everyone"], [100, "Endless: the party is wherever I am"],
-];
-const DRAIN_SECONDS = [14, 9, 5.5, 3, 1.5];
-
-function Battery({ value, onChange }: Props) {
-  const { capacity, drain } = batteryOf(value);
-  const size = SIZES.find(([n]) => capacity <= n)![1];
-  const colour = capacity < 35 ? "var(--color-signal)" : capacity < 65 ? "var(--color-brew)" : "var(--color-green)";
-  return (
-    <div className="space-y-8">
-      <div aria-hidden className="mx-auto flex w-full max-w-xl items-center">
-        <div className="h-24 flex-1 rounded-2xl border-[7px] border-espresso bg-foam p-2 sm:h-32">
-          <div className="h-full" style={{ width: `${Math.max(capacity, 6)}%` }}>
-            <div key={drain} className={`h-full origin-left rounded-lg ${drain ? "battery-fill" : ""}`} style={{ background: colour, animationDuration: drain ? `${DRAIN_SECONDS[drain - 1]}s` : undefined }} />
-          </div>
-        </div>
-        <div className="h-12 w-4 rounded-r-lg bg-espresso" />
-      </div>
-      <label className="block">
-        <span className="text-xl font-bold text-espresso">How big is it?</span>
-        <input type="range" min={0} max={100} step={5} value={capacity} aria-valuetext={size}
-          onChange={(e) => onChange({ capacity: Number(e.target.value), drain })} className="mt-2 h-11 w-full accent-green" />
-        <span className="block text-mocha">{size}</span>
-      </label>
-      <div role="group" aria-labelledby="drain">
-        <p id="drain" className="text-xl font-bold text-espresso">How fast does it drain around people?</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {DRAIN.map((d, i) => (
-            <button key={d} type="button" aria-pressed={drain === i + 1} onClick={() => onChange({ capacity, drain: i + 1 })} className={`${chip} ${chosen(drain === i + 1)}`}>{d}</button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Renders whatever is in question_bank, so changing a question's words or options needs no code. */
 export function QuestionInput({ q, value, onChange }: Props) {
   if (q.kind === "briefcase") return <Briefcase q={q} value={value} onChange={onChange} />;
   if (q.kind === "tabs") return <Tabs q={q} value={value} onChange={onChange} />;
-  if (q.kind === "battery") return <Battery q={q} value={value} onChange={onChange} />;
+  if (q.kind === "battery") return <BatteryInput value={value} onChange={onChange} />;
+  if (q.kind === "flags") return <Flags q={q} value={value} onChange={onChange} />;
+  if (q.kind === "phone") return <Phone q={q} value={value} onChange={onChange} />;
   if (q.kind === "free_text")
     return <textarea aria-label={q.prompt} rows={5} maxLength={MAX_TEXT} value={textOf(value)} onChange={(e) => onChange({ text: e.target.value })} className={`${control} py-3`} />;
 

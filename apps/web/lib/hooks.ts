@@ -7,6 +7,7 @@ import { canGoBackTo, destination } from "./auth/next-step";
 import { CACHE_KEY, storage } from "./cache";
 import type { Details } from "./details";
 import { api, type Me, type Vibe } from "./fetcher";
+import { socialType } from "./social";
 import { supabaseBrowser } from "./supabase/client";
 
 const noStore = () => () => {};
@@ -63,9 +64,13 @@ export function useStep(...allowed: string[]) {
   const router = useRouter();
   const ok = !!me.data && (allowed.includes(me.data.next) || canGoBackTo(allowed[0], me.data));
   const target = me.data && !ok ? me.data.next : null;
+  const { dataUpdatedAt, refetch } = me;
   useEffect(() => {
-    if (target) router.replace(target);
-  }, [target, router]);
+    if (!target) return;
+    // A copy saved before this page loaded can be a step behind, so check before sending anyone back.
+    if (dataUpdatedAt < performance.timeOrigin) refetch();
+    else router.replace(target);
+  }, [target, router, dataUpdatedAt, refetch]);
   return { me: ok ? me.data : undefined, error: me.error, refetch: me.refetch };
 }
 
@@ -84,14 +89,15 @@ export function useSignOut() {
 /** My saved vibe profile, or null before the questions are done. Reading it never calls the AI. */
 export const usePersonality = (userId?: string) =>
   useQuery({
-    queryKey: ["personality", userId, 3], // bump when the shape of Vibe changes, because browsers save a copy
+    queryKey: ["personality", userId, 4], // bump when the shape of Vibe changes, because browsers save a copy
     enabled: !!userId,
     staleTime: (q) => (q.state.data?.ready ? Infinity : 0), // an unfinished copy saved by the browser must not stick
     queryFn: async (): Promise<Vibe | null> => {
       const { data, error } = await supabaseBrowser()
         .from("personalities").select("summary, traits, llm_model").eq("user_id", userId!).maybeSingle();
       if (error) throw new Error("We couldn't load your vibe profile.");
-      const traits = (data?.traits ?? {}) as { talking_points?: string[]; social_energy?: number | null };
-      return data && { ready: data.llm_model !== "template", summary: data.summary, social_energy: traits.social_energy ?? null, talking_points: traits.talking_points ?? [] };
+      const traits = (data?.traits ?? {}) as { talking_points?: string[]; social_energy?: number | null; social_type?: string | null; personality_type?: { chosen: string } | null };
+      const energy = traits.social_energy ?? null;
+      return data && { ready: data.llm_model !== "template", summary: data.summary, social_energy: energy, social_type: socialType(traits.social_type, energy), personality_type: traits.personality_type?.chosen ?? null, talking_points: traits.talking_points ?? [] };
     },
   });

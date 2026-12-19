@@ -1,12 +1,14 @@
 # 13 · Design: The Line
 
-Docs version: v0.7.0 · Last updated: 2026-12-20
+Docs version: v0.8.0 · Last updated: 2026-12-20
 
 ## The idea
 Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
 
 - **Red is you, green is your match.** Two little trains on real tracks, labelled "You" and "Your match", meet at one cup of coffee. Plain coloured lines looked like wires, so always draw rails and sleepers (`Track` and `Train` in `components/train.tsx`).
 - **The landing page** (`components/meeting.tsx`): scrolling drives the trains together while three train tickets rise from behind the tracks, one for each step. Each ticket arrives whole, then tears in two, and its halves leave up and outwards in a V while the next one rises between them. The Guard acts out each ticket (typing, celebrating, drinking coffee), and celebrates on the platform when the trains meet. A sign always names the next stop, so there's a reason to keep scrolling, and clicking it goes there. On a computer they lean towards the mouse and their headlights follow it. With animations turned off, the trains are already together and the tickets are a plain list. It has to stay smooth on older laptops: scroll values are set only on the parts that move, never on the whole section, shadows on moving parts are plain box shadows, and anything out of sight is paused.
+- **The end of sign-up** (`LastStop` in `components/profile-card.tsx`) sits at the bottom of the profile: a spectrum from introvert to extrovert with the Guard as the marker, then the train waiting one stop before "Your match".
+- **Questions are things to play with.** Briefcase items are drawn (`components/item-icon.tsx`) and can be clicked or dragged in. The battery is upright with moving liquid (`components/battery.tsx`). Cards and notifications can be swiped (`components/games.tsx`). Anything that can be dragged also has a button.
 - **Keep the train theme in the visuals.** Buttons say what they do ("Sign in", not "Board now").
 
 ## Layout: computers first
