@@ -62,6 +62,7 @@ brewmance/
 │   ├── 13-design.md           # The Line look and the Guard mascot
 │   ├── 14-connection-points.md # What we ask people, must-haves and the questions
 │   ├── 15-coffee-facts.md     # "Did you know?" notes and their sources
+│   ├── 16-chat-and-dates.md   # Chat, unmatch/block/report, AI replies for demos, the café date
 │   ├── brand/                 # Logo, app icon and mascot images
 │   ├── CHANGELOG.md           # What changed in each docs version
 │   └── diagrams.html          # Every diagram rendered in one page (open in a browser)

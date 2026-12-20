@@ -40,7 +40,7 @@
 
     subgraph Vercel[&quot;Vercel (Hobby) · brewmanceapp.vercel.app · syd1&quot;]
         API[&quot;Next.js route handlers&lt;br/&gt;(server only)&quot;]
-        CRON[&quot;Daily cron&lt;br/&gt;/api/cron/keep-awake&quot;]
+        CRON[&quot;Daily cron&lt;br/&gt;/api/cron/keep-awake&lt;br/&gt;+ deletes old chats&quot;]
     end
 
     subgraph Supabase[&quot;Supabase (free)&quot;]
@@ -242,6 +242,10 @@
     CAFES ||--o{ CAFE_SLOTS : &quot;cafe_id&quot;
     CAFE_SLOTS ||--o{ BOOKINGS : &quot;slot_id&quot;
     PROFILES ||--o{ PAYMENTS : &quot;user_id&quot;
+    MATCHES ||--o{ MESSAGES : &quot;match_id&quot;
+    PROFILES ||--o{ MESSAGES : &quot;sender_id&quot;
+    PROFILES ||--o{ BLOCKS : &quot;blocker_id / blocked_id&quot;
+    PROFILES ||--o{ REPORTS : &quot;reporter_id / reported_id&quot;
     BOOKINGS ||--o{ SAFETY_CHECKINS : &quot;booking_id (planned)&quot;
     PROFILES ||--o{ SAFETY_CHECKINS : &quot;user_id (planned)&quot;
 
@@ -385,18 +389,18 @@
         smallint city_id FK
         smallint discount_percent &quot;replaced by coupon_pkr&quot;
         bool is_placeholder
-        float lat &quot;planned in 0007&quot;
-        float lng &quot;planned in 0007&quot;
-        text image_url &quot;planned in 0007&quot;
-        jsonb opening_hours &quot;planned in 0007&quot;
-        int coupon_pkr &quot;planned in 0007&quot;
-        text coupon_terms &quot;planned in 0007&quot;
+        float lat &quot;planned in 0009&quot;
+        float lng &quot;planned in 0009&quot;
+        text image_url &quot;planned in 0009&quot;
+        jsonb opening_hours &quot;planned in 0009&quot;
+        int coupon_pkr &quot;planned in 0009&quot;
+        text coupon_terms &quot;planned in 0009&quot;
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK &quot;planned in 0008&quot;
-        uuid user_id PK &quot;planned in 0008&quot;
-        text status &quot;planned in 0008&quot;
-        timestamptz created_at &quot;planned in 0008&quot;
+        uuid booking_id PK &quot;planned in 0010&quot;
+        uuid user_id PK &quot;planned in 0010&quot;
+        text status &quot;planned in 0010&quot;
+        timestamptz created_at &quot;planned in 0010&quot;
     }
     CAFE_SLOTS {
         uuid id PK
@@ -412,6 +416,25 @@
         uuid proposed_by FK
         booking_status_t status
         text voucher_code
+    }
+    MESSAGES {
+        bigint id PK
+        uuid match_id FK
+        uuid sender_id FK
+        text kind
+        text body
+    }
+    BLOCKS {
+        uuid blocker_id PK
+        uuid blocked_id PK
+        uuid match_id FK
+    }
+    REPORTS {
+        uuid id PK
+        uuid reporter_id FK
+        uuid reported_id FK
+        text reason_code
+        text status
     }
     PAYMENTS {
         uuid id PK
@@ -432,6 +455,15 @@
   P --&gt; M[&quot;create_match()&lt;br/&gt;gate re-checked&quot;]
   M --&gt; W[&quot;AI reveal&lt;br/&gt;once per match&quot;]
   W --&gt; V[&quot;/match reveal&quot;]
+</pre></section>
+<section class="card"><div class="eyebrow">16 · Chat and the café date</div><h2>16 · Chat and the café date</h2><pre class="mermaid" id="d12">stateDiagram-v2
+    [*] --&gt; accepted: both say yes
+    accepted --&gt; booked: a café time is confirmed
+    booked --&gt; accepted: either calls the date off
+    accepted --&gt; cancelled: unmatch or block
+    booked --&gt; cancelled: unmatch or block
+    note right of accepted: chat open
+    note right of cancelled: chat gone from both screens, kept 60 days for reports
 </pre></section>
 </main>
 <footer>Generated from the Mermaid blocks in docs/*.md</footer>

@@ -1,8 +1,42 @@
 # Docs changelog
 
-Docs version: v0.17.2 · Last updated: 2026-12-20
+Docs version: v0.18.1 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.18.1] - 2026-12-20
+
+### Fixed
+- A signed-in browser whose account was deleted got "Something went wrong" on `/onboarding/basics`. The server now signs it out and the app sends it to sign in (`12-auth.md`).
+- Unmatching failed: `match_feedback` didn't allow the `unmatch` stage or its reasons. Migration `0008_unmatch_feedback.sql` (planned map and check-in migrations move to `0009` and `0010`).
+- The café picker: 24-hour times on the departures board, the line fits without scrolling, short stop names.
+- Demo replies never contain dashes.
+
+## [0.18.0] - 2026-12-20
+
+### Added
+- **Chat** between matches once both say yes: live messages, a brewing cup while the other person types, icebreakers, and notes from Brewmance (`16-chat-and-dates.md`, `07-api.md`).
+- **AI replies for demo profiles**, always labelled as AI, at most 40 per match (`16-chat-and-dates.md`; CLAUDE.md rule 6).
+- **Unmatch, block and report.** Unmatching or blocking ends the match and closes the chat for good: nobody can reply.
+- **The café date:** real cafés in each city as stops on a coffee line, a departures board of times, "Let the Guard pick", the other person's answer, and the date as a ticket. Coupons come later.
+- **The team's chat brief:** a closed chat disappears from both screens; messages are kept 60 days for reports, then deleted by the daily cron; demo replies use a fuller persona and text according to their social battery; chat replies try Gemini Flash, then OpenRouter (optional `OPENROUTER_API_KEY`), Gemma and Groq. The privacy page covers chats.
+- Migration `0007_chat_and_dates.sql`: `messages`, `blocks`, `reports`, `take_slot`/`free_slot`, and 19 real cafés (the "Demo Café" rows are switched off).
+
+### Changed
+- Open question 12 (no chat) and 14 (real cafés) are decided (`11-open-questions.md`).
+
+## [0.17.4] - 2026-12-20
+
+### Fixed
+- "Show me different jars" on the love coins question did nothing: the click event reached the deal function as a topic tab, which failed without a word. It now deals ten new jars.
+
+### Changed
+- The second line while the vibe profile brews now reads "Seeing how your answers fit together…".
+
+## [0.17.3] - 2026-12-20
+
+### Added
+- Live results: the site is up at https://brewmanceapp.vercel.app; `prod_check.mjs` passes 15/15 there; Vercel's DDoS protection challenges scripted bursts (`10-build-plan.md`, "Production tests").
 
 ## [0.17.2] - 2026-12-20
 

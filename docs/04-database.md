@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.17.2 · Last updated: 2026-12-20
+Docs version: v0.18.1 · Last updated: 2026-12-20
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -39,6 +39,10 @@ erDiagram
     CAFES ||--o{ CAFE_SLOTS : "cafe_id"
     CAFE_SLOTS ||--o{ BOOKINGS : "slot_id"
     PROFILES ||--o{ PAYMENTS : "user_id"
+    MATCHES ||--o{ MESSAGES : "match_id"
+    PROFILES ||--o{ MESSAGES : "sender_id"
+    PROFILES ||--o{ BLOCKS : "blocker_id / blocked_id"
+    PROFILES ||--o{ REPORTS : "reporter_id / reported_id"
     BOOKINGS ||--o{ SAFETY_CHECKINS : "booking_id (planned)"
     PROFILES ||--o{ SAFETY_CHECKINS : "user_id (planned)"
 
@@ -182,18 +186,18 @@ erDiagram
         smallint city_id FK
         smallint discount_percent "replaced by coupon_pkr"
         bool is_placeholder
-        float lat "planned in 0007"
-        float lng "planned in 0007"
-        text image_url "planned in 0007"
-        jsonb opening_hours "planned in 0007"
-        int coupon_pkr "planned in 0007"
-        text coupon_terms "planned in 0007"
+        float lat "planned in 0009"
+        float lng "planned in 0009"
+        text image_url "planned in 0009"
+        jsonb opening_hours "planned in 0009"
+        int coupon_pkr "planned in 0009"
+        text coupon_terms "planned in 0009"
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK "planned in 0008"
-        uuid user_id PK "planned in 0008"
-        text status "planned in 0008"
-        timestamptz created_at "planned in 0008"
+        uuid booking_id PK "planned in 0010"
+        uuid user_id PK "planned in 0010"
+        text status "planned in 0010"
+        timestamptz created_at "planned in 0010"
     }
     CAFE_SLOTS {
         uuid id PK
@@ -209,6 +213,25 @@ erDiagram
         uuid proposed_by FK
         booking_status_t status
         text voucher_code
+    }
+    MESSAGES {
+        bigint id PK
+        uuid match_id FK
+        uuid sender_id FK
+        text kind
+        text body
+    }
+    BLOCKS {
+        uuid blocker_id PK
+        uuid blocked_id PK
+        uuid match_id FK
+    }
+    REPORTS {
+        uuid id PK
+        uuid reporter_id FK
+        uuid reported_id FK
+        text reason_code
+        text status
     }
     PAYMENTS {
         uuid id PK
@@ -235,10 +258,20 @@ Written for algorithm v1 (`06-matching.md`):
 - `match_runs` (server-only): the steps of each match run.
 - `match_feedback.reason_code`: `no_click`, `too_different`, `not_my_type`, `schedule` or `other`.
 
-## Planned migrations (not applied)
-The numbers start at `0007` because `0006` is matching v1.
+## `0007`: chat and the café date
+For `16-chat-and-dates.md`:
+- `messages`: one row per chat message (`text`, `ai` for a demo profile's AI reply, `system` for Brewmance's notes). The two people in the match can read them; only the server writes. In the Realtime publication.
+- `blocks` (blocker, blocked, match) and `reports` (reason, details, status `open` / `reviewed` / `closed`). Each person reads only their own rows.
+- `take_slot()` and `free_slot()`: take and give back a café table atomically (server-only).
+- 19 real cafés in the four cities; the "Demo Café" rows are switched off (`active = false`).
 
-**`0007`: café map and coupons.** Adds to `cafes`:
+## `0008`: unmatch feedback
+`match_feedback` accepts `stage = 'unmatch'` and the unmatch reasons `no_spark`, `met_someone`, `not_ready` and `uncomfortable` (0007 forgot to allow them, so unmatching failed).
+
+## Planned migrations (not applied)
+The numbers start at `0009` because `0008` fixes unmatch feedback.
+
+**`0009`: café map and coupons.** Adds to `cafes`:
 
 | Column | Type | Use |
 |---|---|---|
@@ -250,7 +283,7 @@ The numbers start at `0007` because `0006` is matching v1.
 
 `coupon_pkr` replaces `discount_percent`.
 
-**`0008`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
+**`0010`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
 
 ## Table notes
 

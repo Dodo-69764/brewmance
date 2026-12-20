@@ -21,5 +21,7 @@ export const config = {
   gemmaLargeModel: process.env.GEMMA_LARGE_MODEL || "gemma-4-31b-it",
   /** The last resort, after Groq, on the same Google key. */
   flashModel: process.env.GEMINI_FLASH_MODEL || "gemini-flash-latest",
+  /** Chat replies only, after Gemini Flash, when OPENROUTER_API_KEY is set. Check the current free models on openrouter.ai. */
+  openrouterModel: process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
   promptVersion: process.env.PROMPT_VERSION || "p9",
 };

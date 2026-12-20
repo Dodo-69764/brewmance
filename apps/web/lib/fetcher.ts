@@ -19,6 +19,11 @@ export async function api<T>(path: string, init?: { method?: string; body?: unkn
       throw new Error(navigator.onLine ? "We couldn't reach Brewmance. Please try again in a moment." : "You seem to be offline. Check your connection and try again.");
     });
   const data = await res.json().catch(() => null);
+  // Signed out (session ended or the account is gone): go to sign in, then come back here.
+  if (res.status === 401 && typeof window !== "undefined" && !location.pathname.startsWith("/auth")) {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load drops the cached data of the old session
+    location.assign(`/auth?next=${encodeURIComponent(location.pathname)}`);
+  }
   if (!res.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
   return data as T;
 }

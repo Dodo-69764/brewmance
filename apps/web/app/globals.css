@@ -370,3 +370,17 @@ body {
 @keyframes link-grow { from { opacity: 0; transform: scaleX(0.2); } }
 @keyframes bar-fill { from { transform: scaleX(0); } }
 @keyframes stamp { from { opacity: 0; transform: scale(2.4) rotate(-8deg); } }
+
+/* Chat (app/chat): a little cup brews while the other person types, and messages slide in. */
+.brew-fill { transform-box: fill-box; transform-origin: bottom; }
+@keyframes brew-fill { 0% { transform: scaleY(0.1); } 75%, 100% { transform: scaleY(1); } }
+@keyframes brew-steam { from { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-9px); } }
+@keyframes msg-in { from { opacity: 0; transform: translateY(0.6rem) scale(0.97); } }
+@keyframes board-in { from { opacity: 0; transform: rotateX(70deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .brew-fill { animation: brew-fill 2s ease-in-out infinite; }
+  .brew-steam { animation: brew-steam 2s ease-out infinite; }
+  .brew-steam:nth-of-type(2) { animation-delay: 0.7s; }
+  .msg-in { animation: msg-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .board-in { animation: board-in 0.4s ease-out; transform-origin: top; }
+}

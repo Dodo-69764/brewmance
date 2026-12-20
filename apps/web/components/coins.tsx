@@ -101,7 +101,7 @@ export function Coins({ q, value, onChange, onDeal }: { q: Question; value?: Jso
       </ul>
       <div className="flex flex-wrap gap-x-6">
         <button type="button" disabled={left === COINS} onClick={() => onChange({ coins: {}, last: "" })} className="min-h-11 font-bold text-signal underline-offset-4 hover:underline disabled:opacity-40">Empty all the jars</button>
-        <button type="button" onClick={onDeal} className="min-h-11 font-bold text-signal underline-offset-4 hover:underline">Show me different jars</button>
+        <button type="button" onClick={() => onDeal()} className="min-h-11 font-bold text-signal underline-offset-4 hover:underline">Show me different jars</button>
       </div>
       <div ref={ghost} aria-hidden className={`pointer-events-none fixed top-0 left-0 z-50 ${held ? "" : "invisible"}`}><Coin className="size-12 -translate-1/2" /></div>
     </div>

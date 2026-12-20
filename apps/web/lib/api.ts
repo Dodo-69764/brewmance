@@ -21,6 +21,12 @@ export function route<Args extends unknown[]>(handler: (...args: Args) => Promis
       return await handler(...args);
     } catch (e) {
       if (e instanceof ApiError) return Response.json({ error: e.message }, { status: e.status });
+      // Sign-ins are checked from the token alone, so a deleted account's token still works for up to an hour.
+      // Its first write fails on the profiles → auth.users key: sign it out instead of showing an error.
+      if (e instanceof Error && e.message.includes("profiles_id_fkey")) {
+        await (await supabaseServer()).auth.signOut({ scope: "local" }).catch(() => {});
+        return Response.json({ error: "This account no longer exists. Please sign in again." }, { status: 401 });
+      }
       if (e instanceof MlRejected) return Response.json({ error: e.message }, { status: 422 });
       if (e instanceof MlUnavailable) {
         console.error("ML service:", e.message);

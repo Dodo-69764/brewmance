@@ -159,9 +159,12 @@ function Answer({ match, onChange }: { match: Match; onChange: () => void }) {
   if (match.status === "accepted" || match.status === "booked")
     return (
       <section className="pass bg-mint p-5 text-center lg:p-10">
-        <h2 className="text-3xl font-extrabold text-espresso lg:text-4xl">You both said yes</h2>
-        <p className="mt-2 text-lg text-mocha">Next stop: a café. Pick a time that suits you both.</p>
-        <LinkButton href="/booking" className="mt-6 sm:self-center">Pick a café</LinkButton>
+        <h2 className="text-3xl font-extrabold text-espresso lg:text-4xl">{match.status === "booked" ? "Your coffee date is booked" : "You both said yes"}</h2>
+        <p className="mt-2 text-lg text-mocha">{match.status === "booked" ? `Say hi to ${name} before you meet.` : `Your chat with ${name} is open. Next stop: a café.`}</p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <LinkButton href="/chat" className="sm:self-center">Open the chat</LinkButton>
+          <LinkButton href="/booking" variant="outline" className="sm:self-center">{match.status === "booked" ? "See the date" : "Pick a café"}</LinkButton>
+        </div>
       </section>
     );
   if (match.mine === "accept")

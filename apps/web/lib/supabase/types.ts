@@ -79,6 +79,24 @@ export type Database = {
         Update: { user_id?: string; summary?: string; traits?: Json; embedding?: string | null; answers_hash?: string; prompt_version?: string; llm_model?: string; embed_model?: string; created_at?: string; updated_at?: string; signals?: Json | null; };
         Relationships: [];
       };
+      messages: {
+        Row: { id: number; match_id: string; sender_id: string | null; kind: string; body: string; created_at: string; };
+        Insert: { id?: number; match_id: string; sender_id?: string | null; kind?: string; body: string; created_at?: string; };
+        Update: { id?: number; match_id?: string; sender_id?: string | null; kind?: string; body?: string; created_at?: string; };
+        Relationships: [];
+      };
+      blocks: {
+        Row: { blocker_id: string; blocked_id: string; match_id: string | null; created_at: string; };
+        Insert: { blocker_id: string; blocked_id: string; match_id?: string | null; created_at?: string; };
+        Update: { blocker_id?: string; blocked_id?: string; match_id?: string | null; created_at?: string; };
+        Relationships: [];
+      };
+      reports: {
+        Row: { id: string; reporter_id: string; reported_id: string; match_id: string | null; reason_code: string; details: string | null; status: string; created_at: string; };
+        Insert: { id?: string; reporter_id: string; reported_id: string; match_id?: string | null; reason_code: string; details?: string | null; status?: string; created_at?: string; };
+        Update: { id?: string; reporter_id?: string; reported_id?: string; match_id?: string | null; reason_code?: string; details?: string | null; status?: string; created_at?: string; };
+        Relationships: [];
+      };
       bookings: {
         Row: { id: string; match_id: string; slot_id: string; proposed_by: string; status: Enums["booking_status_t"]; voucher_code: string | null; confirmed_at: string | null; created_at: string; };
         Insert: { id?: string; match_id: string; slot_id: string; proposed_by: string; status?: Enums["booking_status_t"]; voucher_code?: string | null; confirmed_at?: string | null; created_at?: string; };
@@ -129,6 +147,8 @@ export type Database = {
       find_candidates: { Args: { p_user: string; p_limit?: number }; Returns: { candidate_id: string; score: number }[] };
       ensure_cafe_slots: { Args: { p_days?: number }; Returns: undefined };
       redeem_judge_pass: { Args: { p_code: string }; Returns: boolean };
+      take_slot: { Args: { p_slot: string }; Returns: boolean };
+      free_slot: { Args: { p_slot: string }; Returns: undefined };
     };
     Enums: Enums;
     CompositeTypes: Record<never, never>;

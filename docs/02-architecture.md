@@ -1,6 +1,6 @@
 # 02 · Architecture
 
-Docs version: v0.17.2 · Last updated: 2026-12-20
+Docs version: v0.18.1 · Last updated: 2026-12-20
 
 ## System diagram
 
@@ -15,7 +15,7 @@ flowchart LR
 
     subgraph Vercel["Vercel (Hobby) · brewmanceapp.vercel.app · syd1"]
         API["Next.js route handlers<br/>(server only)"]
-        CRON["Daily cron<br/>/api/cron/keep-awake"]
+        CRON["Daily cron<br/>/api/cron/keep-awake<br/>+ deletes old chats"]
     end
 
     subgraph Supabase["Supabase (free)"]
@@ -92,6 +92,7 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 | `SUPABASE_SERVICE_ROLE_KEY` | Vercel (server only) | Server only |
 | `GROQ_API_KEY`, `GROQ_MODEL`, `GEMINI_API_KEY`, `GEMMA_MODEL`, `GEMMA_LARGE_MODEL`, `GEMINI_FLASH_MODEL` | Vercel (server only) | Server only |
 | `ML_SERVICE_URL`, `ML_SERVICE_KEY` | Vercel (server only) | Server only |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Vercel (server only), optional | Chat replies for demo profiles |
 | `CRON_SECRET` | Vercel (server only) + `.env.local` | Vercel Cron → `/api/cron/keep-awake` |
 | `VERCEL_TOKEN` | GitHub repo secret (Actions) | `deploy.yml` → Vercel CLI |
 | `ML_SERVICE_KEY`, `HF_TOKEN` | HF Space secrets | ML service |

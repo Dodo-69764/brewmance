@@ -47,7 +47,7 @@ function isAnswered({ q, scene }: Slide, value?: Json) {
 
 const BREWING_LINES = [
   "Good coffee takes a moment. This usually takes a few seconds, sometimes up to a minute.",
-  "Reading your answers together, not one by one…",
+  "Seeing how your answers fit together…",
   "Still here, still brewing. The AI is choosing its words carefully.",
   "Nearly there. Your vibe profile is getting its finishing touches.",
 ];

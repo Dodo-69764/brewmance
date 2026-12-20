@@ -2,7 +2,7 @@ import { MIN_PHOTOS } from "../basics";
 import type { Enums } from "../supabase/types";
 
 /** Pages that need a session. Used by proxy.ts and to check ?next= values. */
-const PROTECTED = ["/start", "/onboarding", "/match", "/booking", "/me", "/date", "/blocked"];
+const PROTECTED = ["/start", "/onboarding", "/match", "/chat", "/booking", "/me", "/date", "/blocked"];
 export const RESET_PATH = "/auth/reset";
 
 export const isProtected = (pathname: string) =>
