@@ -1,6 +1,6 @@
 # 10 · Build plan
 
-Docs version: v0.17.2 · Last updated: 2026-12-20
+Docs version: v0.17.3 · Last updated: 2026-12-20
 
 ## Timeline
 | When | Goal |
@@ -62,6 +62,11 @@ Both run against any address (`APP_URL`, default `http://localhost:3000`), never
 
 - Database calls take about 220 ms because of the distance, not the load: the time barely moves from 10 to 100 people. On Vercel the server sits next to the database (`syd1`).
 - **Found and fixed:** ten clicks at once made ten runs, and duplicate picks could each ask the AI and then mark the run "nobody fits" (`06-matching.md`, "The run"). Now: one run, one match, one AI call; a race of seven people for one profile gives exactly one match and no errors.
+**Results on the live site** (https://brewmanceapp.vercel.app, from Pakistan through Vercel's Singapore edge to `syd1`):
+
+- `prod_check.mjs`: **15/15 passed**. Pages load in 0.4 to 0.5 s.
+- Landing page: 10, 25 and 50 at once, 0% errors, p95 155 to 213 ms (about 350 requests/s at 50).
+- After about 3,000 scripted requests in under a minute from one address, **Vercel's automatic DDoS protection** started answering that address's scripted requests with its Security Checkpoint (`403`, header `x-vercel-mitigated: challenge`). Browsers pass the checkpoint on their own, and the site kept loading normally in Chrome, but scripts can't. So the rest of the live load test and the live race tests were stopped by the checkpoint, not by the app. The race tests passed on the same build locally. To repeat a live load test, run it from a fresh address and keep it short.
 - **Not stress-tested on purpose:** the AI. Its free tiers have per-minute and per-day caps, so a crowd finishing sign-up at once is the real limit; the fallback chain, the caching and the failure screens are what handle it.
 
 ## Team split (Team Cupid 2.0)

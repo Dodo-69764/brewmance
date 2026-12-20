@@ -1,8 +1,13 @@
 # Docs changelog
 
-Docs version: v0.17.2 · Last updated: 2026-12-20
+Docs version: v0.17.3 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.17.3] - 2026-12-20
+
+### Added
+- Live results: the site is up at https://brewmanceapp.vercel.app; `prod_check.mjs` passes 15/15 there; Vercel's DDoS protection challenges scripted bursts (`10-build-plan.md`, "Production tests").
 
 ## [0.17.2] - 2026-12-20
 
