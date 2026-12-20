@@ -1,8 +1,16 @@
 # Docs changelog
 
-Docs version: v0.17.1 · Last updated: 2026-12-20
+Docs version: v0.17.2 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.17.2] - 2026-12-20
+
+### Added
+- `.github/workflows/deploy.yml`: every push to `production` deploys `apps/web` to the Vercel project `brewmanceapp` with the Vercel CLI, using the repo secret `VERCEL_TOKEN` (`02-architecture.md`, "Hosting"; README; CLAUDE.md).
+
+### Changed
+- Vercel is no longer linked through its GitHub app (the repo and the Vercel account belong to different people), so there are no automatic preview links.
 
 ## [0.17.1] - 2026-12-20
 

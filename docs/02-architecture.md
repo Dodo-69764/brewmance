@@ -1,6 +1,6 @@
 # 02 · Architecture
 
-Docs version: v0.17.1 · Last updated: 2026-12-20
+Docs version: v0.17.2 · Last updated: 2026-12-20
 
 ## System diagram
 
@@ -33,6 +33,7 @@ flowchart LR
     GROQ["Groq API<br/>GPT-OSS 120B (backup AI)"]
     FLASH["Gemini API<br/>Gemini Flash (last resort)"]
     BDC["BigDataCloud<br/>reverse geocode (client)"]
+    GHA["GitHub Actions<br/>deploy.yml on push to production"]
 
     UI --> AUTH
     AUTH --> GOOGLE
@@ -49,6 +50,7 @@ flowchart LR
     API -. if Groq fails .-> FLASH
     CRON -. "once a day" .-> ML
     CRON -. "once a day" .-> DB
+    GHA -. "Vercel CLI deploy" .-> Vercel
 ```
 
 ## Sign-in
@@ -72,7 +74,8 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 
 ## Hosting (decided 2026-12-20)
 
-- **Website and API: Vercel Hobby**, live at **https://brewmanceapp.vercel.app**, deployed from the `production` branch (every other branch gets a preview link). Project root: `apps/web`.
+- **Website and API: Vercel Hobby**, live at **https://brewmanceapp.vercel.app**, deployed from the `production` branch. Project root: `apps/web`.
+- **How it deploys:** the repo belongs to the GitHub account Dodo-69764, while the Vercel project lives in a teammate's Vercel account, so the Vercel GitHub app can't be linked. Instead `.github/workflows/deploy.yml` runs on every push to `production` (or by hand from the Actions tab): it uploads `apps/web` with the Vercel CLI, and Vercel builds it with the env vars stored in the project. The first run creates the project. It needs one repo secret, `VERCEL_TOKEN`. There are no automatic preview links; test on `dev` locally and with `scripts/prod_check.mjs`.
 - **Why Vercel:** sign-up's vibe-profile step can wait up to 200 s for the AI, and Hobby allows up to 300 s per request; it never sleeps; it supports the newer Next.js 16 features we use. The pages are light (about 350 KB each, measured), and the animations run in the browser, so traffic isn't the limit.
 - **Compared and turned down** (free, no card): Netlify (requests capped at about 10 s), Appwrite Sites (30 s), Cloudflare Workers (tiny CPU allowance, needs an adapter), Render and Koyeb (sleep when idle), Deno Deploy, Wasmer and Leapcell (limits unclear). Railway, Fly.io, Firebase, AWS and Google Cloud need a card.
 - **Region `syd1`** (`apps/web/vercel.json`): the Supabase project is in AWS ap-southeast-2 (Sydney), and every request makes several database calls, so the server sits next to the database.
@@ -90,6 +93,7 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 | `GROQ_API_KEY`, `GROQ_MODEL`, `GEMINI_API_KEY`, `GEMMA_MODEL`, `GEMMA_LARGE_MODEL`, `GEMINI_FLASH_MODEL` | Vercel (server only) | Server only |
 | `ML_SERVICE_URL`, `ML_SERVICE_KEY` | Vercel (server only) | Server only |
 | `CRON_SECRET` | Vercel (server only) + `.env.local` | Vercel Cron → `/api/cron/keep-awake` |
+| `VERCEL_TOKEN` | GitHub repo secret (Actions) | `deploy.yml` → Vercel CLI |
 | `ML_SERVICE_KEY`, `HF_TOKEN` | HF Space secrets | ML service |
 | `NEXT_PUBLIC_GOOGLE_AUTH` | Vercel + `.env.local` | Browser. Shows the Google button |
 | Google OAuth client secret | Supabase dashboard **only** | Supabase Auth |

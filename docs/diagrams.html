@@ -58,6 +58,7 @@
     GROQ[&quot;Groq API&lt;br/&gt;GPT-OSS 120B (backup AI)&quot;]
     FLASH[&quot;Gemini API&lt;br/&gt;Gemini Flash (last resort)&quot;]
     BDC[&quot;BigDataCloud&lt;br/&gt;reverse geocode (client)&quot;]
+    GHA[&quot;GitHub Actions&lt;br/&gt;deploy.yml on push to production&quot;]
 
     UI --&gt; AUTH
     AUTH --&gt; GOOGLE
@@ -74,6 +75,7 @@
     API -. if Groq fails .-&gt; FLASH
     CRON -. &quot;once a day&quot; .-&gt; ML
     CRON -. &quot;once a day&quot; .-&gt; DB
+    GHA -. &quot;Vercel CLI deploy&quot; .-&gt; Vercel
 </pre></section>
 <section class="card"><div class="eyebrow">03 · User flows</div><h2>1. Full journey (overview)</h2><pre class="mermaid" id="d2">flowchart TD
     A([Open Brewmance]) --&gt; B{Judge pass code?}

@@ -33,6 +33,7 @@ apps/web/app/api/        route handlers
 apps/web/lib/supabase/   client.ts (browser) · server.ts (SSR) · admin.ts (service role, server-only) · types.ts
 apps/web/proxy.ts        session refresh + protected pages (Next.js 16's middleware)
 apps/web/vercel.json     hosting: region syd1 (next to Supabase) and the daily keep-awake cron
+.github/workflows/       ci.yml (lint, types, build, ML tests) · deploy.yml (push to production → Vercel CLI deploy)
 apps/web/lib/auth/       next-step.ts (the only place that routes people) · sign-in messages
 apps/web/lib/ml.ts       typed client for the ML service
 apps/web/lib/llm.ts      the only way to call an AI model: Gemma (small, large, twice), then Groq, then Gemini Flash
