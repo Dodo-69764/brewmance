@@ -50,6 +50,8 @@ Docs version: v0.18.1 · Last updated: 2026-12-20
 ## Signing out
 - Sign-out clears the query cache and its copy in `localStorage`, then does a full page load. Next.js keeps earlier screens in memory, and the full load drops those too.
 - If a session ends without signing out, the saved cache is dropped as soon as a different person signs in (`components/providers.tsx`).
+- Any API answer of 401 sends the browser to `/auth?next=<page>` with a full page load (`lib/fetcher.ts`).
+- **Deleted accounts:** the server checks sign-ins from the token alone (`getClaims`), so a deleted account's token keeps working for up to an hour. Its first write fails on the `profiles` → `auth.users` key; `route()` in `lib/api.ts` then signs it out and answers 401 "This account no longer exists", instead of "Something went wrong".
 
 ## Dashboard settings
 | Where | Setting | Value |

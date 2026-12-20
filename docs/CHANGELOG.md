@@ -7,6 +7,7 @@ Versions of the docs, separate from the app's version. Based on [Keep a Changelo
 ## [0.18.1] - 2026-12-20
 
 ### Fixed
+- A signed-in browser whose account was deleted got "Something went wrong" on `/onboarding/basics`. The server now signs it out and the app sends it to sign in (`12-auth.md`).
 - Unmatching failed: `match_feedback` didn't allow the `unmatch` stage or its reasons. Migration `0008_unmatch_feedback.sql` (planned map and check-in migrations move to `0009` and `0010`).
 - The café picker: 24-hour times on the departures board, the line fits without scrolling, short stop names.
 - Demo replies never contain dashes.
