@@ -1,6 +1,6 @@
 # 11 · Open questions (for the algorithm and questions session)
 
-Docs version: v0.17.4 · Last updated: 2026-12-20
+Docs version: v0.18.0 · Last updated: 2026-12-20
 
 ## The differentiator (main agenda)
 1. **Questions:** the formats are decided and built (`14-connection-points.md`). Still open: the final briefcase items, scenes and wording, and what each one *measures*.
@@ -16,9 +16,9 @@ Docs version: v0.17.4 · Last updated: 2026-12-20
 9. **Cooldown length** (default 24 h). Does the rejected person also get a short cooldown?
 10. Does the PKR 300 sign-up include the **first match**, or is PKR 50 charged from the first match?
 11. Match expiry: is 48 h to accept right?
-12. **No in-app chat** (just slot picking + icebreakers) — confirm. It's simpler and supports the safety pitch.
+12. ~~No in-app chat~~ **Decided 2026-12-20:** a simple text chat once both say yes, with unmatch, block and report (`16-chat-and-dates.md`).
 13. After a good date (`dating`), can a user ask for a new match right away?
-14. Real partner cafés for the demo, or keep the placeholders? Either way the map needs a location, hours and coupon amount for each one.
+14. **Real cafés are in** (not partners yet, `16-chat-and-dates.md`). Still open: partner cafés and coupons. Either way the map needs a location, hours and coupon amount for each one.
 15. **Reset emails:** which domain and free SMTP service do we use? The built-in mailer only reaches our own team.
 16. Who reviews the Terms and Privacy drafts before a public launch?
 17. How does a user learn about a new match: in-app only (Realtime), or email too?

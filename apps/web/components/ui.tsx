@@ -63,7 +63,7 @@ const BackLabel = () => (
     Back
   </>
 );
-const BackButton = ({ to }: { to: string | (() => void) }) =>
+export const BackButton = ({ to }: { to: string | (() => void) }) =>
   typeof to === "string" ? <Link href={to} className={backStyle}><BackLabel /></Link> : <button type="button" onClick={to} className={backStyle}><BackLabel /></button>;
 
 /** Buttons that belong together: stacked on phones, side by side on computers. */

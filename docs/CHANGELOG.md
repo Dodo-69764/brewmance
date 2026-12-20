@@ -1,8 +1,21 @@
 # Docs changelog
 
-Docs version: v0.17.4 · Last updated: 2026-12-20
+Docs version: v0.18.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.18.0] - 2026-12-20
+
+### Added
+- **Chat** between matches once both say yes: live messages, a brewing cup while the other person types, icebreakers, and notes from Brewmance (`16-chat-and-dates.md`, `07-api.md`).
+- **AI replies for demo profiles**, always labelled as AI, at most 40 per match (`16-chat-and-dates.md`; CLAUDE.md rule 6).
+- **Unmatch, block and report.** Unmatching or blocking ends the match and closes the chat for good: nobody can reply.
+- **The café date:** real cafés in each city as stops on a coffee line, a departures board of times, "Let the Guard pick", the other person's answer, and the date as a ticket. Coupons come later.
+- **The team's chat brief:** a closed chat disappears from both screens; messages are kept 60 days for reports, then deleted by the daily cron; demo replies use a fuller persona and text according to their social battery; chat replies try Gemini Flash, then OpenRouter (optional `OPENROUTER_API_KEY`), Gemma and Groq. The privacy page covers chats.
+- Migration `0007_chat_and_dates.sql`: `messages`, `blocks`, `reports`, `take_slot`/`free_slot`, and 19 real cafés (the "Demo Café" rows are switched off).
+
+### Changed
+- Open question 12 (no chat) and 14 (real cafés) are decided (`11-open-questions.md`).
 
 ## [0.17.4] - 2026-12-20
 

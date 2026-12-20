@@ -1,6 +1,6 @@
 # 10 · Build plan
 
-Docs version: v0.17.4 · Last updated: 2026-12-20
+Docs version: v0.18.0 · Last updated: 2026-12-20
 
 ## Timeline
 | When | Goal |
@@ -38,7 +38,7 @@ Docs version: v0.17.4 · Last updated: 2026-12-20
 - **AI vibe profiles** (placeholder prompt and questions).
 - **Sign-in:** Google, email + password, reset password, judge pass and one routing helper (`12-auth.md`).
 
-**Decided, to build later:** café map with flat PKR coupons (migration `0007`) and the safety check-in (migration `0008`).
+**Decided, to build later:** café map with flat PKR coupons (migration `0008`) and the safety check-in (migration `0009`). Chat and the café date are in `0007` (`16-chat-and-dates.md`).
 
 **Before the demo:** deploy to Vercel, add its URL in Supabase, publish the Google app and change the judge code.
 
@@ -46,7 +46,7 @@ Docs version: v0.17.4 · Last updated: 2026-12-20
 
 Both run against any address (`APP_URL`, default `http://localhost:3000`), never call an AI model, and delete the test accounts they make.
 
-- **`scripts/prod_check.mjs`** (15 checks): public pages; every private page redirects to sign-in; every private API answers 401 to a stranger; bad input gives a 400 with a message; the judges' brain view is a 404; no server secret appears in the page or its scripts; the browser can't give itself badges, status, a match or a vibe profile, can't read anyone else's rows or photos, and can't delete someone else's photo through the API.
+- **`scripts/prod_check.mjs`** (15 checks): public pages; every private page redirects to sign-in; every private API answers 401 to a stranger; bad input gives a 400 with a message; the judges' brain view is a 404; no server secret appears in the page or its scripts; the browser can't give itself badges, status, a match or a vibe profile, can't read anyone else's rows (including chats, blocks and reports) or photos, and can't delete someone else's photo through the API.
 - **`scripts/stress.mjs`** (`load`, `race` or `all`): steps from 10 to 100 people at once on the landing page, a script file, a database read, a signed-in API call and a signed-in page; then race tests (ten clicks at once by one person; several people racing for one free profile).
 
 **Results on the production build, run locally** (the database is in Sydney, about 220 ms away from the test machine):

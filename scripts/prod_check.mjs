@@ -63,7 +63,7 @@ try {
   });
 
   await step("signed-out visitors are sent to sign-in from every private page", async () => {
-    for (const path of ["/start", "/onboarding/basics", "/onboarding/questions", "/match", "/match/brain", "/me", "/booking", "/date/feedback"]) {
+    for (const path of ["/start", "/onboarding/basics", "/onboarding/questions", "/match", "/match/brain", "/chat", "/me", "/booking", "/date/feedback"]) {
       const res = await get(path);
       assert.ok([302, 303, 307, 308].includes(res.status), `${path} gave ${res.status}`);
       assert.match(res.headers.get("location") ?? "", /\/auth/, `${path} redirected to ${res.headers.get("location")}`);
@@ -79,7 +79,7 @@ try {
     const calls = [
       ["GET", "/api/me"], ["DELETE", "/api/me"], ["GET", "/api/basics"], ["PUT", "/api/basics"], ["GET", "/api/details"], ["PUT", "/api/details"],
       ["POST", "/api/answers/complete"], ["GET", "/api/match"], ["POST", "/api/match/start"], ["POST", "/api/match/pick"], ["POST", "/api/match/reveal"],
-      ["POST", "/api/match/respond"], ["GET", "/api/match/brain"], ["POST", "/api/ml/wake"], ["POST", "/api/photos/register"], ["POST", "/api/verify"], ["POST", "/api/verify/skip"],
+      ["POST", "/api/match/respond"], ["GET", "/api/match/brain"], ["GET", "/api/chat"], ["POST", "/api/chat/send"], ["POST", "/api/chat/unmatch"], ["POST", "/api/chat/block"], ["POST", "/api/chat/report"], ["GET", "/api/booking"], ["POST", "/api/booking/propose"], ["POST", "/api/booking/respond"], ["POST", "/api/booking/cancel"], ["POST", "/api/ml/wake"], ["POST", "/api/photos/register"], ["POST", "/api/verify"], ["POST", "/api/verify/skip"],
     ];
     const wrong = [];
     for (const [method, path] of calls) {
@@ -188,9 +188,9 @@ try {
   await step("the browser can't read other people's private data", async () => {
     const db = me.db;
     const leaks = [];
-    for (const table of ["profiles", "profile_details", "answers", "personalities", "matches", "match_breakdowns", "match_runs", "judge_passes", "verifications"]) {
+    for (const table of ["profiles", "profile_details", "answers", "personalities", "matches", "match_breakdowns", "match_runs", "judge_passes", "verifications", "messages", "blocks", "reports"]) {
       const { data } = await db.from(table).select("*").limit(50);
-      const theirs = (data ?? []).filter((r) => ![r.id, r.user_id, r.user_a, r.user_b].includes(user.id));
+      const theirs = (data ?? []).filter((r) => ![r.id, r.user_id, r.user_a, r.user_b, r.sender_id, r.blocker_id, r.reporter_id].includes(user.id));
       if (theirs.length) leaks.push(`${table}: ${theirs.length} rows`);
     }
     const photos = await db.storage.from("photos").list(other);

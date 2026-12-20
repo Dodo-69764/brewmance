@@ -1,6 +1,6 @@
 # 07 · API
 
-Docs version: v0.17.4 · Last updated: 2026-12-20
+Docs version: v0.18.0 · Last updated: 2026-12-20
 
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
@@ -26,11 +26,17 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 | GET | `/api/match/brain` | Judges only: the saved breakdown of their match | 404 for everyone else |
 | POST | `/api/match/:id/feedback` | `{stage, reason?, went_well?}` | `post_date` + not went_well → `bad_date` re-match |
 | POST | `/api/match/next` | "Find my next match" after the cooldown or from `dating` | `cooldown_over` trigger |
-| GET | `/api/cafes?city_id=` | Partner cafés + free slots in the user's city | |
-| POST | `/api/bookings` | `{match_id, slot_id}` → proposed | Demo partners auto-confirm |
-| POST | `/api/bookings/:id/confirm` | Confirms, generates `voucher_code`, match → `booked`, slot `booked_count++` | |
+| GET | `/api/chat` | The chat with my match: who they are, whether it's open, icebreakers, the last 200 messages | Never calls the AI. A closed chat comes back with no messages (`16-chat-and-dates.md`) |
+| POST | `/api/chat/send` | `{body}` → saves a message. If the match is a demo profile, its AI reply is written after the response | 409 once the match has ended; 20 a minute; 40 AI replies per match |
+| POST | `/api/chat/unmatch` | `{reason_code?, reason?}` → match `cancelled`, booking cancelled, chat closed | Cooldown for me, the other person back to `waiting` |
+| POST | `/api/chat/block` | `{report?: {reason_code, details?}}` → blocks, ends the match if open | The other person only sees "This chat is closed" |
+| POST | `/api/chat/report` | `{reason_code, details?}` → a report for the team | The chat stays open |
+| GET | `/api/booking` | Cafés in my city with open times for 7 days, and the current booking | Tops up slots with `ensure_cafe_slots` |
+| POST | `/api/booking/propose` | `{slot_id}` → takes a table, suggestion in the chat | Demo profiles say yes at once |
+| POST | `/api/booking/respond` | `{accept}` → the other person's answer: match `booked`, or the table is freed | |
+| POST | `/api/booking/cancel` | Calls off the suggestion or the date | The match goes back to `accepted` |
 | POST | `/api/pay/mock` | `{kind: 'signup' \| 'match'}` → payments row (`mock_paid`) | No real money |
-| GET | `/api/cron/keep-awake` | Daily Vercel Cron: wakes the ML Space and touches Supabase | Needs `Authorization: Bearer $CRON_SECRET`, else 401 |
+| GET | `/api/cron/keep-awake` | Daily Vercel Cron: wakes the ML Space, touches Supabase, and deletes chats from matches that ended over 60 days ago (unless a report is open) | Needs `Authorization: Bearer $CRON_SECRET`, else 401 |
 
 ## ML service (`services/ml`, Hugging Face Space)
 See `05-verification.md` for the request and response bodies.
@@ -72,6 +78,7 @@ Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed 
 | `/match` | Find my match → the departures-board wait → the reveal, or the waiting list, or the cooldown |
 | `/match/brain` | Judges only: how their match was made, step by step (404 for everyone else) |
 | `/match/feedback` | "Why didn't you like them?" |
-| `/booking` | Café + slot picker, confirm, voucher. Planned: Leaflet map with café cards and coupons |
+| `/chat` | Chat with the match: live messages, a brewing cup while they type, AI replies for demo profiles, unmatch, block and report |
+| `/booking` | Café and time picker, the answer to a suggestion, and the date as a ticket. Coupons come later |
 | `/date/feedback` | "How did it go?" |
 | `/me` | Own profile, badges, vibe profile ("how Brewmance sees you") |

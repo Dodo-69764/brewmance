@@ -1,6 +1,6 @@
 # 13 · Design: The Line
 
-Docs version: v0.17.4 · Last updated: 2026-12-20
+Docs version: v0.18.0 · Last updated: 2026-12-20
 
 ## The idea
 Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
@@ -70,6 +70,11 @@ A coffee cup with a train conductor's cap, and cupid's wings for Team Cupid. Dra
 - **The reveal** (`components/match/reveal-view.tsx`): the match's ticket card, two waves for your weeks (`components/match/waves.tsx`: you in signal red, them in green, easy coffee times as brew-coloured dots on peach bands), a dark "Why you two might click" card, fortune cards in peach, blush, mint and milk, and Accept / Not for me with reason buttons.
 - **The brain view** (`components/match/brain.tsx`): the whole screen goes espresso, like a signal box at night. Orbs in signal red (the judge) and green (their match), with the warm yellow for highlights and the AI's sparks.
 - All of it holds still for people who turn off animations.
+
+## Chat and the café date
+- **The chat** (`app/chat/page.tsx`) is a ticket: a mint stub with their photo, the café date card and Safety, then the messages. You write on the red line (right), your match on the green line (left). Brewmance's own notes are dark platform announcements in warm yellow. While they type, a small cup fills and steams (`components/chat/brewing.tsx`). Demo profiles carry a dark "replies written by AI" tag, and each AI reply is labelled.
+- **A closed chat** is a blush ticket with the Guard's `sorry` pose: "This line has closed".
+- **The café date** (`app/booking/page.tsx`): the city's coffee line (a track with one stop per café, station boards for names, and the red train riding to the stop you tap), a dark departures board with yellow flap digits and a named train per time, and a ticket for two that fills in and gets a "Ready" stamp. The date itself is a ticket with a "Booked" or "Pending" stamp and a dashed "Coupon: coming soon" note.
 
 ## Brand files
 `docs/brand/`: `app-icon-1024.png`, `logo-light.png`, `logo-green.png`, `logo-dark.png` and `guard-poses.png`. The app uses `app/icon.svg` and `app/apple-icon.png`.
