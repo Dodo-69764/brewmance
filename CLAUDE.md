@@ -43,7 +43,7 @@ apps/web/lib/gemma.ts    Gemma and Gemini Flash calls (JSON + zod, short growing
 apps/web/lib/matching/   weights.ts (every number) · tags · signals · rhythm · fit · score · shortlist · pick (AI) · reveal (AI) · breakdown · run (plumbing)
 apps/web/lib/images/     resize.ts (canvas → WebP 1080 + 320)
 services/ml/app/         main.py · faces.py · text.py · auth.py
-scripts/                 calibrate_threshold.py · seed_demo.mjs (demo profiles from scripts/demo/) · build_signal_map.mjs (once, before launch)
+scripts/                 calibrate_threshold.py · seed_demo.mjs (demo profiles from scripts/demo/) · build_signal_map.mjs (once, before launch) · prod_check.mjs + stress.mjs (any APP_URL)
 ```
 
 ## Conventions

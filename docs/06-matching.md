@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.17.0 · Last updated: 2026-12-20
+Docs version: v0.17.1 · Last updated: 2026-12-20
 
 Matching algorithm **v1** (`algo_version = "v1"`, signal map `m1`). The design is the team's (Daniyal owns the algorithm). The numbers below are our first settings: they all live in `apps/web/lib/matching/weights.ts`, so they can be tuned without touching the logic.
 
@@ -128,6 +128,7 @@ How well B suits A:
 
 - Each AI step gets whatever is left of the 90 seconds; with under 8 seconds left it skips the AI (code pick, template reveal).
 - A refresh mid-run picks the same run up again (runs under 110 s old are resumed, never restarted).
+- **Clicks at the same moment** (a double-click, two tabs): every `start` follows the earliest run in progress, and the extra runs are deleted. The pick and the reveal are each **claimed** by one caller (a conditional update the database re-checks under its row lock); anyone else waits for that step and gets the same result. So the AI is asked once per step, and a late duplicate can't overwrite a match as "nobody fits". Found and checked by `scripts/stress.mjs`.
 - Demo profiles accept straight away so judges can walk the whole flow.
 - Passing: the passer goes `on_cooldown`; the other person goes back to `waiting`.
 - Vercel Hobby with Fluid compute allows up to 300 s per function, but the steps keep every request short anyway.

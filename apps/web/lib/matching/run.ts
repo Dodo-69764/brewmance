@@ -27,7 +27,8 @@ import { ALGO_VERSION, PICK_BUDGET, REVEAL_BUDGET, RUN_SOFT_LIMIT_MS } from "./w
 
 type Db = ReturnType<typeof supabaseAdmin>;
 type Trigger = "signup" | "rejection" | "bad_date" | "cooldown_over" | "expired" | "manual";
-type RunState = { shortlist: { id: string; score: number }[]; timings: Record<string, number>; traits: string[]; note?: string };
+type RunState = { shortlist: { id: string; score: number }[]; timings: Record<string, number>; traits: string[]; note?: string; pick_claim?: string; reveal_claim?: string };
+type Run = NonNullable<Awaited<ReturnType<typeof loadRun>>>;
 export type RunView = { run_id: string | null; step: string; started_at: string | null; /** Still going: picked up again after a refresh. */ live: boolean; traits: string[]; candidates: number; match_id: string | null; note?: string };
 
 const ACTIVE = ["proposed", "accepted", "booked"] as const;
@@ -150,8 +151,38 @@ export async function startRun(userId: string): Promise<RunView> {
   const run = must(await db.from("match_runs").insert({
     user_id: userId, trigger, state: state as unknown as Json,
     step: list.length ? "scored" : "waiting", finished_at: list.length ? null : new Date().toISOString(),
-  }).select("*").single());
+  }).select("*").single())!;
+  if (run.step !== "scored") return view(run);
+  // Several clicks at the same moment each get this far. The earliest run in progress wins, and the rest
+  // step aside, so every click follows the same run and the AI is asked once (found by scripts/stress.mjs).
+  const since = new Date(Date.now() - 110_000).toISOString();
+  const first = must(await db.from("match_runs").select("*").eq("user_id", userId).in("step", ["scored", "picked"]).gte("started_at", since)
+    .order("started_at", { ascending: true }).order("id", { ascending: true }).limit(1).maybeSingle());
+  if (first && first.id !== run.id) {
+    must(await db.from("match_runs").delete().eq("id", run.id)); // never shown or kept: the latest run must be the real one
+    return view(first);
+  }
   return view(run);
+}
+
+/**
+ * Lets exactly one caller do a step's work (the database re-checks the filter under the row lock).
+ * Everyone else waits for that step to finish and gets the same result, so a double-click never asks the AI twice.
+ */
+async function claim(db: Db, run: Run, key: "pick_claim" | "reveal_claim"): Promise<boolean> {
+  const state = run.state as unknown as RunState;
+  const { data } = await db.from("match_runs").update({ state: { ...state, [key]: new Date().toISOString() } as unknown as Json })
+    .eq("id", run.id).eq("step", run.step).is(`state->>${key}`, null).select("id");
+  return !!data?.length;
+}
+
+async function waitPast(db: Db, userId: string, run: Run): Promise<RunView> {
+  for (let i = 0; i < 75; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const now = await loadRun(db, userId, run.id);
+    if (now.step !== run.step) return view(now);
+  }
+  return view(await loadRun(db, userId, run.id));
 }
 
 async function loadRun(db: Db, userId: string, runId: string) {
@@ -173,6 +204,7 @@ export async function pickStep(userId: string, runId: string): Promise<RunView> 
   const db = supabaseAdmin();
   const run = await loadRun(db, userId, runId);
   if (run.step !== "scored") return view(run);
+  if (!(await claim(db, run, "pick_claim"))) return waitPast(db, userId, run);
   const state = run.state as unknown as RunState;
   const all = await people(db, [userId, ...state.shortlist.map((c) => c.id)]);
   const me = all.get(userId)!;
@@ -219,6 +251,7 @@ export async function revealStep(userId: string, runId: string): Promise<RunView
   const db = supabaseAdmin();
   const run = await loadRun(db, userId, runId);
   if (run.step !== "picked" || !run.match_id) return view(run);
+  if (!(await claim(db, run, "reveal_claim"))) return waitPast(db, userId, run);
   const match = must(await db.from("matches").select("*").eq("id", run.match_id).single())!;
   if (!match.reveal) {
     const other = match.user_a === userId ? match.user_b : match.user_a;

@@ -1,8 +1,16 @@
 # Docs changelog
 
-Docs version: v0.17.0 · Last updated: 2026-12-20
+Docs version: v0.17.1 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.17.1] - 2026-12-20
+
+### Added
+- Production tests `scripts/prod_check.mjs` and `scripts/stress.mjs`, with the results (`10-build-plan.md`, "Production tests").
+
+### Fixed
+- Clicks at the same moment made several match runs, and a duplicate pick could ask the AI again and mark the run "nobody fits". Runs now dedupe and each AI step is claimed by one caller (`06-matching.md`, "The run").
 
 ## [0.17.0] - 2026-12-20
 

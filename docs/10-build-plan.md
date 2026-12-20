@@ -1,6 +1,6 @@
 # 10 · Build plan
 
-Docs version: v0.17.0 · Last updated: 2026-12-20
+Docs version: v0.17.1 · Last updated: 2026-12-20
 
 ## Timeline
 | When | Goal |
@@ -41,6 +41,28 @@ Docs version: v0.17.0 · Last updated: 2026-12-20
 **Decided, to build later:** café map with flat PKR coupons (migration `0007`) and the safety check-in (migration `0008`).
 
 **Before the demo:** deploy to Vercel, add its URL in Supabase, publish the Google app and change the judge code.
+
+## Production tests (2026-12-20)
+
+Both run against any address (`APP_URL`, default `http://localhost:3000`), never call an AI model, and delete the test accounts they make.
+
+- **`scripts/prod_check.mjs`** (15 checks): public pages; every private page redirects to sign-in; every private API answers 401 to a stranger; bad input gives a 400 with a message; the judges' brain view is a 404; no server secret appears in the page or its scripts; the browser can't give itself badges, status, a match or a vibe profile, can't read anyone else's rows or photos, and can't delete someone else's photo through the API.
+- **`scripts/stress.mjs`** (`load`, `race` or `all`): steps from 10 to 100 people at once on the landing page, a script file, a database read, a signed-in API call and a signed-in page; then race tests (ten clicks at once by one person; several people racing for one free profile).
+
+**Results on the production build, run locally** (the database is in Sydney, about 220 ms away from the test machine):
+
+| What | 100 at once | Errors |
+|---|---|---|
+| Landing page | ~1,100 requests/s, p95 113 ms | 0% |
+| A script file | ~2,200 requests/s, p95 54 ms | 0% |
+| Cities API (one database read) | ~400 requests/s, p95 307 ms | 0% |
+| Signed-in `/api/me` | ~360 requests/s, p95 356 ms | 0% |
+| Signed-in `/me` page | ~820 requests/s, p95 145 ms | 0% |
+| ML service, 20 selfie checks at once | all done in 6.5 s (one alone: 2.2 s) | 0% |
+
+- Database calls take about 220 ms because of the distance, not the load: the time barely moves from 10 to 100 people. On Vercel the server sits next to the database (`syd1`).
+- **Found and fixed:** ten clicks at once made ten runs, and duplicate picks could each ask the AI and then mark the run "nobody fits" (`06-matching.md`, "The run"). Now: one run, one match, one AI call; a race of seven people for one profile gives exactly one match and no errors.
+- **Not stress-tested on purpose:** the AI. Its free tiers have per-minute and per-day caps, so a crowd finishing sign-up at once is the real limit; the fallback chain, the caching and the failure screens are what handle it.
 
 ## Team split (Team Cupid 2.0)
 | Role | Owns |
