@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.18.0 · Last updated: 2026-12-20
+Docs version: v0.18.1 · Last updated: 2026-12-20
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -186,18 +186,18 @@ erDiagram
         smallint city_id FK
         smallint discount_percent "replaced by coupon_pkr"
         bool is_placeholder
-        float lat "planned in 0008"
-        float lng "planned in 0008"
-        text image_url "planned in 0008"
-        jsonb opening_hours "planned in 0008"
-        int coupon_pkr "planned in 0008"
-        text coupon_terms "planned in 0008"
+        float lat "planned in 0009"
+        float lng "planned in 0009"
+        text image_url "planned in 0009"
+        jsonb opening_hours "planned in 0009"
+        int coupon_pkr "planned in 0009"
+        text coupon_terms "planned in 0009"
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK "planned in 0009"
-        uuid user_id PK "planned in 0009"
-        text status "planned in 0009"
-        timestamptz created_at "planned in 0009"
+        uuid booking_id PK "planned in 0010"
+        uuid user_id PK "planned in 0010"
+        text status "planned in 0010"
+        timestamptz created_at "planned in 0010"
     }
     CAFE_SLOTS {
         uuid id PK
@@ -263,12 +263,15 @@ For `16-chat-and-dates.md`:
 - `messages`: one row per chat message (`text`, `ai` for a demo profile's AI reply, `system` for Brewmance's notes). The two people in the match can read them; only the server writes. In the Realtime publication.
 - `blocks` (blocker, blocked, match) and `reports` (reason, details, status `open` / `reviewed` / `closed`). Each person reads only their own rows.
 - `take_slot()` and `free_slot()`: take and give back a café table atomically (server-only).
-- 19 real cafés in the four cities; the "Demo Café" rows are switched off (`active = false`). `match_feedback` also records `stage = 'unmatch'`.
+- 19 real cafés in the four cities; the "Demo Café" rows are switched off (`active = false`).
+
+## `0008`: unmatch feedback
+`match_feedback` accepts `stage = 'unmatch'` and the unmatch reasons `no_spark`, `met_someone`, `not_ready` and `uncomfortable` (0007 forgot to allow them, so unmatching failed).
 
 ## Planned migrations (not applied)
-The numbers start at `0008` because `0007` is chat and the café date.
+The numbers start at `0009` because `0008` fixes unmatch feedback.
 
-**`0008`: café map and coupons.** Adds to `cafes`:
+**`0009`: café map and coupons.** Adds to `cafes`:
 
 | Column | Type | Use |
 |---|---|---|
@@ -280,7 +283,7 @@ The numbers start at `0008` because `0007` is chat and the café date.
 
 `coupon_pkr` replaces `discount_percent`.
 
-**`0009`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
+**`0010`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
 
 ## Table notes
 

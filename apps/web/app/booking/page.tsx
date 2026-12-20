@@ -128,6 +128,10 @@ const trainFor = (iso: string) => {
   const h = new Date(iso).getHours();
   return h < 13 ? "Brunch Express" : h < 17 ? "Afternoon Slow Train" : "Golden Hour Special";
 };
+/** Station boards use the 24-hour clock. */
+const board = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+/** Short name for the line: "FLOC (For the Love of Coffee)" → "FLOC". */
+const stop = (name: string) => name.replace(/\s*\(.*\)$/, "");
 const flaps = (text: string) => text.split("").map((c, i) => <span key={`${i}-${c}`} className={c === ":" || c === " " ? "px-0.5" : "flap"}>{c}</span>);
 
 /** The cafés as stops on one line (the train rides to the one you pick), a departures board for its times, and the ticket filling in as you go. */
@@ -155,7 +159,7 @@ function Picker({ state, busy, onPick, onCancel }: { state: BookingState; busy: 
 
   if (!cafes.length) return <p className="text-mocha">There are no cafés in {state.city} yet. We&apos;re adding more soon.</p>;
   const n = cafes.length;
-  const pos = (i: number) => (n === 1 ? 50 : 6 + (i / (n - 1)) * 88);
+  const pos = (i: number) => (n === 1 ? 50 : 9 + (i / (n - 1)) * 82);
 
   return (
     <div className="space-y-6">
@@ -166,7 +170,7 @@ function Picker({ state, busy, onPick, onCancel }: { state: BookingState; busy: 
           <p className="text-sm font-semibold text-mocha">{cafe ? `Next stop: ${cafe.name}` : "Tap a stop to ride there"}</p>
         </div>
         <div className="overflow-x-auto pb-3">
-          <div className="relative mx-auto h-48 min-w-[46rem]">
+          <div className="relative mx-auto h-48 min-w-[34rem]">
             <Track className="absolute top-20 right-0 left-0 text-steel/60" />
             {at >= 0 && <Track className="route-done absolute top-20 left-0 text-signal" style={{ width: `${pos(at)}%` }} />}
             {at >= 0 && (
@@ -178,7 +182,7 @@ function Picker({ state, busy, onPick, onCancel }: { state: BookingState; busy: 
               <button key={c.id} type="button" aria-pressed={i === at} onClick={() => choose(c.id)}
                 className="group absolute top-[5.4rem] flex -translate-x-1/2 flex-col items-center focus-visible:outline-none" style={{ left: `${pos(i)}%` }}>
                 <span aria-hidden className={`size-5 rounded-full border-4 border-espresso transition-transform group-hover:scale-125 ${i === at ? "bg-signal" : "bg-foam"}`} />
-                <span className={`station-board mt-2 group-focus-visible:ring-4 group-focus-visible:ring-signal/40 ${i === at ? "is-here" : ""} ${i % 2 ? "mt-11" : ""}`}>{c.name}</span>
+                <span className={`station-board mt-2 group-focus-visible:ring-4 group-focus-visible:ring-signal/40 ${i === at ? "is-here" : ""} ${i % 2 ? "mt-11" : ""}`}>{stop(c.name)}</span>
                 <span className={`mt-1 text-xs font-bold ${i === at ? "text-signal" : "text-mocha"}`}>{c.area}</span>
               </button>
             ))}
@@ -204,7 +208,7 @@ function Picker({ state, busy, onPick, onCancel }: { state: BookingState; busy: 
             <p className="py-10 text-center text-white/80">Every table here is taken this week. Try the next stop.</p>
           ) : (
             <div key={cafe.id} className="board-in">
-              <div role="radiogroup" aria-label="Day" className="mt-4 flex gap-2 overflow-x-auto pb-1">
+              <div role="radiogroup" aria-label="Day" className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                 {days.map(([key, iso]) => (
                   <button key={key} type="button" role="radio" aria-checked={today === key} onClick={() => { setDayId(key); setSlotId(null); }}
                     className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-extrabold ${today === key ? "bg-[#ffd27a] text-espresso" : "bg-white/10 text-white hover:bg-white/20"}`}>{day(iso)}</button>
@@ -216,8 +220,8 @@ function Picker({ state, busy, onPick, onCancel }: { state: BookingState; busy: 
                   return (
                     <li key={x.id}>
                       <button type="button" role="radio" aria-checked={on} onClick={() => setSlotId(x.id)}
-                        className={`grid w-full grid-cols-[6.5rem_1fr_auto] items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors ${on ? "bg-signal" : "hover:bg-white/10"}`}>
-                        <span className="text-3xl font-extrabold text-[#ffd27a] tabular-nums" key={`${x.id}-${on}`}>{flaps(hour(x.starts_at))}</span>
+                        className={`grid w-full grid-cols-[5.5rem_1fr_auto] items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors ${on ? "bg-signal" : "hover:bg-white/10"}`}>
+                        <span className="text-3xl font-extrabold text-[#ffd27a] tabular-nums" key={`${x.id}-${on}`}>{flaps(board(x.starts_at))}</span>
                         <span>
                           <span className="block font-extrabold text-white">{trainFor(x.starts_at)}</span>
                           <span className="block text-sm text-white/70">to {cafe.name}, {cafe.area}</span>

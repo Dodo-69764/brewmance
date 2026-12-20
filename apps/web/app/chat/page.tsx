@@ -154,7 +154,7 @@ export default function ChatPage() {
     <ChatShell>
       <div className="pass pass-side pass-in mt-2 flex flex-1 flex-col lg:grid lg:h-[calc(100dvh-7.5rem)] lg:min-h-[36rem] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         {/* The stub: who, the café date and safety. */}
-        <aside className="pass-stub flex flex-col gap-5 bg-mint p-5 lg:overflow-y-auto lg:p-8">
+        <aside className="pass-stub flex flex-col gap-5 bg-mint p-5 lg:overflow-x-hidden lg:overflow-y-auto lg:[scrollbar-width:none] lg:p-8">
           <div className="flex items-center gap-4 lg:flex-col lg:items-start">
             <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-foam shadow lg:size-32">
               {/* eslint-disable-next-line @next/next/no-img-element -- avoids the image optimisation quota (docs/08) */}

@@ -140,6 +140,9 @@ async function demoAnswers(db: Db, demoId: string) {
   });
 }
 
+/** Models love dashes; our style has none. */
+const plain = (text: string) => text.replace(/\s*[—–]\s*/g, ", ").replace(/,\s*([.!?])/g, "$1");
+
 /** A demo profile's answer to the latest message. Runs after the response, so the person sees their own message at once. */
 async function demoReply(matchId: string, demoId: string, userId: string, triggerId: number) {
   const started = Date.now();
@@ -181,7 +184,7 @@ async function demoReply(matchId: string, demoId: string, userId: string, trigge
   if (answer && wait > 0) await new Promise((r) => setTimeout(r, Math.min(wait, 15_000)));
   const still = must(await db.from("matches").select("status").eq("id", matchId).single())!;
   if (!(OPEN as readonly string[]).includes(still.status)) return;
-  if (answer) must(await db.from("messages").insert({ match_id: matchId, sender_id: demoId, kind: "ai", body: answer.data.reply.slice(0, MAX_MESSAGE) }));
+  if (answer) must(await db.from("messages").insert({ match_id: matchId, sender_id: demoId, kind: "ai", body: plain(answer.data.reply).slice(0, MAX_MESSAGE) }));
   else await note(db, matchId, `${data.you.first_name}'s AI is catching its breath. Send another message in a minute.`);
 }
 

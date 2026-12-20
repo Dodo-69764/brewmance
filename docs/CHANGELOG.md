@@ -1,8 +1,15 @@
 # Docs changelog
 
-Docs version: v0.18.0 · Last updated: 2026-12-20
+Docs version: v0.18.1 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.18.1] - 2026-12-20
+
+### Fixed
+- Unmatching failed: `match_feedback` didn't allow the `unmatch` stage or its reasons. Migration `0008_unmatch_feedback.sql` (planned map and check-in migrations move to `0009` and `0010`).
+- The café picker: 24-hour times on the departures board, the line fits without scrolling, short stop names.
+- Demo replies never contain dashes.
 
 ## [0.18.0] - 2026-12-20
 
