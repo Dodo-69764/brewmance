@@ -1,6 +1,6 @@
 # 16 · Chat and the café date
 
-Docs version: v0.19.1 · Last updated: 2026-12-20
+Docs version: v0.19.2 · Last updated: 2026-12-20
 
 Once both people say yes, they can **chat** and pick a **café date**. The plan follows the team's chat brief (2026-12-20): text only, one thread per match, block and report from day one, and AI demo matches that text in character. Built on `dev` for review on localhost first. Migrations: `0007_chat_and_dates.sql` and `0008_unmatch_feedback.sql`.
 

@@ -1,8 +1,13 @@
 # Docs changelog
 
-Docs version: v0.19.1 · Last updated: 2026-12-20
+Docs version: v0.19.2 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.19.2] - 2026-12-20
+
+### Added
+- `GEMINI_API_KEY_2`, an optional second Google AI Studio key. When Google refuses the first key (over its quota), Gemma and Flash calls switch to the second for 10 minutes (`06-matching.md`).
 
 ## [0.19.1] - 2026-12-20
 
