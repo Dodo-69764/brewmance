@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.19.0 · Last updated: 2026-12-20
+Docs version: v0.19.1 · Last updated: 2026-12-20
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -186,18 +186,18 @@ erDiagram
         smallint city_id FK
         smallint discount_percent "replaced by coupon_pkr"
         bool is_placeholder
-        float lat "planned in 0009"
-        float lng "planned in 0009"
-        text image_url "planned in 0009"
-        jsonb opening_hours "planned in 0009"
-        int coupon_pkr "planned in 0009"
-        text coupon_terms "planned in 0009"
+        float lat "planned in 0010"
+        float lng "planned in 0010"
+        text image_url "planned in 0010"
+        jsonb opening_hours "planned in 0010"
+        int coupon_pkr "planned in 0010"
+        text coupon_terms "planned in 0010"
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK "planned in 0010"
-        uuid user_id PK "planned in 0010"
-        text status "planned in 0010"
-        timestamptz created_at "planned in 0010"
+        uuid booking_id PK "planned in 0011"
+        uuid user_id PK "planned in 0011"
+        text status "planned in 0011"
+        timestamptz created_at "planned in 0011"
     }
     CAFE_SLOTS {
         uuid id PK
@@ -268,10 +268,17 @@ For `16-chat-and-dates.md`:
 ## `0008`: unmatch feedback
 `match_feedback` accepts `stage = 'unmatch'` and the unmatch reasons `no_spark`, `met_someone`, `not_ready` and `uncomfortable` (0007 forgot to allow them, so unmatching failed).
 
-## Planned migrations (not applied)
-The numbers start at `0009` because `0008` fixes unmatch feedback.
+## `0009`: deleting an account
+Two foreign keys had no delete rule, so deleting an account ("Delete my profile", or an admin delete) failed with "Database error deleting user":
+- `bookings.proposed_by` is now `on delete cascade`. Anyone who had suggested a café date couldn't be deleted. Bookings belong to a match, which goes with either person anyway.
+- `payments.match_id` is now `on delete set null`. A payment is the payer's record, so it stays when the other person's deletion removes the match.
 
-**`0009`: café map and coupons.** Adds to `cafes`:
+Every other foreign key to `profiles` or `matches` already cascades or sets null; the ones left without a rule point at fixed lists (cities, questions, café slots).
+
+## Planned migrations (not applied)
+The numbers start at `0010` because `0009` fixes account deletion.
+
+**`0010`: café map and coupons.** Adds to `cafes`:
 
 | Column | Type | Use |
 |---|---|---|
@@ -283,7 +290,7 @@ The numbers start at `0009` because `0008` fixes unmatch feedback.
 
 `coupon_pkr` replaces `discount_percent`.
 
-**`0010`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
+**`0011`: safety check-in.** New table `safety_checkins` (`booking_id`, `user_id`, `status`, `created_at`), with one row per person per booking. `status` is `ok`, `not_ok` or `no_answer`. People can read only their own rows, and the server writes them. We never store who someone shared with.
 
 ## Table notes
 
