@@ -292,10 +292,10 @@ try {
     assert.equal((await complete()).status, 400, "ten jars of one kind isn't a real hand");
     await spend(spent);
     for (const growth of [null, 101, 2.5, "50"]) {
-      await answer("plant", { growth, brewing: true });
+      await answer("plant", { growth });
       assert.equal((await complete()).status, 400, `plant: ${growth}`);
     }
-    await answer("plant", { growth: 75, brewing: true });
+    await answer("plant", { growth: 75, brewing: true }); // an old answer with "Still brewing?" still works
     let r = await complete();
     for (let i = 0; i < 2 && r.json.ready === false; i++) r = await complete(); // the AI was busy: the "Try again" button
     assert.equal(r.status, 200, JSON.stringify(r.json));
@@ -322,9 +322,9 @@ try {
     assert.equal(JSON.parse(first.embedding).length, 768);
     await answer("briefcase", { deal: hand.briefcase, spots: { map: [20, 30] }, items: [...items].reverse(), scenes: { ...scenes, [s3]: "camera" } });
     assert.equal((await complete()).status, 200);
-    await answer("plant", { growth: 0, brewing: false });
-    assert.equal((await complete()).status, 200, "a bean is a real answer");
-    assert.equal((await saved()).updated_at, first.updated_at, "same answers reuse the saved profile, and the plant never reaches the AI");
+    await answer("plant", { growth: 80 });
+    assert.equal((await complete()).status, 200);
+    assert.equal((await saved()).updated_at, first.updated_at, "same answers reuse the saved profile, and a nudge within the same plant stage changes nothing");
     await answer("topics", { deal: hand.topics, hot_topic: "Biryani is better cold the next morning" });
     assert.equal((await complete()).status, 200);
     const retold = await saved();

@@ -133,10 +133,10 @@ export const batteryOf = (value?: Json) => {
   return { capacity: num(capacity), drain: num(drain), recharge_hours: num(recharge_hours) };
 };
 
-/** `growth` runs from 0 (a bean) to 100 (full harvest). Null until they've touched it. */
+/** `growth` runs from 0 (a bean) to 100 (full harvest). Null until they've touched it. Old answers may hold `brewing`, which is ignored. */
 export const plantOf = (value?: Json) => {
-  const { growth, brewing } = record(value);
-  return { growth: typeof growth === "number" ? growth : null, brewing: brewing === true };
+  const { growth } = record(value);
+  return { growth: typeof growth === "number" ? growth : null };
 };
 export const stageAt = <T>(stages: T[], growth: number) => stages[Math.round((growth / 100) * (stages.length - 1))];
 
@@ -263,10 +263,11 @@ export function cleanAnswer(full: Question, value: Json | undefined): CleanAnswe
       };
     }
     case "plant": {
-      const { growth, brewing } = plantOf(value);
+      const { growth } = plantOf(value);
       if (growth === null || !Number.isInteger(growth) || growth < 0 || growth > 100) return null;
-      // No labels, so an AI model never sees it: a match reads what the AI writes, and someone's past is theirs to tell.
-      return { ...base, value: [growth, brewing], labels: [] };
+      // Only the stage is kept and shown to the AI, never the exact number, so nudging the slider within a stage changes nothing.
+      const stage = stageAt(q.options as Stage[], growth);
+      return { ...base, value: stage.id, labels: [`Longest relationship, drawn as a coffee plant: ${stage.label.toLowerCase()}`] };
     }
     case "coins": {
       const jars = q.options as Jar[];

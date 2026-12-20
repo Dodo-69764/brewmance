@@ -457,8 +457,7 @@ try {
     assert.equal(await page.locator(".plant-mug.is-pouring").count(), 1, "pours while it grows");
     await page.locator(".plant-settled .plant-cherry").nth(20).waitFor({ state: "attached" });
     assert.equal(await page.locator(".plant-mug.is-pouring").count(), 0, "stops when it has caught up");
-    await page.getByRole("switch", { name: /Still brewing/ }).click();
-    assert.equal(await page.locator(".plant-mug .steam, .plant-mug [class*=steam]").count() > 0, true, "steam");
+    assert.equal(await page.getByRole("switch", { name: /Still brewing/ }).count(), 0, "the Still brewing option is gone");
     await pick("Young plant");
     assert.equal(await bean.inputValue(), "50");
     await nextButton.click();

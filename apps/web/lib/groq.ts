@@ -2,12 +2,13 @@ import "server-only";
 import { ZodError, type z } from "zod";
 import { config } from "./config";
 
-const ATTEMPT_MS = 12_000;
+const BUDGET_MS = 24_000;
 const ATTEMPTS = 2; // one retry, for invalid output only
 
-/** Asks Groq for JSON matching the schema. Returns null straight away if it's busy or over its limit, so Gemma can take over. */
-export async function groqJson<T>(schema: z.ZodType<T>, instructions: string, input: string): Promise<T | null> {
-  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+/** The backup model. Asks Groq for JSON matching the schema, and returns null if it's busy, over its limit or out of time. */
+export async function groqJson<T>(schema: z.ZodType<T>, instructions: string, input: string, budgetMs = BUDGET_MS): Promise<T | null> {
+  const end = Date.now() + budgetMs;
+  for (let attempt = 1; attempt <= ATTEMPTS && Date.now() < end - 1000; attempt++) {
     try {
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -18,7 +19,7 @@ export async function groqJson<T>(schema: z.ZodType<T>, instructions: string, in
           response_format: { type: "json_object" },
           max_completion_tokens: 3000,
         }),
-        signal: AbortSignal.timeout(ATTEMPT_MS),
+        signal: AbortSignal.timeout(end - Date.now()),
       });
       if (!res.ok) {
         console.error(`Groq attempt ${attempt} failed:`, res.status);

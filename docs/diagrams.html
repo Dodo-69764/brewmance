@@ -53,8 +53,8 @@
     end
 
     GOOGLE[&quot;Google OAuth&quot;]
-    GROQ[&quot;Groq API&lt;br/&gt;GPT-OSS 120B (main AI)&quot;]
-    GEMMA[&quot;Gemini API&lt;br/&gt;Gemma 4 (backup AI)&quot;]
+    GEMMA[&quot;Gemini API&lt;br/&gt;Gemma 4 (main AI)&quot;]
+    GROQ[&quot;Groq API&lt;br/&gt;GPT-OSS 120B (backup AI)&quot;]
     BDC[&quot;BigDataCloud&lt;br/&gt;reverse geocode (client)&quot;]
 
     UI --&gt; AUTH
@@ -67,8 +67,8 @@
     API -- &quot;service-role&quot; --&gt; DB
     API -- &quot;signed URLs&quot; --&gt; ST
     API -- &quot;X-Service-Key&quot; --&gt; ML
-    API --&gt; GROQ
-    API -. if Groq fails .-&gt; GEMMA
+    API --&gt; GEMMA
+    API -. if Gemma fails .-&gt; GROQ
 </pre></section>
 <section class="card"><div class="eyebrow">03 · User flows</div><h2>1. Full journey (overview)</h2><pre class="mermaid" id="d2">flowchart TD
     A([Open Brewmance]) --&gt; B{Judge pass code?}

@@ -1,6 +1,6 @@
 # 14 · Connection points
 
-Docs version: v0.13.0 · Last updated: 2026-12-20
+Docs version: v0.14.0 · Last updated: 2026-12-20
 
 What Brewmance asks people, and why. The list comes from the team. **The scenes, options and wording are placeholders** until Daniyal confirms them, and can be changed without touching code (see "Changing the cards").
 
@@ -34,7 +34,7 @@ Asked at `/onboarding/questions`. The AI turns the answers into the vibe profile
 | **Love coins** | `coins` | Spend 100 coins, 10 at a time, on ten jars. Each jar is something a partner could do. All the coins have to be spent, and empty jars are fine |
 | **Red flag or green flag** | `flags` | Six cards, each from a different trait (planning, warmth, honesty and so on). Lift the Guard's red or green flag, or use the buttons. Any card can be changed afterwards |
 | **Your phone at 9pm** | `phone` | Eight notifications arrive one by one on a fake phone. Slide right to open or left to snooze, dismiss it, or send a one-tap reply |
-| **The coffee plant** | `plant` | Slide to water a bean until it looks like their longest relationship (0 to 100, shown as five stages). "Still brewing?" is optional, for people who are in something now or just left it |
+| **The coffee plant** | `plant` | Slide to water a bean until it looks like their longest relationship (0 to 100, shown as five stages). There used to be a "Still brewing?" option; the team removed it, and old answers that have it are read without it |
 | **Social battery** | `battery` | Its size (0 to 100, press and hold to fill it), how fast it drains (1 to 5), and how they recharge: watching a movie, a good night's sleep, a short drive or small trip, or a proper getaway. Solid colour is the charge, and the faded part shows how fast it goes. All three are needed |
 
 **The more they pack, the more scenes they get:** 2 scenes with 5 or 6 items, 3 with 7 or 8, and 4 with 9 or 10.
@@ -64,9 +64,7 @@ Saved profiles aren't affected. Someone halfway through a question whose card wa
 
 **Love coins:** there are ten kinds of jar, and everybody gets one of each: words, surprise, acts, gifts, time, touch, adventure, family, goals and space. `traits.love` saves the coins for each tag, including the zeros, for example `{ "quality_time": 60, "gifts": 0, ... }`. A jar with two tags gives its coins to both, so the numbers don't add up to 100. The AI may describe how someone likes to be cared for, but never mentions coins or jars.
 
-**The coffee plant is private.** A match can read the vibe profile, and someone's past is theirs to tell, so this answer is **never sent to an AI model** and isn't in `traits`. The matching algorithm reads it from `answers`: `{ "growth": 0-100, "brewing": true | false }`. Moving the slider later doesn't rebuild the profile.
-
-> **For the team to decide:** what "Still brewing?" does in matching. Nothing uses it yet, and some people who turn it on are in a relationship right now.
+**The coffee plant reaches the AI only as its stage.** The team decided the AI may read it, but **only the stage name** ("young plant"), never the 0 to 100 number. The browser saves `{ "growth": 0-100 }` so the slider can be drawn again; the checked answer keeps only the stage id, so moving the slider within a stage rebuilds nothing. The AI is told it's a loose hint about staying power, that a bean or a sprout is never a bad sign, and never to mention the plant, relationships or anyone's past. In matching it's a small "steady" nudge only (see `06-matching.md`), and a short relationship is never a negative signal.
 
 **The social battery is saved as numbers:** `{ "capacity": 0-100, "drain": 1-5, "recharge_hours": 3 | 8 | 48 | 168 }`. The hours stand for the four answers: 3 for a movie, 8 for sleep, 48 for a short trip and 168 for a proper getaway. The app copies all three to `traits.battery` so matching can read them together.
 

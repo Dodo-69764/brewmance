@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { plantOf, type Question, type Stage, stageAt } from "@/lib/answers";
 import type { Json } from "@/lib/supabase/types";
-import { Heart, Steam } from "./guard";
+import { Heart } from "./guard";
 
 const INK = "var(--color-espresso)";
 const GREEN = "var(--color-green)";
@@ -85,7 +85,7 @@ function Tree({ growth }: { growth: number }) {
 /** The team's "coffee plant" question: how long someone's longest relationship lasted, without asking for a number. */
 export function Plant({ q, value, onChange }: { q: Question; value?: Json; onChange: (v: Json) => void }) {
   const stages = q.options as Stage[];
-  const { growth, brewing } = plantOf(value);
+  const { growth } = plantOf(value);
   const target = growth ?? 0;
   const [shown, setShown] = useState(target);
   const level = useRef(target);
@@ -107,7 +107,7 @@ export function Plant({ q, value, onChange }: { q: Question; value?: Json; onCha
 
   const pouring = shown < target;
   const stage = stageAt(stages, target);
-  const set = (n: number) => onChange({ growth: n, brewing });
+  const set = (n: number) => onChange({ growth: n });
   return (
     <div className="space-y-4">
       <div className="plant-scene overflow-hidden rounded-2xl border-[3px] border-espresso">
@@ -119,7 +119,6 @@ export function Plant({ q, value, onChange }: { q: Question; value?: Json; onCha
             <path className={`plant-pour ${pouring ? "is-pouring" : ""}`} d="M140 95C176 100 196 150 204 236" stroke="var(--color-brew-dark)" strokeWidth={9} fill="none" strokeLinecap="butt" />
             <path d="M88-30V34" strokeWidth={3} />
             <g className={`plant-mug ${pouring ? "is-pouring" : ""}`}>
-              {brewing && <Steam at="translate(-18 -22) scale(.72)" />}
               <path d="M58 64H46a15 15 0 0 0 0 32h14" fill="none" strokeWidth={12} />
               <path d="M58 64H46a15 15 0 0 0 0 32h14" fill="none" stroke="#fff" strokeWidth={5} />
               <path d="M114 96L143 62" strokeWidth={15} />
@@ -156,11 +155,7 @@ export function Plant({ q, value, onChange }: { q: Question; value?: Json; onCha
           ))}
         </div>
       </div>
-      <button type="button" role="switch" aria-checked={brewing} onClick={() => onChange({ growth, brewing: !brewing })} className="flex min-h-12 w-full items-center gap-4 rounded-xl border-2 border-mist px-4 py-2 text-left hover:border-steel">
-        <span aria-hidden className={`flex h-7 w-12 shrink-0 rounded-full p-1 transition-colors ${brewing ? "bg-green" : "bg-steel"}`}><span className={`size-5 rounded-full bg-white transition-transform ${brewing ? "translate-x-5" : ""}`} /></span>
-        <span><strong className="text-espresso">Still brewing?</strong> <span className="text-mocha">I&apos;m in something now, or just out of it. Optional.</span></span>
-      </button>
-      <p className="text-sm text-mocha">This only helps us find your match. They won&apos;t see it, and our AI never reads it.</p>
+      <p className="text-sm text-mocha">This only helps us find your match. They won&apos;t see it, and our AI only ever hears the stage, never where the slider sits.</p>
     </div>
   );
 }

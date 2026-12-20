@@ -4,15 +4,15 @@ import { ZodError, type z } from "zod";
 import { config } from "./config";
 
 // The free tier is often overloaded for a few seconds, so keep trying within a time budget (docs/06).
-const BUDGET_MS = 60_000;
+const BUDGET_MS = 45_000; // Groq still has time to answer after this
 const ATTEMPT_MS = 40_000;
 const WAIT_MS = 5_000;
 const INVALID_LIMIT = 2; // one retry on invalid output
 
-/** Asks Gemma for JSON matching the schema. Returns null if it can't answer in time, so callers need a fallback. */
-export async function gemmaJson<T>(schema: z.ZodType<T>, instructions: string, input: string): Promise<T | null> {
+/** Asks Gemma for JSON matching the schema, the first choice for every AI call. Returns null if it can't answer in time, so Groq can take over. */
+export async function gemmaJson<T>(schema: z.ZodType<T>, instructions: string, input: string, budgetMs = BUDGET_MS): Promise<T | null> {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const end = Date.now() + BUDGET_MS;
+  const end = Date.now() + budgetMs;
   let invalid = 0;
   for (let attempt = 1; Date.now() < end; attempt++) {
     try {

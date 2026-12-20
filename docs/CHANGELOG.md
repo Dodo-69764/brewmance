@@ -1,8 +1,17 @@
 # Docs changelog
 
-Docs version: v0.13.0 · Last updated: 2026-12-20
+Docs version: v0.14.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.14.0] - 2026-12-20
+
+### Changed
+- Gemma is now the main AI model and Groq the backup, with a time budget per call (`02-architecture.md`, `06-matching.md`, README, CLAUDE.md, `.env.example`).
+- The coffee plant may reach the AI, but only as its stage name, never the number. The checked answer keeps only the stage (`14-connection-points.md`, CLAUDE.md). Vibe prompt `p8`.
+
+### Removed
+- The "Still brewing?" option on the coffee plant. Old answers that have it are read without it.
 
 ## [0.13.0] - 2026-12-20
 

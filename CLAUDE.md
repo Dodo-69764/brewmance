@@ -8,9 +8,9 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY` and `ML_SERVICE_KEY` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
 4. **Trust writes are server-only.** Badges, status, verifications, personalities, matches, bookings and payments are written by route handlers using the service-role client. The browser never sets them.
 5. **Nothing is computed twice.** Store face embeddings, verification scores, AI output (with `answers_hash` + `prompt_version`) and match explanations the first time. Check before calling the ML service or Gemma.
-6. **Never call the AI (Groq or Gemma) on page load.** Only on events (answers completed, match created).
+6. **Never call the AI (Gemma or Groq) on page load.** Only on events (answers completed, a match run, match created).
 7. **18+ only.** Under-18 estimated age → `blocked_age` + "CNIC verification coming soon" screen.
-8. **Privacy:** store the city name only, never coordinates. Never store selfie images. Photos go in the private `photos` bucket under `{uid}/`.
+8. **Privacy:** store the city name only, never coordinates. Never store selfie images. Photos go in the private `photos` bucket under `{uid}/`. Religion and the political topic never reach an AI model. The coffee plant may, but only as its stage name, never the 0 to 100 number.
 9. **One active match per person.** The DB enforces it; handle the error and try the next candidate.
 10. **Demo profiles** (`is_demo`) always show a visible "Demo profile · created by Team Cupid 2.0" tag. Use illustrated avatars, never real people's photos.
 11. **Don't invent the matching algorithm or new questions.** Use the placeholder cosine scoring and the connection points in `docs/14-connection-points.md`, whose wording is a placeholder. The team designs these separately. Make them easy to swap (`lib/matching/score.ts`, `question_bank` table).
@@ -34,7 +34,7 @@ apps/web/lib/supabase/   client.ts (browser) · server.ts (SSR) · admin.ts (ser
 apps/web/proxy.ts        session refresh + protected pages (Next.js 16's middleware)
 apps/web/lib/auth/       next-step.ts (the only place that routes people) · sign-in messages
 apps/web/lib/ml.ts       typed client for the ML service
-apps/web/lib/llm.ts      the only way to call an AI model: Groq first (groq.ts), then Gemma (gemma.ts)
+apps/web/lib/llm.ts      the only way to call an AI model: Gemma first (gemma.ts), then Groq (groq.ts) as backup
 apps/web/lib/deal.ts     deals each person random question cards · says.ts: the Guard's lines
 supabase/questions/      the question cards, one per line. Load them with scripts/load_questions.mjs --apply
 apps/web/lib/facts.ts    "Did you know?" notes, sources in docs/15-coffee-facts.md

@@ -13,7 +13,7 @@ import { supabaseAdmin } from "./supabase/admin";
 // Placeholder prompt. The team designs the real one, with a trait schema, in the
 // algorithm session (docs/11). Bump PROMPT_VERSION whenever it changes.
 const PROMPT = `You write "vibe profiles" for Brewmance, an app that sets up first dates at coffee shops.
-You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, their perfect second date, how they spent 100 "love coins" on things a partner could do for them, what they call red and green flags, how they handle their phone at 9pm, and their social battery (how big it is, how fast it drains around people, and how long they need to recharge). Work out what their choices say about them, the way a perceptive friend would.
+You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, their perfect second date, how they spent 100 "love coins" on things a partner could do for them, what they call red and green flags, how they handle their phone at 9pm, their social battery (how big it is, how fast it drains around people, and how long they need to recharge), and a coffee plant whose stage stands for their longest relationship so far. Work out what their choices say about them, the way a perceptive friend would.
 
 How to read the answers:
 - Look at the picks as a set. What do they have in common? What kind of trip did this person imagine, and is it just for them or for a group?
@@ -22,6 +22,7 @@ How to read the answers:
 - Red and green flags show what they value in other people, and what they'd find hard. Each card names the trait it tests. Some cards show that trait and some show its opposite, so work out from the card and their verdict how much they value the trait.
 - Love coins show how they like to be cared for. The fullest jars matter most, and an empty jar is a choice too. Say what it means for being with them, without listing the jars, mentioning coins or calling it a "love language".
 - The phone game suggests a four-letter type, and the person may have changed it. Treat both as a soft hint and trust their own version more. Never write the letters, and never explain someone with them.
+- The coffee plant is a loose hint about patience and staying power, nothing more. A young plant or a bean is never a bad sign. Never mention the plant, relationships, exes or anyone's past in what you write.
 - If choices pull in different directions, that contrast is often the most interesting thing about them. Say it.
 - These are light guesses from a game. Be confident but kind, never clinical. Present quieter traits as strengths: someone who likes time alone isn't lonely or antisocial.
 
