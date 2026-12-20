@@ -1,8 +1,13 @@
 # Docs changelog
 
-Docs version: v0.19.2 · Last updated: 2026-12-20
+Docs version: v0.19.3 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.19.3] - 2026-12-20
+
+### Added
+- `GROQ_API_KEY_2`, an optional backup Groq API key. When Groq refuses the first key (over its limit), calls switch to the backup for 10 minutes (`06-matching.md`).
 
 ## [0.19.2] - 2026-12-20
 
