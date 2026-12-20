@@ -40,7 +40,7 @@ export type PublicProfile = {
   is_judge: boolean;
 };
 /** `ready` is false while the AI hasn't managed to write the profile yet. */
-export type Vibe = { ready: boolean; title: string; order: string; summary: string; social_energy: number | null; social_type: SocialType | null; personality_type: string | null; battery: Battery | null; talking_points: string[] };
+export type Vibe = { ready: boolean; title: string; order: string; summary: string; social_energy: number | null; social_type: SocialType | null; personality_type: string | null; battery: Battery | null; intro: { topic: string; text: string }[]; talking_points: string[] };
 /** `signup_open` means earlier sign-up steps can still be edited. */
 export type Me = { profile: PublicProfile | null; photos: Photo[]; next: string; signup_open: boolean };
 

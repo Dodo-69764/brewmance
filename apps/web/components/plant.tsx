@@ -9,6 +9,8 @@ const INK = "var(--color-espresso)";
 const GREEN = "var(--color-green)";
 const LIGHT = "#3f9a7f";
 const UNRIPE = "#a9b77a";
+/** Real coffee cherries ripen red, but red ones with faces looked menacing. Ours ripen to a happy green. */
+const RIPE = "#8cc84b";
 const X = 235;
 const SOIL = 238;
 /** How much the plant grows in a second. It follows the slider, and the mug pours until it has caught up. */
@@ -60,11 +62,13 @@ function Tree({ growth }: { growth: number }) {
           <g strokeWidth={2.5}>
             {CHERRIES.map((c, i) => {
               const size = clamp((growth - c.at) / 7);
+              const ripe = growth > c.at + 10 || growth === 100;
               return size > 0 && (
                 <g key={i} className="plant-cherry">
                   <g transform={`translate(${c.x} ${c.y}) scale(${size})`}>
                     <path d="M0-7V-12" />
-                    <circle r={8} fill={growth > c.at + 10 || growth === 100 ? "var(--color-signal)" : UNRIPE} />
+                    <circle r={8} fill={ripe ? RIPE : UNRIPE} />
+                    {ripe && <path d="M-5.5 2.5h.1M5.5 2.5h.1" stroke="#f4a3a8" strokeWidth={3.2} />}
                     <path d="M-3-1v.1M3-1v.1" stroke="#fff" strokeWidth={2.6} />
                     <path d="M-2 2.5q2 2 4 0" stroke="#fff" strokeWidth={1.4} fill="none" />
                   </g>
@@ -131,6 +135,9 @@ export function Plant({ q, value, onChange }: { q: Question; value?: Json; onCha
             <path d="M190 236h90l-11 52h-68Z" fill="var(--color-signal)" />
             <ellipse cx={X} cy={SOIL} rx={42} ry={8} fill="#5f3013" />
             <g className={pouring ? undefined : "plant-settled"}><Tree growth={shown} /></g>
+            {shown === 100 && [[-62, 92, 0], [64, 80, 0.9], [8, 46, 1.7]].map(([x, y, delay]) => (
+              <g key={x} className="plant-heart" style={{ animationDelay: `${delay}s` }}><Heart at={`translate(${X + x} ${y}) scale(.9)`} outlined /></g>
+            ))}
             <path d="M184 238Q235 258 286 238V252Q235 272 184 252Z" fill="#e0444d" />
             <Heart at={`translate(${X} 274) scale(.8)`} fill="#fff" />
           </g>

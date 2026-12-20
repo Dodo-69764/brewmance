@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ApiError, must } from "./api";
 import { cleanAnswer, loveTags } from "./answers";
 import { config } from "./config";
+import { INTRO_VERSION, type Note, retellTopics } from "./intro";
 import { askJson } from "./llm";
 import { embedText, MlUnavailable } from "./ml";
 import { SOCIAL_TYPE_IDS, socialType } from "./social";
@@ -12,7 +13,7 @@ import { supabaseAdmin } from "./supabase/admin";
 // Placeholder prompt. The team designs the real one, with a trait schema, in the
 // algorithm session (docs/11). Bump PROMPT_VERSION whenever it changes.
 const PROMPT = `You write "vibe profiles" for Brewmance, an app that sets up first dates at coffee shops.
-You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, topics they love, their perfect second date, how they spent 100 "love coins" on things a partner could do for them, what they call red and green flags, how they handle their phone at 9pm, and their social battery (how big it is, how fast it drains around people, and how long they need to recharge). Work out what their choices say about them, the way a perceptive friend would.
+You get one person's answers to playful questions: what they packed for a mystery trip and what they used in each scene, their perfect second date, how they spent 100 "love coins" on things a partner could do for them, what they call red and green flags, how they handle their phone at 9pm, and their social battery (how big it is, how fast it drains around people, and how long they need to recharge). Work out what their choices say about them, the way a perceptive friend would.
 
 How to read the answers:
 - Look at the picks as a set. What do they have in common? What kind of trip did this person imagine, and is it just for them or for a group?
@@ -91,9 +92,20 @@ export async function buildPersonality(userId: string) {
     saved.prompt_version === config.promptVersion &&
     saved.llm_model !== TEMPLATE;
 
+  // The topic tabs are retold for their match, separately, so editing them never rebuilds the vibe profile.
+  const topicsQ = questions!.find((q) => q.kind === "tabs");
+  const topics = topicsQ ? ((answers[questions!.indexOf(topicsQ)]?.value ?? []) as [string, string, string][]) : [];
+  const intro_hash = createHash("sha256").update(JSON.stringify([INTRO_VERSION, topics])).digest("hex");
+  const old = (saved?.traits as { intro?: { hash: string; notes: Note[] } } | null)?.intro;
+  const introFresh = old?.hash === intro_hash && old.notes.length > 0;
+
   let row = saved;
-  let made: { data: Vibe; model: string } | null = null;
-  if (!fresh) made = await askJson(vibe, PROMPT, read.map((a) => ({ question: a.prompt, answer: a.labels })));
+  const [made, notes] = await Promise.all([
+    fresh ? null : askJson(vibe, PROMPT, read.map((a) => ({ question: a.prompt, answer: a.labels }))),
+    introFresh || !topics.length ? null : retellTopics(topics.map(([topic, question, answer]) => ({ topic, question, answer }))),
+  ]);
+  // A failed retelling is left empty and tried again next time, rather than showing an old one.
+  const intro = introFresh ? old : notes ? { hash: intro_hash, notes } : null;
   // If only the prompt changed and the AI is down, the older real profile still fits these answers.
   const keep = fresh || (!made && saved?.answers_hash === answers_hash && saved.llm_model !== TEMPLATE);
   if (!row || !keep) {
@@ -113,7 +125,7 @@ export async function buildPersonality(userId: string) {
         .upsert({
           user_id: userId,
           summary,
-          traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, battery, love, talking_points },
+          traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, battery, love, talking_points, intro },
           embedding: null,
           answers_hash,
           prompt_version: config.promptVersion,
@@ -123,6 +135,8 @@ export async function buildPersonality(userId: string) {
         .select("*")
         .single(),
     )!;
+  } else if (JSON.stringify((row.traits as { intro?: unknown }).intro ?? null) !== JSON.stringify(intro)) {
+    row = must(await db.from("personalities").update({ traits: { ...(row.traits as object), intro } }).eq("user_id", userId).select("*").single())!;
   }
 
   const ready = row.llm_model !== TEMPLATE;

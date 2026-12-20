@@ -1,8 +1,17 @@
 # Docs changelog
 
-Docs version: v0.11.0 · Last updated: 2026-12-20
+Docs version: v0.12.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.12.0] - 2026-12-20
+
+### Changed
+- The three topics are no longer used for matching or the vibe profile. Any number from one to three can be filled, 280 characters each, and they're retold for the person's match (`14-connection-points.md`, `06-matching.md`).
+- The topics screen, and green ripe coffee cherries (`13-design.md`).
+
+### Added
+- `lib/intro.ts` and `traits.intro`: the notes for their match, shown on their own profile first.
 
 ## [0.11.0] - 2026-12-20
 

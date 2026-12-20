@@ -183,16 +183,17 @@ try {
     await db.storage.from("photos").remove([own]);
     assert.equal((await fetch(me.photos[0].url, { cache: "no-store" })).status, 200, "file survives a direct delete");
   });
-  await step("political answers never reach the AI", async () => {
-    const { cleanAnswer } = await import("../apps/web/lib/answers.ts");
+  await step("topics are checked, and kept out of the vibe profile", async () => {
+    const { cleanAnswer, MAX_TOPIC } = await import("../apps/web/lib/answers.ts");
     const { data: q } = await db.from("question_bank").select("*").eq("id", "topics").single();
     const deal = handOf(q);
     assert.equal(cleanAnswer(q, { political: "x" }), null, "an answer needs the cards it was given for");
     assert.equal(cleanAnswer(q, { deal: [...deal.slice(1), "What's your bank PIN?"], political: "x" }), null, "made-up question");
-    assert.deepEqual(cleanAnswer(q, { deal, political: "Secret view" }).labels, []);
-    const both = cleanAnswer(q, { deal, political: "Secret view", hot_topic: "Chai" });
-    assert.equal(both.labels.length, 1);
-    assert.ok(!JSON.stringify(both.labels).includes("Secret"));
+    assert.equal(cleanAnswer(q, { deal }), null, "at least one");
+    assert.equal(cleanAnswer(q, { deal, movies: "x".repeat(MAX_TOPIC + 1) }), null, "too long");
+    const all = cleanAnswer(q, { deal, movies: "Before Sunrise", political: "Public transport", hot_topic: "Chai" });
+    assert.equal(all.value.length, 3, "all three is fine");
+    assert.deepEqual(all.labels, [], "nothing for the vibe profile");
   });
 
   await step("the profile's label agrees with the type", async () => {
@@ -307,6 +308,10 @@ try {
     assert.deepEqual(r.json.traits.personality_type, { chosen: "INFP", guess: first.traits.personality_type.guess });
     assert.match(first.traits.personality_type.guess, /^I[SN][TF]P$/, "dismissed everything");
     assert.deepEqual(r.json.traits.battery, { capacity: 20, drain: 5, recharge_hours: 168 }, "all three battery answers together");
+    const notes = r.json.traits.intro?.notes ?? [];
+    assert.deepEqual(notes.map((n) => n.topic).sort(), ["hot_topic", "political"], "a note for their match for each topic they filled");
+    assert.ok(notes.every((n) => n.text.length > 10 && n.text !== "Chai beats coffee"), "retold, not pasted");
+    assert.doesNotMatch(r.json.summary, /chai beats|public transport/i, "the vibe profile doesn't use the topics");
     const { love } = r.json.traits;
     assert.deepEqual([love.quality_time, love.independence, love.low_maintenance, love.gifts], [60, 40, 40, 0], "coins by tag, empty jars included");
     assert.equal(Object.keys(love).length, 15);
@@ -320,6 +325,13 @@ try {
     await answer("plant", { growth: 0, brewing: false });
     assert.equal((await complete()).status, 200, "a bean is a real answer");
     assert.equal((await saved()).updated_at, first.updated_at, "same answers reuse the saved profile, and the plant never reaches the AI");
+    await answer("topics", { deal: hand.topics, hot_topic: "Biryani is better cold the next morning" });
+    assert.equal((await complete()).status, 200);
+    const retold = await saved();
+    assert.equal(retold.summary, first.summary, "editing topics doesn't rebuild the vibe profile");
+    assert.equal(retold.answers_hash, first.answers_hash);
+    assert.deepEqual(retold.traits.intro.notes.map((n) => n.topic), ["hot_topic"], "but the notes are retold");
+    assert.equal(retold.traits.title, first.traits.title);
     const own = await db.from("personalities").select("summary").eq("user_id", uid).single();
     assert.equal(own.data.summary, first.summary);
     await db.from("personalities").update({ summary: "hacked" }).eq("user_id", uid);

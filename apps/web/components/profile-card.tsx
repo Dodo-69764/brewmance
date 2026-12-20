@@ -143,6 +143,28 @@ export function DetailsCard({ details, edit }: { details: Details; edit?: string
   );
 }
 
+const NOTE_NAMES: Record<string, string> = { movies: "On screen", political: "Cares about", hot_topic: "Will defend" };
+
+/** The topics, as their match will read them. Shown to the person first, so nothing is a surprise. */
+export function MatchNotes({ notes }: { notes: Vibe["intro"] }) {
+  return (
+    <section className="pass">
+      <div className="pass-stub bg-peach px-5 py-4 lg:px-7">
+        <h2 className="text-2xl font-extrabold tracking-tight text-espresso">What your match will hear</h2>
+        <p className="text-mocha">Your topics, in our words. They&apos;ll get these once you&apos;re matched.</p>
+      </div>
+      <ul className="space-y-3 p-5 lg:p-7">
+        {notes.map((n) => (
+          <li key={n.topic} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="station-board">{NOTE_NAMES[n.topic] ?? n.topic}</span>
+            <p className="min-w-0 flex-1 basis-60">{n.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function VibeCard({ vibe }: { vibe: Vibe }) {
   if (!vibe.ready) return <BrewingCard />;
   return (

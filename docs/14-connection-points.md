@@ -1,6 +1,6 @@
 # 14 · Connection points
 
-Docs version: v0.11.0 · Last updated: 2026-12-20
+Docs version: v0.12.0 · Last updated: 2026-12-20
 
 What Brewmance asks people, and why. The list comes from the team. **The scenes, options and wording are placeholders** until Daniyal confirms them, and can be changed without touching code (see "Changing the cards").
 
@@ -29,7 +29,7 @@ Asked at `/onboarding/questions`. The AI turns the answers into the vibe profile
 | Question | `kind` | How it works |
 |---|---|---|
 | **Briefcase** | `briefcase` | Pack 5 to 10 of 20 items, anywhere in the case. Then answer scenes from the trip using only what's packed |
-| **Three tabs** | `tabs` | Movies, a political topic, and a hot topic they'd defend till death. **At least one**, so nobody has to share political views |
+| **Three topics** | `tabs` | Movies, a political topic, and a hot topic they'd defend till death. **At least one**, and up to all three, 280 characters each. **Not used for matching:** the AI retells them for their match (see below) |
 | **Perfect second date** | `pick_one` with `art` | Eight couple silhouettes, drawn in `components/date-scene.tsx` |
 | **Love coins** | `coins` | Spend 100 coins, 10 at a time, on ten jars. Each jar is something a partner could do. All the coins have to be spent, and empty jars are fine |
 | **Red flag or green flag** | `flags` | Six cards, each from a different trait (planning, warmth, honesty and so on). Lift the Guard's red or green flag, or use the buttons. Any card can be changed afterwards |
@@ -83,7 +83,7 @@ Saved profiles aren't affected. Someone halfway through a question whose card wa
 
 **The phone game's type:** each action adds 2 points to one side of E/I, S/N, T/F or J/P, or 3 if it took under 4 seconds. If a scale ties, the later action decides. Opening counts for the first side and snoozing or dismissing for the other. The points are in `question_bank`, the sum is `guessType()` in `lib/answers.ts`. People can accept the type or change any side. The AI gets both versions as a soft hint and must never write the letters. `traits.personality_type` saves both as `{ chosen, guess }`.
 
-**Politics:** a match can read the vibe profile, so the political answer is **never sent to an AI model** (`PRIVATE_TABS` in `lib/answers.ts`). It's saved for the matching algorithm only. If someone answers only that tab, the AI works from the other questions.
+**The three topics are for their match, not for matching.** They're left out of the vibe profile and its `answers_hash`, so editing them never rebuilds it. Instead, `lib/intro.ts` (`INTRO_VERSION` i1) asks the AI to retell each topic in one short, playful note for their match, in its own words without copying them, and plainly and neutrally for politics. The notes are saved in `traits.intro` (`{ hash, notes: [{ topic, text }] }`) and redone only when the topics change. The person sees them on their profile under "What your match will hear" before anything is shared. If the AI is down, no note is made, and it's tried again next time.
 
 ## For the algorithm session
 - `traits.social_energy`, `traits.social_type`, `traits.personality_type`, `traits.battery`, `traits.love` and everything in `profile_details` are ready to use for scoring.

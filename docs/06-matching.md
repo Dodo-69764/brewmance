@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.11.0 · Last updated: 2026-12-20
+Docs version: v0.12.0 · Last updated: 2026-12-20
 
 > ⏳ **The scoring algorithm is deliberately NOT designed yet.** It sets Brewmance apart and gets a full session of its own. The questions and must-haves are in `14-connection-points.md`. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
 
@@ -59,7 +59,7 @@ runMatching(userId, trigger):
 
 | Call | Input | Output (JSON, validated with zod) | Stored in | Regenerate when |
 |---|---|---|---|---|
-| `buildPersonality` ✅ built | canonical answers JSON | `{title, order, summary, social_energy, social_type, talking_points:[3]}`, saved as `summary` and `traits` (with `personality_type`, `battery` and `love`, which the app works out itself). The trait schema comes with the algorithm | `personalities` | `answers_hash` or `PROMPT_VERSION` changes |
+| `buildPersonality` ✅ built | canonical answers JSON | `{title, order, summary, social_energy, social_type, talking_points:[3]}`, saved as `summary` and `traits` (with `personality_type`, `battery` and `love`, which the app works out itself, plus `intro`: the topics retold for their match by `lib/intro.ts`, which matching doesn't use). The trait schema comes with the algorithm | `personalities` | `answers_hash` or `PROMPT_VERSION` changes |
 | `explainMatch` | both summaries | `{why_text, icebreakers:[3]}` | `matches` | never (once per match) |
 
 - **Always call `askJson` in `lib/llm.ts`.** It asks Groq first (`GROQ_MODEL`, `openai/gpt-oss-120b`, about 2 seconds) and falls back to Gemma straight away if Groq is busy, over its limit or unavailable. `llm_model` records which one wrote each profile.

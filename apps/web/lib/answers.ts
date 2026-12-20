@@ -22,13 +22,13 @@ export type Action = { did: string; quick: boolean };
 export type CleanAnswer = { id: string; version: number; prompt: string; value: Json; /** What the AI is told. */ labels: string[] };
 
 export const MAX_TEXT = 500;
+/** Each topic tab. Short on purpose: it's retold to their match, not read out. */
+export const MAX_TOPIC = 280;
 /** How many things are offered for the briefcase, and the most scenes anyone plays. */
 export const SHOWN_ITEMS = 20;
 export const SCENES = 4;
 export const COINS = 100;
 export const PER_DROP = 10;
-/** Tabs we never send to an AI model: a match reads what it writes, and it can give away someone's politics. */
-const PRIVATE_TABS = ["political"];
 export const DRAIN = ["Hardly at all", "Slowly", "Steadily", "Quickly", "Almost at once"];
 /** How long they need to recharge, saved in hours so matching can compare it. */
 export const RECHARGE = [[3, "Watching a movie"], [8, "A good night's sleep"], [48, "A short drive or small trip"], [168, "A proper getaway"]] as const;
@@ -219,8 +219,9 @@ export function cleanAnswer(full: Question, value: Json | undefined): CleanAnswe
     }
     case "tabs": {
       const filled = (q.options as Tab[]).map((t) => ({ ...t, text: textOf(value, t.id).trim() })).filter((t) => t.text);
-      if (filled.length < limits(q)[0] || filled.some((t) => t.text.length > MAX_TEXT)) return null;
-      return { ...base, value: filled.map((t) => [t.id, t.hint, t.text]), labels: filled.filter((t) => !PRIVATE_TABS.includes(t.id)).map((t) => `${t.hint}: ${t.text}`) };
+      if (filled.length < limits(q)[0] || filled.some((t) => t.text.length > MAX_TOPIC)) return null;
+      // No labels: the topics aren't part of the vibe profile or matching. They're retold for the match instead (lib/intro.ts).
+      return { ...base, value: filled.map((t) => [t.id, t.hint, t.text]), labels: [] };
     }
     case "battery": {
       const { capacity, drain, recharge_hours } = batteryOf(value);

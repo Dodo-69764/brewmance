@@ -308,7 +308,7 @@ try {
       await nextButton.click();
     }
     assert.equal(asked.size, 4, "four different scenes");
-    await page.getByRole("tab", { name: "Political topic" }).waitFor();
+    await page.locator("li.topic").first().waitFor();
     for (let i = 4; i >= 1; i--) { await back(); await page.getByText(`Scene ${i} of 4`).waitFor(); }
     await back();
     await page.getByRole("button", { name: `Take out ${names[3]}` }).click(); // used in every scene, so unpacking it reopens them
@@ -317,13 +317,30 @@ try {
     assert.equal(await nextButton.isDisabled(), true, "an unpacked item can't stay in a scene");
     for (let i = 1; i <= 4; i++) { await page.getByText(`Scene ${i} of 4`).waitFor(); await pick(names[2]); await nextButton.click(); }
     assert.equal(await nextButton.isDisabled(), true, "one topic is needed");
-    await page.getByRole("tab", { name: "Movies" }).focus();
-    await page.keyboard.press("ArrowLeft");
-    const panel = page.getByRole("tabpanel");
-    const first = await panel.locator("label span").innerText();
-    await pick("Ask me something else");
-    assert.notEqual(await panel.locator("label span").innerText(), first, "a new question");
-    await panel.getByRole("textbox").fill("Chai beats coffee");
+    // Topics: one open at a time, one is enough, all three are allowed, and each has a limit.
+    const topics = page.locator("li.topic:visible");
+    assert.equal(await topics.count(), 3);
+    await page.getByText("this one's for your match").waitFor();
+    const topic = (name) => topics.filter({ has: page.locator("button[aria-expanded] span.text-lg", { hasText: name }) });
+    const hot = topic("Hot topic");
+    await hot.locator("button[aria-expanded]").click();
+    assert.equal(await page.getByRole("textbox").count(), 1, "one open at a time");
+    const first = await hot.locator("label > span").innerText();
+    await hot.getByRole("button", { name: "Ask me something else" }).click();
+    assert.notEqual(await hot.locator("label > span").innerText(), first, "a new question");
+    await hot.getByRole("textbox").fill("Chai beats coffee");
+    await page.getByText("1 of 3 filled").waitFor();
+    for (const name of ["Movies", "Political topic"]) {
+      await topic(name).locator("button[aria-expanded]").click();
+      await topic(name).getByRole("textbox").fill("x".repeat(400));
+    }
+    assert.equal((await topic("Political topic").getByRole("textbox").inputValue()).length, 280, "character limit");
+    await page.getByText("3 of 3 filled").waitFor();
+    await topic("Political topic").getByRole("button", { name: "Clear" }).click();
+    await page.getByText("2 of 3 filled").waitFor();
+    await topic("Movies").locator("button[aria-expanded]").click();
+    await topic("Movies").getByRole("button", { name: "Clear" }).click();
+    await page.getByText("1 of 3 filled").waitFor();
     await nextButton.click();
     await page.getByRole("button", { name: "Stargazing" }).waitFor();
     await pick("Stargazing");

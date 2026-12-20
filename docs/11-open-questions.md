@@ -1,6 +1,6 @@
 # 11 · Open questions (for the algorithm and questions session)
 
-Docs version: v0.11.0 · Last updated: 2026-12-20
+Docs version: v0.12.0 · Last updated: 2026-12-20
 
 ## The differentiator (main agenda)
 1. **Questions:** the formats are decided and built (`14-connection-points.md`). Still open: the final briefcase items, scenes and wording, and what each one *measures*.

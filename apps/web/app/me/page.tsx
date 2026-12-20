@@ -1,6 +1,6 @@
 "use client";
 
-import { DetailsCard, LastStop, ProfileCard, VibeCard } from "@/components/profile-card";
+import { DetailsCard, LastStop, MatchNotes, ProfileCard, VibeCard } from "@/components/profile-card";
 import { DeleteProfile } from "@/components/delete-profile";
 import { Actions, LinkButton, Loading, Screen } from "@/components/ui";
 import { useDetails, useMe, usePersonality } from "@/lib/hooks";
@@ -31,6 +31,7 @@ export default function MePage() {
         </div>
         <div className="space-y-5 lg:space-y-8">
           {vibe.data && <VibeCard vibe={vibe.data} />}
+          {vibe.data?.ready && vibe.data.intro.length > 0 && <MatchNotes notes={vibe.data.intro} />}
           {data.photos.length > 0 && facts}
         </div>
       </div>

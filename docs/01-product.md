@@ -1,6 +1,6 @@
 # 01 · Product
 
-Docs version: v0.11.0 · Last updated: 2026-12-20
+Docs version: v0.12.0 · Last updated: 2026-12-20
 
 ## One-liner
 **Brewmance: AI matchmaking that sets up first dates at local coffee spots.**
