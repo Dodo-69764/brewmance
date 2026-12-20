@@ -4,6 +4,7 @@ import { useState } from "react";
 import { basicsSchema, type Basics } from "@/lib/basics";
 import { message } from "@/lib/fetcher";
 import { useCities } from "@/lib/hooks";
+import { DobPicker } from "./dob-picker";
 import { TermsCheckbox } from "./terms-checkbox";
 import { Alert, Button, control, Field } from "./ui";
 
@@ -64,9 +65,7 @@ export function BasicsForm({ submitLabel, onSubmit, askTerms, saved, note, child
       <Field label="First name" error={errors.display_name}>
         <input name="display_name" defaultValue={saved?.display_name} autoComplete="given-name" maxLength={40} className={control} />
       </Field>
-      <Field label="Date of birth" error={errors.claimed_dob} hint="You must be 18 or over.">
-        <input name="claimed_dob" type="date" defaultValue={saved?.claimed_dob} autoComplete="bday" className={control} />
-      </Field>
+      <DobPicker name="claimed_dob" defaultValue={saved?.claimed_dob} error={errors.claimed_dob} hint="You must be 18 or over." />
       <div className="grid grid-cols-2 gap-3">
         {select("gender", "I am a", [["female", "Woman"], ["male", "Man"]])}
         {select("seeking", "Looking for", [["female", "Women"], ["male", "Men"]])}

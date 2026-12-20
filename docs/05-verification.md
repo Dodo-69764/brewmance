@@ -1,6 +1,6 @@
 # 05 · Verification
 
-Docs version: v0.18.1 · Last updated: 2026-12-20
+Docs version: v0.19.0 · Last updated: 2026-12-20
 
 Everything comes from **one live selfie** taken in the app, plus the browser's location. There's no OCR and no ID card in the 72-hour build.
 

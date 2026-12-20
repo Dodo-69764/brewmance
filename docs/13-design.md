@@ -1,6 +1,6 @@
 # 13 · Design: The Line
 
-Docs version: v0.18.1 · Last updated: 2026-12-20
+Docs version: v0.19.0 · Last updated: 2026-12-20
 
 ## The idea
 Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
@@ -22,6 +22,8 @@ Brewmance is a web app, so design for a 1366 × 768 laptop first, then check pho
 | `wide` | Title on top, full width below, for screens with their own cards |
 
 On phones the stub goes on top. The stub is `peach`, `blush` or `mint`, depending on the sign-up step. Tickets slide in once when a screen opens, and the punched holes are plain circles in the page colour, which cost nothing to draw.
+
+The **date of birth** (`components/dob-picker.tsx`) is a calendar in three taps: pick the decade and year, then the month, then the day. The field shows the date and the age it gives, the trail at the top jumps back to the year or month, days that would make someone under 18 are greyed out, and Escape or a click outside closes it.
 
 Sign-in and sign-up screens can carry one small **"Did you know?"** scrap of burnt, coffee-stained paper (`fact`, see `15-coffee-facts.md`). It stays quiet: small, still, and below the form on phones. Put buttons that belong together in `Actions`.
 
