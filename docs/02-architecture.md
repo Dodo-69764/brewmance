@@ -1,6 +1,6 @@
 # 02 · Architecture
 
-Docs version: v0.19.2 · Last updated: 2026-12-20
+Docs version: v0.19.3 · Last updated: 2026-12-20
 
 ## System diagram
 
@@ -90,7 +90,7 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel + `.env.local` | Browser + server |
 | `SUPABASE_SERVICE_ROLE_KEY` | Vercel (server only) | Server only |
-| `GROQ_API_KEY`, `GROQ_MODEL`, `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `GEMMA_MODEL`, `GEMMA_LARGE_MODEL`, `GEMINI_FLASH_MODEL` | Vercel (server only) | Server only |
+| `GROQ_API_KEY`, `GROQ_API_KEY_2`, `GROQ_MODEL`, `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `GEMMA_MODEL`, `GEMMA_LARGE_MODEL`, `GEMINI_FLASH_MODEL` | Vercel (server only) | Server only |
 | `ML_SERVICE_URL`, `ML_SERVICE_KEY` | Vercel (server only) | Server only |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Vercel (server only), optional | Chat replies for demo profiles |
 | `CRON_SECRET` | Vercel (server only) + `.env.local` | Vercel Cron → `/api/cron/keep-awake` |
