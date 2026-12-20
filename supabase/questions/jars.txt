@@ -1,0 +1,522 @@
+# Love coins. Ten jars, one for each way of being loved. Each person sees one line from every section.
+# Heading: kind | tags for the matching algorithm. The kinds also choose the drawing (apps/web/components/coins.tsx).
+
+[words | words]
+A long voice note about what they love about you
+A note in your bag that says exactly the right thing
+They tell you what they admire, out loud, in front of people
+A good morning text that isn't just "good morning"
+They remember your story and say why it stayed with them
+A letter, on paper, with your name on the envelope
+They say "I'm proud of you" before anyone else does
+They notice something you did and thank you properly
+A birthday message you'd screenshot and keep
+They tell you the small things they like about you
+They tell their friends how they met you, proudly
+A voice note that starts with "okay, listen, you were great"
+They say sorry first, and mean it
+They compliment your mind before your outfit
+A sticky note on the mirror on a hard morning
+They tell you what they missed while you were away
+They quote something you said weeks ago
+A long reply to the message you nearly didn't send
+They say "I chose you" on an ordinary Wednesday
+A bad poem, written entirely for you
+They tell you that you were right, out loud
+They thank you for things you thought nobody saw
+A text in the middle of their meeting: "proud of you"
+They explain exactly why they love your laugh
+They defend you when you're not in the room
+They write in the front page of every book they give you
+A postcard from a trip you didn't go on
+They ask how you are, then ask again properly
+They say the soft thing instead of the clever thing
+They call just to say the good news was yours first
+They describe you to strangers like a film trailer
+A list of ten reasons, because you asked for one
+They learn to say "I love you" in your mother tongue
+They tell you when you look happy
+They say "take your time" and never sigh
+A caption that says what a photo can't
+They call you by a name nobody else uses
+They tell you what you taught them
+They write you a letter to open on a bad day
+They say it plainly, with no joke at the end
+They remember your words better than you do
+A toast about you that makes the table go quiet
+They say "that was hard, and you did it"
+They tell your mum what they admire about you
+They finish arguments with something kind
+They tell you your idea is good before it's finished
+A message every night, even when it's one line
+They say "I was wrong" without being asked twice
+They read you the page that made them think of you
+They tell you they feel lucky, quite often
+
+[surprise | surprise, thoughtful]
+They show up with your favourite chai on a bad day
+Your favourite snack appears on your desk. No note needed
+They wait at the station when you said you'd take a rickshaw
+Samosas at your door the night before your exam
+They move their whole evening because you sounded tired
+A playlist lands on your phone just when you need it
+They bring soup before you've admitted you're ill
+A cup of coffee is already there when you wake up
+They turn up to help before you've asked
+They keep you the last slice on the day you need it
+They're at the airport with a terrible handmade sign
+Hot jalebi in a paper bag, just because it rained
+They swap seats so you can have the window
+They send dinner when you're working late
+Your phone rings at the exact moment you need it to
+They leave an umbrella by your door before the rain
+They bring medicine, and also gossip
+They come to the boring appointment with you
+They warm up the car before you come down
+Your favourite song is playing when you get in
+They bring a spare jumper because you always forget
+They drop everything when you say "can you talk?"
+Midnight ice cream after a terrible week
+They get your mother's favourite mithai to cheer you up
+A plate kept warm for you, covered, with your name on it
+They notice you've gone quiet and find you a quiet corner
+They turn your worst Monday into a paratha breakfast
+They walk you home the long way because you need it
+They've already told the waiter about your allergy
+They pick you up so you don't have to ask anyone
+Gol gappay, delivered to your office gate
+They put a hot water bottle where you always sit
+They cancel the big plan when you need a small one
+They carry a snack for you in case you get grumpy
+They bring your charger to the other side of town
+They learn the soup recipe your grandmother made
+They stay on the phone until you're safely home
+Fresh flowers on the day after the sad day
+They show up with a toolbox and a pizza
+They record the match you had to miss
+They save you a seat everywhere, always
+They keep your kind of tea at their place
+They send a silly video exactly when you need one
+They take the early shift so you can sleep
+They turn around halfway to bring what you forgot
+They hide a note and a toffee in your coat pocket
+They bring breakfast on the morning of your interview
+They rearrange the room so you get the good light
+They make you laugh in the waiting room
+They remember the anniversary that's hard for you
+
+[acts | acts_of_service]
+They handle your errand so you can rest
+The thing you kept putting off is quietly done
+They stand in the long queue for you
+They fix the wobbly shelf you stopped seeing
+They cook while you finish your work
+They fill your tank before your long drive
+They do the washing up, and don't announce it
+They charge your phone when they see it at 4%
+They sort the paperwork you've been dreading
+They carry the heavy bag without making it a thing
+They book the appointment you keep avoiding
+Your shoes are mended before you notice they need it
+They do the shopping, with your exact list
+They take the phone call you were dreading
+They clean the kitchen while you're in the shower
+They iron your shirt the night before
+They fix your bike and take it for a test ride
+They renew the thing you always forget to renew
+They sort your laptop out without a lecture
+They pack you lunch for a long day
+They take the bins out in the rain
+They look after your plants while you travel
+They wait in for the electrician
+They carry the gas cylinder up three floors
+They cook your dinner the day you move house
+They print your documents, twice, just in case
+They clear your dishes without a word
+They drive so you can nap
+They untangle your headphones. Patiently
+They change the light bulb you can't reach
+They fill in the boring half of the form
+They book the tickets before prices go up
+They label all the boxes when you move
+They do the maths when you split the bill
+They bathe your cat and survive
+They compare twelve kettles so you don't have to
+They set up your new phone while you eat
+They fold the laundry and get the socks right
+They take your car in for its service
+They peel the oranges and give you the good bits
+They find the thing you've been looking for all day
+They take notes when you miss the class
+They make the bed on your side too
+They deal with the landlord
+They chop all the onions so you don't cry
+They learn to fix it instead of buying a new one
+They put the generator on before you ask
+They scrape the burnt pan you gave up on
+They write the awkward email with you
+They get up to check the door is locked
+
+[gifts | gifts, attentive]
+A small gift that proves they listened, like that book
+The exact pen you said you lost in school
+A framed photo of the place you always talk about
+They find the sweets you loved when you were eight
+A mug that could only have been chosen for you
+Seeds for the plant you once said you wanted
+They replace the earring you were sad about
+A ticket to see the singer you mentioned once
+Something handmade, slightly wonky, completely yours
+A souvenir from their trip that's clearly about you
+A secondhand copy with somebody else's notes in it
+They replace the mug you broke and mourned
+A keyring from the city you want to visit
+The spice mix your grandmother used, tracked down
+A playlist with a cover they drew themselves
+They have your old watch repaired
+A plant cutting from their mother's garden
+Socks with your strange favourite animal on them
+They print the photo you never got round to printing
+The jigsaw you said you did as a child
+A notebook in exactly the paper you like
+They keep the ticket stub from your first day out
+Bangles in the colour you were looking at
+A lamp because you said the light was too harsh
+Coffee beans from the place you had your best cup
+They get the comic you lost when you were ten
+A jar of pickle from your hometown
+A tiny cactus, because you kill everything else
+They knit you one very long scarf
+A map with your favourite places circled
+A fountain pen for all that writing you want to do
+A cassette of songs from the year you were born
+They win you the ugly toy at the fair
+A recipe book filled in by your aunts
+Warm gloves the day after you mention cold hands
+A film poster from the movie you made them watch
+A pressed flower from a walk you both remember
+They engrave something only you would understand
+A puzzle with your own photo on it
+The last copy of the magazine you were in
+A shawl in the shade you always wear
+They save you the coin from the year you met
+A cricket ball signed by your childhood hero
+A box of mangoes, each one chosen carefully
+A bookmark, because you fold the corners
+A kite for the first day of spring
+They frame your first terrible painting
+A pocket torch, since you're scared of power cuts
+A fridge magnet from every place they go
+A cake with your oldest nickname on it
+
+[time | quality_time]
+A whole evening together, phones away
+A slow breakfast that turns into lunch
+They sit with you while you both do nothing much
+One evening a week that belongs to the two of you
+A long drive where the talking never runs out
+They cook with you, badly, and it takes three hours
+They watch your favourite film and really watch it
+A walk after dinner, every night, same route
+They put their laptop down the moment you walk in
+A rainy Sunday with one blanket and no plans
+A whole afternoon in a bookshop, no rush
+They walk you through their old neighbourhood
+Two cups of chai on the roof at sunset
+They play your board game, all four hours of it
+A weekly call that neither of you ever misses
+They come along for the dull errands
+An evening of cards when the lights go out
+They listen to the album with you, start to end
+Breakfast together before the city wakes up
+You both read the same book and argue about it
+They wait for you before starting the next episode
+A slow train journey with nothing to do but talk
+They keep Friday nights just for the two of you
+You cook together with one person on music
+They sit through the cricket because you love it
+They're in no hurry to end the phone call
+A day at the museum reading every single label
+Gardening together, mostly talking
+They stay for one more cup, every time
+You do the crossword together, badly
+They learn your hobby so you can share it
+A picnic with no signal and no regrets
+They look at you when you're telling a story
+Nothing planned, nowhere to be, both of you happy
+A long dinner where nobody checks the time
+They take a day off just to spend it with you
+You watch the rain from the same window
+Late night talks that were meant to be five minutes
+They sit with you in the kitchen while you cook
+A yearly trip that's only ever the two of you
+They ask about your day and want the long version
+You go for a drive just to finish the conversation
+Stargazing on a blanket with a flask
+They choose your company over the party
+Sunday chores together, with snacks as wages
+An early walk before the heat, every weekend
+They help you sort old photos and ask about each one
+You learn to dance together in the living room
+They eat with you, even when they've already eaten
+Sitting quietly together, both reading
+
+[touch | affection]
+Holding hands on a walk
+A long hug at the door after a long day
+Their hand finds yours in a crowd
+You fall asleep on their shoulder on the train
+A hand on your back when you're nervous
+They fix your collar and don't quite let go
+A hug that lasts a bit longer than it needs to
+They warm your cold hands around a cup of chai
+Sitting close on the sofa when there's lots of room
+A squeeze of the hand that says "I'm here"
+They hold your hand crossing the road, always
+A forehead kiss before they leave
+They play with your hair while you watch a film
+A hug before the argument is even finished
+They link arms with you on a cold evening
+They squeeze your hand under the table
+A hug from behind while you're making tea
+They put their arm around you when it's windy
+You share one shawl on a winter night
+They hold on a second longer at the station
+They rest their head on your shoulder
+A high five that turns into holding hands
+They press your shoulders after a long day
+Their hand on yours when the plane takes off
+They tuck your scarf in properly
+They hold your hand in the waiting room
+They dance close with you to one slow song
+They brush the crumbs off your cheek
+A hug that lifts you off the ground
+They sit on your side of the booth
+They keep a hand on your arm as they tell a story
+They wipe your tears with their sleeve
+They hold your hand while you drift off
+They lean into you when they laugh
+They tie your shoelace and look up, smiling
+A goodbye hug, then another goodbye hug
+They keep your hand in their coat pocket
+They pat your back until the hiccups stop
+Knees touching under a tiny café table
+They reach for your hand without looking
+A morning cuddle before the alarm rings twice
+They guide you through a crowd by the hand
+They put henna on your hands, rather badly
+A hug when you get home, before any questions
+Fingers brushing when they pass you the cup
+They pull the blanket up over your shoulders
+They hug you in front of everyone, no shyness
+They lace their fingers through yours on a walk
+A hand to hold on the steep bit of the path
+They hold you when there's nothing left to say
+
+[adventure | adventure, planner]
+They plan a little adventure and won't say where
+"Pack a jumper. I'll explain on the way"
+A sunrise somewhere you've never been
+They book two train tickets and hide the destination
+They find a tiny café at the end of a long road
+A treasure hunt through your own city
+They learn the bus route so you can see the sea
+An ordinary Tuesday turns into a road trip
+They plan a picnic and a backup plan for the rain
+They find the one rooftop with the best view
+You wake up to a packed bag and a grin
+They bring you to a food street neither of you knows
+A midnight drive to see a meteor shower
+They book a pottery class without asking
+A boat ride that wasn't on the plan
+They follow a road sign because the name is funny
+They plan a whole day around your favourite colour
+A hike that ends with paratha at the top
+They take you to a play in a language you don't speak
+A night train to somewhere with mountains
+They let a coin decide every turn for a day
+They get last-minute seats to the match
+A scavenger hunt that ends at dinner
+They plan a camping trip, tent problems included
+They turn your birthday into a secret route
+They take you to watch the fishing boats come in
+A day trip to the oldest town they can find
+They sign you both up for a fun run. Mostly fun
+They learn the trail so you can look at the view
+They take you fruit picking at six in the morning
+They find a library with a hidden door
+They bring you to a rooftop cinema
+A picnic at a ruin nobody visits
+They take you to try a food you can't pronounce
+They arrange a visit to a lighthouse
+You go kite flying at the first good wind
+They plan a photo walk through the old city
+They wake you up to see the first snow
+They book the strangest guesthouse they can find
+A ferry ride for no reason at all
+They get you both on a horse. Briefly
+They take you to a village fair with a big wheel
+They pick a dot on the map and off you go
+They find a waterfall that isn't on your phone
+They plan a road trip with a stop for every snack
+You end up at a stranger's wedding, dancing
+They get permission to climb the old clock tower
+They surprise you with a stargazing night
+They take you to the desert to hear the quiet
+They turn one wrong turn into the best day
+
+[family | family_oriented]
+They make an effort with your family and friends
+They ask your mum for her recipe, and write it down
+They remember your best friend's big day
+They let your little cousins win at Ludo
+They sit with your grandfather through the long story
+They turn up early to help before your family dinner
+They learn everybody's name before the wedding
+Your friends start inviting them without you
+They call your parents on Eid without being told
+They bring sweets for the whole house, not just you
+They help your dad with his phone, very patiently
+They let your niece put stickers on their face
+They know how every one of your friends takes their tea
+They eat seconds because your aunt is watching
+They join the family group chat. And reply
+They drive your parents to the airport
+They ask about your brother's exam
+They learn the family card game and lose nicely
+They help set the table without being told
+They sit with the uncle nobody sits with
+They laugh at your dad's joke the third time too
+They bring your grandmother her favourite paan
+They invite your best friend to your surprise party
+They visit your aunt in hospital
+They learn to make your mother's biryani
+They remember which cousin isn't speaking to which
+They teach your little brother to ride a bike
+They stay to clean up after the big dinner
+They look through every one of the baby photos
+They get along with your oldest friend
+They want you to know their family too
+They help your sister with her application
+They bring the dog a present as well
+They call your mum just to chat
+They dance at your cousin's mehndi, no encouragement
+They ask your dad about his younger days
+They plan holidays around your family's big days
+They make your friends feel like their friends
+They carry the sleeping toddler to the car
+They know your grandparents' stories by heart
+They fast with your family and break it with them
+They speak to your elders in their own language
+They send your parents photos from your trip
+They never make you choose between them and home
+They keep a seat for your mum
+They watch your dad's favourite drama with him
+They take your friends' advice about your birthday
+They help plan your parents' anniversary
+They treat your house help with real kindness
+They learn the songs your family sings at weddings
+
+[goals | supportive, growth]
+They hype your goals and turn up to your big moments
+They're in the front row, clapping too early
+They quiz you the night before the interview
+They read your draft, twice, with a pencil
+They remember the date of your results
+They send you the course you were too shy to apply for
+They keep your evenings free when you're building something
+They tell strangers about the thing you made
+They say "apply anyway" and mean it
+They celebrate the small wins with cake
+They make a countdown for your big launch
+They're your first customer, and your loudest
+They sit up with you the night before the deadline
+They frame your first certificate
+They remind you what you wanted when you forget
+They listen to your pitch eleven times
+They come to your match in the rain
+They talk you out of quitting on a bad day
+They introduce you to someone who can help
+They believe in the plan before it makes sense
+They give you honest feedback, kindly
+They move their trip so they can see you graduate
+They put your tiny win on the fridge
+They learn about your job so you can talk about it
+They cheer when you say no to the wrong thing
+They keep the newspaper with your name in it
+They ask "what's next?" and wait for the answer
+They help you practise, and play the scary boss
+They save the voice note where you got the job
+They buy the notebook for the book you'll write
+They take the photos at your first exhibition
+They make you rest so you can keep going
+They time your runs and carry the water
+They say "let's work out how" instead of "why?"
+They're happy for you even when they lost that day
+They set up a desk for you by the window
+They test the app and report every bug
+They share your work like it's their own
+They learn your lines with you, all the voices
+They celebrate the try, not just the win
+They let you be better at it than they are
+They hold the fort during your exam week
+They remember the dream you mentioned once
+They send you off with "go and get it"
+They clap at your terrible open mic night
+They ask for your opinion as the expert
+They support the big move, boxes and all
+They start a savings jar for your idea
+They help you write the brave email
+They wait outside the exam hall with juice
+
+[space | independence, low_maintenance]
+They give you space when you need it, no questions asked
+A quiet day apart, and nobody sulks
+They know when you need to walk alone
+You read in one room, they read in another
+"Reply when you feel like it." And they mean it
+They're happy for you to travel with your friends
+You keep your Thursday nights, they keep theirs
+They see you're full of people and turn the music down
+They don't ask for your location. They trust you
+A door that's closed for an hour and means nothing
+They're fine with "not tonight"
+You take a solo trip, and they ask for one photo
+They don't mind when you leave the party early
+They have their own hobbies and love them
+They let you be quiet in the car
+They never read over your shoulder
+You can be in a mood without explaining it
+They know your headphones mean "later"
+They say "go, have fun" and don't check in
+Separate blankets. No hard feelings
+They give you an hour alone after work
+They don't need a reply to know you care
+You each have a shelf the other never touches
+They don't take your bad day personally
+They let you finish the chapter
+They leave you the house for an afternoon
+They ask before they drop by
+You can change your mind, and it's no drama
+They let you make the decision that's yours
+They trust you with your own friends
+They're happy to eat alone when you're busy
+They don't ask for your password. Ever
+They give you the morning to wake up slowly
+They let you solve it yourself, then clap
+A weekend apart that makes Monday sweeter
+They wait until you're ready to talk about it
+They don't fill every silence
+You can keep your own money and your own plans
+They say "I'll be here when you're done"
+They respect a closed laptop and a closed door
+They never make you feel guilty for resting
+You both miss a call, and nobody panics
+They let you walk ahead when you need air
+They love that you have a life of your own
+They give you room to be bad at something new
+They don't rush you into big steps
+You go home to your parents for a week. No fuss
+They remember you like your birthdays small
+They don't need to come along every time
+They let you grow in a direction they didn't expect

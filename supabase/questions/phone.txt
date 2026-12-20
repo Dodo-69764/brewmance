@@ -1,0 +1,414 @@
+# Your phone at 9pm. One notification per line: who | message | reply | reply. Replies are optional.
+# The heading says what opening it counts towards. Snoozing or dismissing counts towards the opposite side.
+# The first reply counts the same as opening. The second counts for the opposite side.
+# Each person gets 8 at random: 2 for each pair of letters.
+
+[E/I]
+Zara | Rooftop at mine in 20 minutes. Everyone's coming! | On my way! | Next time!
+School friends group | 47 new messages
+Hamid | We need one more for Ludo. You in? | Deal me in | Not tonight
+Your neighbour | Loud one tonight, sorry. Come up if you like! | Coming up | Enjoy, I'm in bed
+Work friends | Karaoke after all. We have a room! | Save me a song | I'll watch the videos
+Ayesha | I'm outside. Surprise! | Coming down! | Give me an hour
+Old flatmates | Reunion call starting now | Joining | Catch you next time
+Gym group | Midnight football, two spots left | One is mine | My sofa says no
+Bilal | Meet my cousins, they're hilarious | Where are you? | Another day
+Event app | 120 people near you are going tonight
+Sana | Can I bring four friends to yours? | The more the merrier | Just you, please
+Cousins group | Who's awake? Video call! | Me! | Pretending to sleep
+Your street group | Everyone is on the roofs for the kites
+Faris | Open mic, and you're on the list | What time? | Take me off it!
+Dance class | Free trial tonight, bring a friend | Let's go | Maybe online
+Unknown number | Hi! We met at the wedding, remember? | Of course! | Who is this?
+Your manager | Team dinner tomorrow, 25 people | Count me in | I'll try to drop by
+Maha | Road trip tomorrow, 9 of us, one van | Window seat! | Too many people
+Book club | We're meeting in person this time! | Finally | I liked online
+Danish | Talk to me while I drive home? | Call me | Text only tonight
+Food festival | Doors open until 1am
+Voice note | 4 minutes 12 seconds from Nida
+Your cousin | Come help me choose a venue. There are ten of us | I have opinions | Send photos
+Hostel group | Anyone for a night walk? | Lead the way | I walk alone
+Party planner | You're now a co-host! | Let's do it | There's been a mistake
+University group | Old class meet-up, 60 going | I'm in | Say hi for me
+Yasir | Board games at the café, we're loud | Perfect | Too loud for me
+Aunt Rubina | Dinner for thirty on Sunday. You'll sit in the middle | Lovely | I'll sit by the door
+New neighbour | Would you like to meet everyone on the floor? | Love to | Slowly, one by one
+Travel group | 6 strangers, 1 boat, tomorrow | I'm the 7th | I'll read about it
+Rida | Come to the match! We have drums | I'll bring a whistle | Watching from home
+Concert app | Standing tickets just released
+Group call | Asim has started a call | Join | Let it ring
+Wedding group | Dance practice in ten minutes | I know the steps | I'll clap
+Café downstairs | Quiz night is starting. Teams of five | Need a captain? | I'll order in
+Hira | I've told everyone you're coming | Then I'm coming | Hira, no
+Photo app | You were tagged in 14 photos
+Zain | Beach. Now. Whole gang | Getting my shoes | It's 9pm, Zain
+Language exchange | 12 people want to practise with you | Hello everyone! | One at a time
+Cricket group | Street match, we need a keeper | Gloves on | Not under those lights
+Tooba | Can I call? Nothing's wrong, just bored | Always | Let's text
+Community group | Street iftar needs people to chat with guests | My kind of job | I'll do the dishes
+Faizan | Two spare seats at a comedy show, front row | Front row! | They'll pick on me
+Kamran | I'm at a party and I know nobody. Come! | Rescue on the way | Leave, it's allowed
+Running club | 40 of us are doing the night run | Shoes on | I run alone
+Housewarming | Everyone's asking where you are | Ten minutes! | With my blanket
+Amna | Let's host a dinner for people who've never met | Yes! | That sounds like a nightmare
+Drama club | We need someone loud | You found me | Definitely not me
+Saad | I'm bringing the band to yours | Plug them in | Please don't
+Game night | The room has 9 players | Join | Solo mode
+Train group | Everyone in coach 4 is singing | Moving to coach 4 | Moving to coach 9
+Your sister | My friends want to meet you. Now. On video | Hi friends! | My camera broke
+Rooftop cinema | Bring anyone, sit anywhere
+Haris | Let's go and talk to the new neighbours | Right behind you | You go first
+Festival friends | Face paint at 10? | Paint me | Absolutely not
+Maryam | I need a plus-one for a huge wedding | What's the dress code? | Ask someone louder
+Street food crawl | 15 going, starts at your corner
+Old teammate | We're all at the old place! | Order for me | Hug everyone for me
+Nadia | Spare ticket, loud band, tiny room | I'm there | My ears say no
+Work chat | Who wants to present to 200 people? | Me | I'll make the slides
+Flatmate | I invited a few people. Okay, twenty | Great! | I'm in my room
+Debate group | We need a speaker tonight | Hand me the mic | I'll write the speech
+Junaid | Come say hi, I'm with 10 people you'd love | Where? | Another time, with two
+Volunteer group | Can anybody greet guests at the door? | I'm on it | I'll do the kitchen
+Picnic group | 33 people, one blanket | Squeeze me in | I'll bring my own
+Sidra | Let's do something. Anything. Outside! | Shoes are on | Tea at mine?
+Escape room | Your friends booked a room for 8
+Music class | Sing with us in public on Friday? | Yes | Only in the shower
+Usman | I'm bored at the airport. Talk to me! | Go on | I'll send a meme
+Birthday group | We're all shouting surprise at 10. Be there | I'm loud | I'll hide in the back
+Chess club | Come and play in the park, there's a crowd | Ready | Online, please
+Laiba | Everyone's sleeping over! | Bringing snacks | I need my own bed
+Street band | We need claps, shouts and bodies
+Cousin Taha | There are 18 of us in two cars, we'll pick you up | Beep when you're here | Drive safely!
+Reading group | Read your favourite page aloud to us? | Happy to | I'd rather listen
+Work trip | Share a room with two others? | Fun | I'll pay for my own
+Saima | Speed friending tonight! | Brilliant idea | Awful idea
+Your building | Meeting in the hall, snacks for everyone | On my way | Send me the notes
+Ice cream van | I'm on your street, and so is everybody else
+Asad | I've lost my voice. Be my voice at the party? | Love it | I have no voice either
+Photography group | Night shoot, fifteen models, chaos | Yes to chaos | I'll shoot the moon
+Mehak | Let's skip the film and just talk to people | Good plan | Let's skip the people
+Dinner club | You're seated between two strangers | Perfect | Can I sit at the end?
+Noor | The whole office is here. Where are you? | Parking | In pyjamas
+Festival app | Your friends are near the main stage
+Football group | We won! Everyone to the square! | Running | Cheering from here
+Ali | My mum is making food for everyone I know. Come | Say no more | Save me a box
+Station choir | Singing on platform 2 until 11
+Hostel kitchen | Pasta for anyone who turns up | I'll bring cheese | I've eaten
+Umar | Quick, we need a fourth for doubles | Racket in hand | I'm a spectator
+Arts centre | Mingle night: no phones, just people
+Samra | Tell me everything about your day. Calling now | Pick up | I'll write it down
+Night market | 300 people are here right now
+Shahzad | I've signed us both up to dance | Finally | You've signed up alone
+Tea stall group | Full house tonight. Pull up a chair | Two minutes | Too full for me
+Iqra | My whole family wants to say hi | Hi everyone! | Wave from me
+Bus group | We're telling ghost stories, join the call | Ooh, joining | Alone in the dark is enough
+Old classmate | I'm in your city for one night! | Let's go out | Breakfast tomorrow?
+Meet-up app | You've been chosen to welcome newcomers | An honour | Please choose again
+Rabia | Everyone says you give the best toasts. Saturday? | Glass raised | I'll write yours
+
+[F/T]
+Your best friend | Really bad day. Are you up? | I'm here for you | What happened? Let's fix it
+Your cousin | Wearing this to the wedding. Be honest! | You look lovely | The blue one was better
+Your sister | I think I was too harsh with Mum | She knows you love her | What exactly did you say?
+Mariam | He still hasn't replied | That must hurt | It's been two hours
+Your colleague | Nobody liked my idea today | I liked it | What did they object to?
+Dad | I burned dinner trying to surprise your mother | That's so sweet | Turn the gas off first
+Ahmed | I failed the driving test. Again | Big hug | Which part went wrong?
+A friend | Should I text my ex? | What does your heart say? | No. Here's why
+Your brother | I want to leave my job and paint | Follow it | What's your budget?
+Hina | My cat is ill and I'm scared | Oh no, I'm coming over | Which vet is open now?
+Your aunt | Nobody ate my cake | I'd have eaten it all | How much sugar was in it?
+Group project | Ali hasn't done his part, he says he's stressed | Let's help him | Let's split it by hours
+Omar | She said "we need to talk" | Are you okay? | Don't guess. Ask her
+Your neighbour | Was my singing too loud? | It was lovely | Yes, after eleven
+Charity app | A family near you needs help tonight
+Saba | I cut my own hair | I bet it suits you | Send a photo from the back
+Your cousin | Everyone's fighting about the guest list | Poor you | Make a spreadsheet
+Old friend | I was thinking about us at school | I miss that | What made you think of it?
+Your flatmate | I broke your mug. I'm so sorry | It's only a mug | It cost 900 rupees
+Nimra | I got the job!!! | I'm so proud of you | What's the salary?
+Grandma | I learned to send hearts | A heart back | Now let's try passwords
+Danyal | I can't choose between two offers | Which one feels right? | List the numbers
+Your niece | My drawing lost the competition | It won in my heart | Let's practise shading
+Farah | Do you think he meant it? | I think he did | Look at what he does
+Your boss | I have to let someone go tomorrow | That must be heavy | Is the reason clear?
+Friend group | Tell Hassan his poem was good | It was beautiful | The middle was weak
+Support chat | Someone nearby needs a listener
+Zoya | I'm crying at an advert again | Which one? I'll cry too | Drink some water
+Your uncle | Your cousin wants to be a DJ | Let him shine | Does he own speakers?
+Maaz | My team lost because of me | It wasn't only you | Let's look at the replay
+Your sister | I said yes to the dress! | Tears! | Did you check the return policy?
+A colleague | I think I offended Sadia | Go and hug it out | What were the exact words?
+Komal | I miss home today | Tell me about it | When's the next flight?
+Your friend | I forgave him | You have a big heart | Did he change anything?
+Little cousin | Are monsters real? | I'd protect you | No. There's no evidence
+Waqas | My speech made people yawn | I'd have clapped | Cut it by half
+Mum | Do you like the new curtains? | I love them | They're too short
+Your friend | I got a tattoo of her name | Wow, romantic | How long have you known her?
+Anum | Is it silly to be sad about a plant? | Not at all | Was it overwatered?
+Community page | A lost dog is sitting at the station
+Your roommate | I feel like nobody listens to me | I'm listening | When did that start?
+Shan | I lent him money and he's avoiding me | That hurts | Did you write it down?
+Your cousin | The baby is here! | Crying! | What's the weight?
+Team chat | Should we tell the client the truth? | Gently | Completely
+Irfan | My date cried during dinner | Were they okay? | What did you say first?
+Your sister | Be nice to him, he's nervous | I'll be the kindest | I'll ask three questions
+Alia | Everybody forgot my birthday | Come over right now | Did you remind them?
+Work friend | I'm tired of being the strong one | Lean on me | What can you hand over?
+Film app | You may cry: recommended for you
+Adeel | Is my business idea stupid? | It's brave | Who would pay for it?
+Your teacher | You were kind to the new student today | It was nothing | She had good questions
+Friend | I had a fight with my best friend | You two will be fine | Who was right?
+Rehan | I wrote her a song | Play it to me! | Does it rhyme?
+Your cousin | I don't want to be a doctor any more | I'm with you | Finish the year first
+Nephew | I let him win so he'd be happy | That's love | He should learn to lose
+Uzma | They gave the prize to somebody else | You deserved it | What were the criteria?
+Old neighbour | The old tree was cut down today | I'm heartbroken | Was it diseased?
+Salman | I told her how I feel! | So brave! | What were her exact words?
+Your friend | My mum and I aren't speaking | I'm so sorry | Send one clear message
+Housemate | Can we keep the kitten? Look at it | Already love it | Who pays the vet?
+Volunteer app | Read a letter from someone you helped
+Tariq | I was passed over for promotion | They don't see you | Ask for the reasons
+Your sister | Tell me it'll be okay | It'll be okay | It's 80% likely
+Colleague | Your feedback made me cry a bit | I'm so sorry | Was any of it wrong?
+Aiza | He gave me a toaster for our anniversary | Did it make you sad? | Is it a good toaster?
+Your dad | I'm proud of you. That's all | Love you | Is everything okay?
+Friend | I can't stop thinking about what I said | Be gentle with yourself | Nobody remembers it
+Cousin | She chose her career over the wedding | She must be torn | Sounds well reasoned
+Work chat | Who should get the last desk by the window? | Whoever needs cheering up | Whoever is here most
+Moiz | My dog likes you more than me | That's adorable | You never feed him
+Your friend | Does this message sound angry? | A little hurt, maybe | Remove the second line
+Laiba | I gave my umbrella to a stranger | You're wonderful | Now you're wet
+Family group | Grandpa told the story again | I never get tired of it | It changes every time
+Bookshop | A love story you can't put down
+Sohail | She returned all my gifts | Oh, Sohail | Keep the receipts
+A classmate | I cheated a little. Should I own up? | You'll feel lighter | Yes, rules are rules
+Your brother | Don't tell Mum I'm sad | Our secret. Come here | Tell me the reason
+Neighbour | Your music got me through today | Any time! | Which song worked?
+Kiran | I think I love him | Tell me everything | How do you know?
+Your friend | I didn't get the visa | I'm gutted for you | Which document was missing?
+Ops team | One person has to work on Eid | I'll swap with them | Draw lots
+Yumna | I'm rewriting my wedding speech. Too soppy? | Never too soppy | Lose two minutes
+Your uncle | I gave all my books away | That took heart | Did you keep a list?
+Friend | He apologised, but badly | At least he tried | What did he leave out?
+Cousin | I'm scared of the operation | I'll hold your hand | It has a high success rate
+Hostel friend | Everyone left me out today | Come and eat with us | Maybe they forgot
+Letter app | A pen friend has written to you
+Asma | I'm keeping his jumper | Of course you are | Return it, then delete him
+Your sister | I shouted at a delivery man and feel awful | You'll make it right | Tip him next time
+Team lead | Do we thank everyone or just the best? | Everyone | The best, with reasons
+Nephew | I told the truth and got in trouble | I'm proud of you | That's how it works
+Fahad | My voice shook the whole time | It showed you cared | Slow your breathing
+Friend | I said I liked the gift. I didn't | You were kind | Now you'll get two
+Your aunt | Your cousin needs a talk | I'll listen to him | I'll make a plan for him
+Sadaf | My flight home is cancelled and it's Eid | Come to ours! | Check the 6am one
+Old friend | I'm sorry I disappeared | I'm glad you're back | What happened?
+Choir group | Tell Amjad he's off key? | Let him enjoy it | Yes, kindly
+Friend | I think I'm the problem | You're too hard on yourself | In which part?
+Poem of the day | Four lines that will stay with you
+Grandfather | I kept your first letter | That means so much | How is your knee?
+
+[J/P]
+Your boss | Change of plan: we present tomorrow, not Friday. | Send me the new plan | Sure, I'll wing it
+Calendar | Your Sunday is empty | Plan something | Keep it free
+Train app | Your seat isn't chosen yet | Choose now | Surprise me
+To-do list | 3 things left today | Finish them | Tomorrow's problem
+Travel friend | Do we have an itinerary? | Version 4, attached | We have shoes
+Dentist | Time to book your check-up | Book it | When something hurts
+Your friend | What time exactly? | 7:15 | Evening-ish
+Calendar | Two events overlap on Thursday | Move one | See how I feel
+Bank app | Set a monthly budget? | Yes | I'll feel it out
+Hotel app | Free cancellation ends tonight | Decide now | Let it ride
+Sister | What are we giving Mum for her birthday in March? | Already bought it | It's October!
+Landlord | Sign for another year? | Signing | Ask me next month
+Meal app | Plan your week's dinners? | Monday to Sunday | I eat by mood
+Cousin | Pack tonight or tomorrow? | Packed on Tuesday | In the taxi
+Clock | No alarm is set for tomorrow | Set three | Let the sun decide
+Gym | Your plan is ready: 12 weeks | Start Monday | I'll just turn up
+Friend | Should we book a table? | Booked for 8 | Let's walk and see
+Teacher | Deadline moved a week later! | I'm already done | More time to begin
+Phone | 2,341 photos are unsorted | Make folders | Scroll and smile
+Wedding group | The seating plan has changed | Send me the file | I'll sit anywhere
+Flight app | Check-in is open | Check in | At the airport
+Work chat | Can we skip the agenda today? | Two lines, at least | Please
+Study app | You planned to revise at 9 | Books open | After one episode
+Notes app | "Life plan 2030" hasn't been opened this month
+Flatmate | Cleaning rota? | On the fridge | When it looks bad
+Your friend | Let's decide the film now | Saturday, 6:30 show | At the cinema
+Post office | Your parcel can come 9 to 11 or "sometime"  | 9 to 11 | Sometime
+Family group | Who brings what on Eid? | List attached | Bring what you fancy
+Weather | Rain at 4pm tomorrow | Umbrella packed | I'll get wet
+Friend | Road trip: route or no route? | Route | No route
+Bill reminder | Electricity bill due in 6 days | Paid | Five more days
+Haircut app | Your usual, same time? | Same time | I'll walk in someday
+Project chat | Draft or wait for inspiration? | Draft by noon | Wait for it
+Library | Your book is due tomorrow | Back in my bag | I'm on page 12
+Cousin | When are you getting here? | 18:40 | When I get there
+Recipe | You're missing two ingredients | Go and buy them | Use something else
+Shopping app | You have 23 tabs of shoes open | Pick one | Open one more
+Night bus | Last bus in 10 minutes | Already at the stop | I'll find a way
+Your manager | Can you tell me your five-year plan? | With slides | I have a five-day one
+Wardrobe app | Lay out tomorrow's clothes? | Done | Whatever's on the chair
+Friend | Same café as always? | Same table | Somewhere new
+Exam office | Timetable published | Printed | I'll ask someone
+Hostel | You haven't booked your second night | Book | Maybe I'll stay
+Calendar | Reminder: your reminder about reminders
+Brother | You said you'd fix the tap | Tonight, 9:30 | One of these days
+Ticket app | Early-bird price ends at midnight | Buy | Pay more, decide later
+Painting class | Bring a sketch, or just start? | Sketch ready | Just start
+Friend | Should we make a list of pros and cons? | In two colours | Flip a coin
+Fridge | Milk expires tomorrow | Make a pudding tonight | Smell it first
+Pharmacy | Order your refill? | Order | When I run out
+Uncle | Have you planned your retirement? | There's a file | Uncle, I'm young
+Tour guide | Free afternoon or museum? | Museum at 2 | Free afternoon
+Phone | Software update ready | Update now | Remind me forever
+Event team | Plan B in case of rain? | And a plan C | It won't rain
+Friend | I've made a shared calendar for us | Love it | I'll never open it
+Course | Choose your modules by Friday | Chosen | It's Monday
+Wedding friend | What are you wearing in four months? | Stitched already | Ask me that morning
+Taxi app | Book tomorrow's ride now? | 6:10 sharp | I'll wave at one
+Housemate | Shopping list is on the door | Adding oats | I'll just wander
+Inbox | 412 unread | Zero by ten | It's a lifestyle
+Beach group | Leaving at 8:00 | I'll be there 7:50 | So, 8:45
+Writing app | Outline first? | Outline | Just write
+Your friend | What's the plan for tonight? | Dinner, film, home by 12 | Start walking
+Photo frame | You've owned this empty frame for a year | Print one now | It has charm
+Car | Service due in 200 km | Booked | 200 is a lot
+Teacher | Choose your topic today or be given one | Chosen | Give me one
+Sister | Suitcase weight limit is 20 kg | Mine is 19.4 | We'll see at the desk
+Map app | Save your route offline? | Saved | Getting lost is fine
+Cousin | New Year plans? | Sent in November | Ask me on the 31st
+Group trip | Please pay by tonight | Paid | Still deciding
+Landline | The repair man can come "whenever" | Give me an hour slot | Whenever is fine
+Friend | Let's just go to the airport and pick a flight | I'd need a month | Getting my passport
+Study group | Who makes the timetable? | Me, obviously | Do we need one?
+Plant app | Water the fern now | Watered | It's a tough fern
+Coach | Stick to the drill or just play? | Drill | Play
+Mum | Did you iron a shirt for tomorrow? | Two | I'll stand in the steam
+Office | New desk rules: clear it every evening | Mine is clear | Mine is art
+Game | Finish the main story or wander? | Main story | Wander
+Ticket office | Seat 14A or take your chances? | 14A | Chances
+Friend | You're early! | I'm on time | That's never happened
+Neighbour | Can you water my plants for two weeks? | Send me a schedule | I'll wing it
+Goal tracker | Day 41 of 41. Keep going?
+Party host | Bring something sweet or salty? | Sweet, already made | Whatever the shop has
+Museum | Timed entry or open ticket? | 11:15 entry | Open ticket
+Brother | We've run out of petrol | I told you at half | Adventure!
+Friend | Let's rename the trip "No Plan" | Let's not | Best trip ever
+Editor | Final version? | Final_final, sent | One more idea
+Cinema | Choose seats before paying? | Row G, middle | Any
+Your boss | Can you cover for me in ten minutes? | With notes, yes | Walking in now
+Sleep app | Bedtime in 30 minutes | Teeth brushed | Cute idea
+Sunday group | Hike starts at 6:00 sharp | Boots by the door | I'll catch up
+Friend | I changed my mind about dinner | But we agreed | Me too!
+Storage | Your phone is full | Clean it tonight | Delete one photo
+Landlady | Inspection on Thursday | Ready | Hide everything on Wednesday
+Travel app | 14 hours between flights | Book a tour | Walk out and see
+Course leader | Send questions in advance | Sent five | I'll think of some there
+Cousin | Let's start a business | Write a plan first | Start on Monday!
+Tailor | Come for a fitting or shall I guess? | Fitting | Guess
+Friend | Half the group cancelled | Reschedule properly | More fun for us
+New notebook | Page one is still empty | Index first | Doodle
+
+[N/S]
+Reading app | Why do we dream? A 12-minute read
+Podcast | What if you could remember everything?
+Science page | There may be rain made of diamonds on Neptune
+Your friend | Do you think we'd be friends in another life? | In all of them | We live in this one
+Question of the day | Would you want to know your future? | Tell me more | No use to me
+Book app | A novel told entirely by a door
+Night sky | A comet passes tonight and returns in 80,000 years
+Riddle group | What gets bigger the more you take away? | Give me a minute | Just tell me
+Philosophy club | Is a repaired ship still the same ship? | Let's talk | Does it float?
+Cousin | What if colours look different to everyone? | I think about this a lot | The sky is blue, sleep
+Museum | An exhibition about things that never happened
+Writing group | Write a story that starts with "Nobody noticed the sea was gone" | Already writing | I'd notice
+Invention feed | A chair that remembers you
+History page | What if the library had never burned?
+Your friend | I had the strangest dream. You were a lighthouse | What did I mean? | Did you eat late?
+Space news | A planet where a year lasts 18 hours
+Word app | There's a word for the smell of rain
+Film club | That ending: real or imagined? | Imagined, and here's why | He wakes up, it's shown
+Podcast | The secret language of trees
+Idea jar | Describe love without using the word
+Maths page | Some infinities are bigger than others
+Debate app | Would a perfect world be boring? | Terribly | I'd like to try it
+Art feed | This painting looks different every time you return
+Your nephew | Where do thoughts go when you forget them? | Great question | To bed, like you
+Future letters | Write to yourself in ten years | Dear me | I'll just remember
+Map page | Islands that were on maps but never existed
+Music app | A song written to be heard in 1,000 years
+Language page | Languages with no word for "tomorrow"
+Quiz | Which fictional city would you live in? | I have a list | Karachi
+Astronomy club | Every atom in your hand is older than the Earth
+Friend | What's the meaning of this poem? | Sit down, it's long | It's about a tree
+Design page | Cities shaped like leaves
+Story app | Choose: the door, the well or the mirror | The mirror | The exit
+Think tank | Should robots be allowed to dream?
+Old book | A map with a note: "do not go north"
+Cousin | What if money was made of chocolate? | The economy melts | We'd eat it
+Documentary | The people who hear colours
+Symbols | What birds mean in dreams across the world
+Night question | What would you ask an octopus? | Where do I begin | Nothing
+Ideas page | Houses that grow instead of being built
+Psychology page | Why we remember songs and forget names
+Friend | Do you ever feel like a place knows you? | All the time | It's a place
+Physics page | Time passes faster on a mountain top
+Poetry app | Today's theme: the space between two trains
+Game | Build a world with three rules | Rule one | Is there a manual?
+Myths | The same flood story, told on five continents
+Science fiction | A city where nobody can lie
+Teacher | What connects bees, pearls and snowflakes? | Patterns! | They're small
+Alternative news | What people in 1920 thought today would look like
+Coffee grounds app | Your cup shows a bird and a bridge
+
+[S/N]
+Recipe app | Karahi in 20 minutes, step by step
+How-to | Fix a dripping tap with one tool
+Your friend | What was the exact name of that shop? | Al-Noor, second left | It felt like a blue name
+Market | Fresh mangoes are in. Ten boxes left
+Walking app | You're 800 steps from your goal | Shoes on | Numbers aren't real
+Repair video | Make an old wooden chair like new
+Neighbour | Can you help me carry a table? | Two minutes | Have you thought about the space?
+Price alert | The headphones you looked at are 15% off
+Garden group | Plant coriander this week for best results
+Class | Learn one knot you'll use forever
+Grocer | Same order as last week? | Same | Surprise me
+Cousin | How did you get the stain out? | Salt and cold water | It left by itself
+Bike shop | Your brakes are ready to collect
+Baker | Bread comes out at 9:30 tonight
+Weather | 31 degrees, light wind, sunset was at 5:08
+Manual | Page 1: what's in the box
+Friend | Describe the place so I can find it | Green gate, two steps | It has a lonely feeling
+Sport | Full scorecard: every over, every run
+First aid | How to treat a small burn properly
+News | Road closed at the main crossing until 6am
+Sewing page | Sew on a button that stays on
+Dad | What's the car making that noise? | A clicking, front left | It sounds sad
+Kitchen | How to sharpen a knife safely
+Tailor | Send your measurements | Chest 38, sleeve 24 | Medium-ish
+Local page | The best samosas within 500 metres, ranked
+Phone tip | Make your battery last two more hours
+Builder | The wall is 3.2 metres, not 3 | Noted | But how does it feel?
+Film set | How they built that street by hand
+Coffee class | Weigh it: 18 grams in, 36 grams out
+Photo tip | Three settings for sharper night photos
+Bus times | The 21 now leaves at 8:05 | Saved | I go by instinct
+Sister | Which spice did you use? | Cumin, half a spoon | A pinch of mystery
+Map | A shorter way home has opened
+Handmade | Build a bookshelf this weekend: cut list inside
+Museum | How a steam engine works, part by part
+Budget page | What a month of groceries really costs
+Friend | How tall is he, really? | 178 cm | Tall energy
+Carpenter | Oak or pine? Come and touch both | On my way | Whichever has a story
+Garden centre | Your tomato plants need pruning this week
+Gym tip | Fix your squat with one small change
+Cousin | What happened, from the start? | At 4:10 I left | It was about trust, really
+Tea page | Steep for 4 minutes, not 6. Here's the test
+Hardware shop | The exact screws you asked for are in
+Local history | What stood on your street in 1950, with photos
+Cleaning tip | Make old taps shine with lemon
+Survey | Rate today's lunch from 1 to 10 | 7 | It reminded me of rain
+Swimming | Lane 3 is free until 10
+Teacher | Please list the facts only | Five facts | With a small theory
+Train spotter | The old blue engine passes at 21:40
+Pottery class | Hands in clay tomorrow at 5. Bring an apron

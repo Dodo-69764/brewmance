@@ -1,0 +1,17 @@
+#!/bin/sh
+# Every commit needs "type(scope): summary", a blank line, and a short description.
+head -n 1 "$1" | grep -qE '^(Merge|Revert) ' && exit 0
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([a-z0-9-]+\))?!?: .{3,72}$'
+body=$(sed '1d;/^#/d' "$1" | grep -vE '^[[:space:]]*$|^(Co-Authored-By|Claude-Session|Signed-off-by):' | head -n 1)
+if ! head -n 1 "$1" | grep -qE "$pattern" || [ -z "$body" ]; then
+  cat >&2 <<'MSG'
+Commit message rejected. Use this format:
+
+  feat(web): add café booking
+
+  Lets matched people pick a slot and get a voucher code.
+
+Types: feat fix docs style refactor perf test build ci chore
+MSG
+  exit 1
+fi

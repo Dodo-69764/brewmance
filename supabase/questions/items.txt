@@ -1,0 +1,33 @@
+# What can go in the briefcase: id | name. Each person is offered 20 at random. Drawings are in apps/web/components/item-icon.tsx.
+umbrella | Umbrella
+notebook | Notebook
+camera | Film camera
+chai_flask | Flask of chai
+novel | A novel
+speaker | Bluetooth speaker
+first_aid | First-aid kit
+cards | Deck of cards
+sketchbook | Sketchbook
+powerbank | Power bank
+snacks | Snacks for everyone
+map | Paper map
+journal | Journal
+football | Football
+headphones | Headphones
+perfume | Perfume
+laptop | Laptop
+plant | Tiny plant
+tea_set | Travel tea set
+swiss_knife | Swiss army knife
+sunglasses | Sunglasses
+torch | Torch
+cricket_bat | Cricket bat
+candle | Candle
+compass | Compass
+chocolate | Good chocolate
+postcards | Postcards
+dice | Pair of dice
+alarm_clock | Alarm clock
+guitar | Small guitar
+binoculars | Binoculars
+pillow | Favourite pillow

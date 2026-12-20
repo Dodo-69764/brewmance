@@ -1,0 +1,5 @@
+fastapi
+insightface==2.2
+onnxruntime==1.32.0
+numpy
+sentence-transformers

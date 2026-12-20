@@ -1,0 +1,344 @@
+# Red flag or green flag, grouped by trait. One habit per line.
+# Each person gets 6 lines at random: pick 6 different sections, then one random line from each.
+# Every line in a section tells the LLM the same thing, so two friends see different cards but give the same signal.
+# Green flag = the person values this trait. Red flag = they push away from it.
+
+[social_battery_size]
+They go to three events in one evening and enjoy all of them
+They turn a quick coffee into a five-hour hangout
+They know someone at every wedding they attend
+They host something at their place most weekends
+They join a stranger's game of cricket in the park
+They make friends in the queue at the bank
+They say yes to a party before asking who's going
+They spend a whole holiday with a big group of cousins
+They keep the group call going long after everyone else has hung up
+They go to a concert alone and come back with five new friends
+They plan a night out the day after a night out
+They stay at the dhaba until the owner is stacking chairs
+They invite the whole office to their birthday
+They take every chance to speak at a family function
+They're the one who gets the shy guests talking
+
+[social_battery_drain]
+They leave the wedding right after dinner, happy and done
+They need a quiet day after every big party
+They go silent in the car home after a gathering
+They love the party for two hours, then vanish
+They switch their phone off on Sunday to recover from Saturday
+They cancel the second plan of the day to rest
+They sit on the balcony alone for a bit in the middle of a dinner party
+They ask to go home early from a trip with friends
+They put on headphones for a few minutes at a loud dinner
+They're full of energy at the start and quiet by dessert
+They say "I need a night in" without apologising
+They take a walk alone halfway through Eid visits
+They ask for a quiet table, even at a lively restaurant
+They plan rest days into a holiday
+They stay home the night before a big social day to save energy
+
+[recharge_style]
+They recharge by cooking alone with music on
+They recharge by calling one close friend
+They spend a whole Saturday reading in bed
+They go for a long drive with no destination to unwind
+They recharge with a nap, anywhere, any time
+They recharge by being around family, not away from them
+They go to the gym when they feel drained
+They disappear for a weekend trip to the mountains
+They need a full week away to feel like themselves again
+They feel better after one good night's sleep
+They watch an old favourite film to reset
+They fix something in the house when they need a break
+They sit by the sea in silence
+They need noise and people to recharge
+They garden when they're tired of people
+
+[planning]
+They book the hotel before they've booked the time off
+They keep a running list of restaurants to try
+They set reminders for other people's birthdays
+They make a packing list and tick it off
+They know what they're cooking on Thursday
+They book train tickets the day bookings open
+They have a backup umbrella in the car
+They plan the route and the stops for a road trip
+They arrive at the airport three hours early
+They keep a budget for every month
+They plan their outfit for Eid weeks ahead
+They know where they'll be at 4pm next Tuesday
+They write the grocery list in the order of the shop's aisles
+They put every plan in a shared calendar
+They count how many days are left on their annual leave
+
+[spontaneity]
+They change the dinner plan on the way to dinner
+They buy a bus ticket to a city they've never heard of
+They decide what to eat when the waiter arrives
+They say yes to a midnight chai run, every time
+They pack in ten minutes and forget nothing important
+They take a different road home just to see it
+They turn a work trip into a mini holiday at the last minute
+They start a hobby on a whim and stick with it for a month
+They text "outside, come down" with no warning
+They pick the film when the lights go down
+They take the long way when someone asks for a lift
+They join a wedding baraat they weren't invited to
+They follow a sign that says "best kulfi" with no plan
+They cancel a plan to say yes to a better one
+They drop everything to go see the first rain
+
+[warmth]
+They hug everyone at the airport, even acquaintances
+They check on you when you've gone quiet
+They tell you when they're proud of you
+They send a "thinking of you" message for no reason
+They comfort the waiter who dropped a tray
+They bring soup when you're ill
+They tear up at other people's good news
+They remember the name of your childhood pet
+They save you the best piece of chicken
+They make tea for everyone without asking
+They say "I love you" to their friends
+They give long, real compliments, not just "nice"
+They notice when the quiet person hasn't spoken
+They hold your bag while you take the photo
+They call their old teacher on Teachers' Day
+
+[logic_vs_feeling]
+They ask for the facts before they comfort you
+They solve your problem before asking how you feel
+They make big decisions with a spreadsheet
+They read the reviews and the one-star ones first
+They say exactly what they think about your business plan
+They pick the cheaper flight over the nicer one, every time
+They give feedback in bullet points
+They don't cry at films and are proud of it
+They want the full story before taking a side
+They ask "what's the plan?" when you're upset
+They choose the job that feels right over the one that pays more
+They forgive a friend before the friend apologises
+They decide where to live based on a feeling
+They take their friend's side first and ask questions later
+They follow their gut on people and are usually right
+
+[honesty]
+They tell you there's food in your teeth straight away
+They admit when they got it wrong
+They tell their friend the outfit doesn't work
+They give back extra change at the shop
+They say "I don't know" instead of guessing
+They tell the host the biryani needed salt
+They own up to scratching the car in the parking lot
+They tell you when they're upset instead of hinting
+They say no when they mean no
+They tell you about their past before you ask
+They correct a compliment that wasn't true
+They tell the boss the deadline isn't realistic
+They tell white lies to keep the peace
+They never say what they really think about a gift
+They say "I'm on my way" when they're still at home
+
+[conflict_style]
+They want to talk about it right now, not tomorrow
+They say "let's sleep on it" during an argument
+They text paragraphs when they're upset
+They argue loudly, then forget about it in an hour
+They go for a walk before an important talk
+They apologise even when it wasn't their fault
+They never go to bed angry
+They need a full day to calm down after a fight
+They bring a snack to a serious conversation
+They ask "what can I do differently?"
+They keep calm when everyone else is shouting
+They stay silent until they've worked out what they feel
+They ask a friend to help settle an argument
+They write down what they want to say before a hard talk
+They laugh in the middle of an argument and it helps
+
+[generosity]
+They pay for the stranger's chai behind them
+They give away clothes they still like
+They lend their car without a second thought
+They tip the delivery rider in the rain
+They share their lunch with the security guard
+They give their time to a cause every month
+They buy a gift because it made them think of you
+They pay for the group and don't ask for it back
+They lend books and are happy if they never return
+They give the bigger slice to the other person
+They help a friend move house, with their own car
+They always bring something when they visit
+They send money home every month without fuss
+They keep track of every favour they've done
+They split the cab fare to the rupee
+
+[curiosity]
+They ask the chef how the dish was made
+They read about something new every night
+They take apart old gadgets to see how they work
+They ask "why?" one more time than anyone else
+They learn a few words of every language they hear
+They watch documentaries on the weekend
+They visit the museum in every city
+They ask old people about their lives
+They read the plaque on every monument
+They take a class in something they're bad at
+They follow a topic down the internet until 2am
+They ask you questions about your job and remember the answers
+They try the dish on the menu nobody orders
+They keep a list of things they want to learn
+They talk about big ideas on a first date
+
+[practical_vs_dreamer]
+They have a toolkit and know how to use it
+They fix the wobbly table at the café
+They know the price of petrol today
+They read the instructions before building furniture
+They know how to change a tyre
+They notice the small details in a room
+They talk about the dream house more than the current one
+They have a ten-year vision board
+They imagine what the street looked like a hundred years ago
+They start sentences with "imagine if..."
+They daydream on long journeys
+They have a novel in their head they'll write one day
+They see shapes in clouds and point them out
+They ask what you'd do with a million rupees, and mean it
+They want to understand how the whole system works
+
+[tidiness]
+They wipe the table before you sit down
+They wash the dishes straight after eating
+They make their bed even in a hotel
+They keep their car spotless inside
+They fold clothes the moment they come off the line
+They have a place for every key
+They keep their desktop with five icons on it
+They label the spice jars
+They tidy up at someone else's house without being asked
+They leave cups around the house
+They live happily with a pile of clothes on the floor
+They keep 3,000 screenshots on their phone
+They never unpack after a trip
+They know exactly where everything is in their messy room
+They clean when they're stressed
+
+[ambition]
+They work on their side business on weekends
+They have a clear career plan and talk about it
+They read about their industry for fun
+They're studying for another degree while working
+They ask for a raise when they've earned it
+They quit a safe job to start their own thing
+They take calls from work on holiday
+They want to be the best at what they do
+They're happy with a stable job and a quiet life
+They put family time before a promotion
+They measure success in free time, not money
+They celebrate small wins at work
+They mentor juniors without being asked
+They talk about work at every dinner
+They change careers because they got bored
+
+[family_ties]
+They have lunch with their parents every Sunday
+They ask their mum's advice on big decisions
+They're in the family group chat and reply to everything
+They visit their grandparents' village every year
+They want to live close to family after marriage
+They know the names of all their second cousins
+They plan the whole family's Eid
+They moved away from home and love their independence
+They call home once a week, no more
+They keep family and friends separate
+They help their siblings with money
+They bring their parents on holiday
+They spend Eid with friends instead of family
+They want their own home, away from the joint family
+They let their family choose for them
+
+[communication]
+They reply within the hour, every time
+They send good morning texts every day
+They call instead of typing a long message
+They tell you their whole day without being asked
+They go quiet for a day and come back as if nothing happened
+They prefer to talk face to face about anything important
+They send voice notes while walking
+They leave you on "seen" and reply the next morning
+They share songs instead of saying how they feel
+They text "we need to talk" and then call immediately
+They ask about your day and wait for the real answer
+They use humour to say serious things
+They write letters for special occasions
+They ask before they call
+They keep the conversation going for days in one chat
+
+[humour]
+They laugh at their own mistakes
+They tease their friends, and their friends love it
+They send you the meme that is exactly you
+They do impressions of family members
+They make jokes at serious moments to lighten them
+They have a pun for every situation
+They laugh at silly videos for hours
+They have a dry sense of humour that takes a minute to get
+They laugh loudest at the cinema
+They make up nicknames for everyone
+They can take a joke about themselves
+They prank their siblings on April Fool's
+They tell the same funny story at every gathering
+They don't like jokes about people they love
+They find awkward silences funny
+
+[money]
+They know where every rupee went this month
+They save before they spend
+They invest a little every month
+They treat themselves after payday
+They buy the expensive version so it lasts
+They shop around for days for the best price
+They spend on experiences, not things
+They lend money to friends without a second thought
+They have a savings goal and talk about it
+They pick the cheapest thing on the menu
+They don't check their bank balance before shopping
+They pay their bills the day they arrive
+They buy gifts they can't really afford
+They keep cash hidden around the house
+They split everything 50/50 on dates
+
+[independence]
+They travel alone and love it
+They fix things themselves before calling anyone
+They have hobbies their partner isn't part of
+They need their own time every day
+They make decisions without asking anyone
+They go to the cinema alone on a Tuesday
+They live alone and like it
+They want separate friend groups in a relationship
+They want to do everything together as a couple
+They ask their partner before buying anything
+They don't like being looked after when ill
+They move to a new city for themselves
+They take a solo trip every year
+They want to share one phone password
+They need to be needed
+
+[attentiveness]
+They notice when you've had a haircut
+They remember your coffee order after one date
+They notice you're cold before you say it
+They remember the date you first met
+They know which song you play when you're sad
+They notice when you've gone quiet in a group
+They remember your exam date and text you good luck
+They bring the snack you mentioned once
+They notice the small changes in your mood
+They know your friends' names before meeting them
+They forget important dates but say sorry well
+They don't notice when you've changed something
+They remember what you said and bring it up months later
+They walk on the side of the road with traffic
+They watch your face when you're telling a story

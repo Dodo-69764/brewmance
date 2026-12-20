@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brewmance · Diagrams · Team Cupid 2.0</title>
+<style>
+  :root { --cream:#FBF6EE; --espresso:#3B2418; --latte:#C8A27A; --rose:#C8506A; --ink:#2A1C14; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--cream); color:var(--ink);
+         font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background:var(--espresso); color:var(--cream); padding:40px 24px 32px; }
+  header .wrap, main { max-width:1100px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:34px; letter-spacing:-0.02em; }
+  header p { margin:0; opacity:.85; }
+  header .tag { display:inline-block; margin-top:14px; padding:4px 10px; border:1px solid var(--latte);
+                border-radius:999px; font-size:13px; color:var(--latte); }
+  main { padding:24px; display:grid; gap:20px; }
+  .card { background:#fff; border:1px solid #EADCC8; border-radius:14px; padding:20px 20px 8px; overflow-x:auto; }
+  .eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--rose); font-weight:600; }
+  h2 { margin:4px 0 12px; font-size:20px; color:var(--espresso); }
+  pre.mermaid { background:transparent; margin:0; display:flex; justify-content:center; }
+  footer { text-align:center; padding:24px; font-size:13px; opacity:.7; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>☕ Brewmance</h1>
+  <p>AI matchmaking that sets up first dates at local coffee spots.</p>
+  <span class="tag">Team Cupid 2.0 · Banao Express · system diagrams</span>
+</div></header>
+<main>
+<section class="card"><div class="eyebrow">02 · Architecture</div><h2>System diagram</h2><pre class="mermaid" id="d1">flowchart LR
+    subgraph Phone[&quot;User&#x27;s phone (browser / PWA)&quot;]
+        UI[&quot;Next.js UI&lt;br/&gt;TanStack Query cache&quot;]
+        CAM[&quot;Camera&lt;br/&gt;(live selfie)&quot;]
+        GEO[&quot;Geolocation&quot;]
+        RESIZE[&quot;Canvas resize&lt;br/&gt;1080px WebP + thumb&quot;]
+    end
+
+    subgraph Vercel[&quot;Vercel (Hobby) · brewmanceapp.vercel.app · syd1&quot;]
+        API[&quot;Next.js route handlers&lt;br/&gt;(server only)&quot;]
+        CRON[&quot;Daily cron&lt;br/&gt;/api/cron/keep-awake&quot;]
+    end
+
+    subgraph Supabase[&quot;Supabase (free)&quot;]
+        AUTH[&quot;Auth&lt;br/&gt;Google · email · judge pass&quot;]
+        DB[(&quot;Postgres + pgvector&quot;)]
+        ST[(&quot;Storage&lt;br/&gt;private &#x27;photos&#x27; bucket&quot;)]
+    end
+
+    subgraph HF[&quot;Hugging Face Space (Gradio, free ZeroGPU)&quot;]
+        ML[&quot;FastAPI ML service&lt;br/&gt;buffalo_sc face embed&lt;br/&gt;genderage age/gender&lt;br/&gt;EmbeddingGemma text embed&quot;]
+    end
+
+    GOOGLE[&quot;Google OAuth&quot;]
+    GEMMA[&quot;Gemini API&lt;br/&gt;Gemma 4: small, large, twice (main AI)&quot;]
+    GROQ[&quot;Groq API&lt;br/&gt;GPT-OSS 120B (backup AI)&quot;]
+    FLASH[&quot;Gemini API&lt;br/&gt;Gemini Flash (last resort)&quot;]
+    BDC[&quot;BigDataCloud&lt;br/&gt;reverse geocode (client)&quot;]
+
+    UI --&gt; AUTH
+    AUTH --&gt; GOOGLE
+    UI -- &quot;read own data (RLS)&quot; --&gt; DB
+    RESIZE -- &quot;upload&quot; --&gt; ST
+    GEO --&gt; BDC
+    CAM -- &quot;selfie (not stored)&quot; --&gt; API
+    UI --&gt; API
+    API -- &quot;service-role&quot; --&gt; DB
+    API -- &quot;signed URLs&quot; --&gt; ST
+    API -- &quot;X-Service-Key&quot; --&gt; ML
+    API --&gt; GEMMA
+    API -. if Gemma fails .-&gt; GROQ
+    API -. if Groq fails .-&gt; FLASH
+    CRON -. &quot;once a day&quot; .-&gt; ML
+    CRON -. &quot;once a day&quot; .-&gt; DB
+</pre></section>
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>1. Full journey (overview)</h2><pre class="mermaid" id="d2">flowchart TD
+    A([Open Brewmance]) --&gt; B{Judge pass code?}
+    B -- Yes --&gt; J[&quot;Redeem pass&lt;br/&gt;(anonymous sign-in, is_judge = true,&lt;br/&gt;badges granted as &#x27;judge pass&#x27;)&quot;]
+    J --&gt; JB[&quot;Basics: name, age, gender,&lt;br/&gt;looking for, city&quot;]
+    JB --&gt; JD[&quot;Connection points&lt;br/&gt;and must-haves&quot;] --&gt; Q
+    B -- No --&gt; S[&quot;Sign up&lt;br/&gt;(Google / email)&quot;]
+    S --&gt; BA[&quot;Basics: name, DOB, gender,&lt;br/&gt;looking for, age range, city&quot;]
+    BA --&gt; AGE{&quot;Claimed age 18+?&quot;}
+    AGE -- No --&gt; X([Stop: 18+ only])
+    AGE -- Yes --&gt; CP[&quot;Connection points&lt;br/&gt;and must-haves&quot;]
+    CP --&gt; P[&quot;Upload 2–6 photos&lt;br/&gt;(resized in browser)&quot;]
+    P --&gt; V[&quot;Live selfie + location check&lt;br/&gt;(see flow 2)&quot;]
+    V -- &quot;Skip for now: no badge,&lt;br/&gt;no matching until it&#x27;s done&quot; --&gt; Q
+    V --&gt; U18{&quot;Estimated age&lt;br/&gt;under 18?&quot;}
+    U18 -- Yes --&gt; BL([&quot;Blocked: &#x27;CNIC verification&lt;br/&gt;needed, coming soon&#x27;&quot;])
+    U18 -- No --&gt; Q[&quot;Questions: briefcase + scenes,&lt;br/&gt;topics, second date, love coins,&lt;br/&gt;red/green flags, phone at 9pm,&lt;br/&gt;coffee plant, social battery&quot;]
+    Q --&gt; G[&quot;AI builds vibe profile&lt;br/&gt;+ EmbeddingGemma embedding&lt;br/&gt;(stored, done once)&quot;]
+    G --&gt; PAY[&quot;Mock payment PKR 300&quot;]
+    PAY --&gt; M[&quot;Run matching&lt;br/&gt;(trigger: signup)&quot;]
+    M --&gt; MC{&quot;Candidate above&lt;br/&gt;minimum score?&quot;}
+    MC -- No --&gt; W([&quot;Waiting pool&lt;br/&gt;&#x27;We&#x27;ll find your match&#x27;&quot;])
+    MC -- Yes --&gt; CARD[&quot;Match card for both people&quot;]
+    CARD --&gt; DEC{&quot;Both accept?&quot;}
+    DEC -- &quot;Someone rejects&quot; --&gt; RJ[&quot;Rejection reason asked&lt;br/&gt;Rejecter: cooldown&lt;br/&gt;Other person: back to pool + rematch&quot;]
+    DEC -- &quot;Both accept&quot; --&gt; BK[&quot;Book café slot&lt;br/&gt;(see flow 4)&quot;]
+    BK --&gt; DATE([&quot;Coffee date ☕&quot;])
+    DATE --&gt; FB{&quot;How did it go?&quot;}
+    FB -- &quot;Went well&quot; --&gt; OK([&quot;Status: dating&lt;br/&gt;(can ask for a new match later)&quot;])
+    FB -- &quot;Didn&#x27;t go well&quot; --&gt; RM[&quot;Back to pool&lt;br/&gt;trigger: bad_date&quot;] --&gt; M
+</pre></section>
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>2. Verification (selfie step)</h2><pre class="mermaid" id="d3">sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant N as Next.js server
+    participant ML as ML service (HF Space)
+    participant DB as Supabase
+
+    Note over B: At photo upload time (earlier step)
+    B-&gt;&gt;DB: Upload display + thumb to photos/{uid}/...
+    B-&gt;&gt;N: POST /api/photos/register {path}
+    N-&gt;&gt;ML: POST /v1/faces/embed (signed URL)
+    ML--&gt;&gt;N: {face_found, faces_count, embedding[512]}
+    N-&gt;&gt;DB: Save photo row + face_embedding (once)
+
+    Note over B: Selfie step
+    B-&gt;&gt;B: Camera capture (in-app only)
+    B-&gt;&gt;B: Geolocation → BigDataCloud → detected city
+    B-&gt;&gt;N: POST /api/verify {selfie, detected_city}
+    N-&gt;&gt;DB: Load photo embeddings, claimed DOB/gender/city
+    N-&gt;&gt;ML: POST /v1/verify {selfie, photo embeddings, claimed age/gender}
+    ML--&gt;&gt;N: similarities, matched_count, est_age, est_gender
+    N-&gt;&gt;N: Apply rules: photo badge, age badge, under-18, gender flag, city match
+    N-&gt;&gt;DB: Insert verifications row, update profile badges + status
+    N--&gt;&gt;B: Result screen (badges or what to fix)
+    Note over N: Selfie image is discarded, never stored
+</pre></section>
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>3. Match lifecycle</h2><pre class="mermaid" id="d4">stateDiagram-v2
+    [*] --&gt; proposed: matching finds a pair
+    proposed --&gt; accepted: both accept
+    proposed --&gt; rejected: either rejects
+    proposed --&gt; expired: no answer in 48h
+    accepted --&gt; booked: slot confirmed
+    accepted --&gt; cancelled: either cancels
+    booked --&gt; completed_good: both say went well
+    booked --&gt; completed_bad: either says didn&#x27;t go well
+    booked --&gt; cancelled: either cancels
+    rejected --&gt; [*]
+    expired --&gt; [*]
+    cancelled --&gt; [*]
+    completed_good --&gt; [*]
+    completed_bad --&gt; [*]
+</pre></section>
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>3b. User status</h2><pre class="mermaid" id="d5">stateDiagram-v2
+    [*] --&gt; onboarding
+    onboarding --&gt; blocked_age: estimated age under 18
+    onboarding --&gt; questions: verification passed
+    questions --&gt; waiting: vibe profile ready, no match yet
+    waiting --&gt; matched: match proposed
+    matched --&gt; waiting: was rejected / bad date / expired
+    matched --&gt; on_cooldown: user rejected their match
+    on_cooldown --&gt; waiting: cooldown over + taps &quot;Find my next match&quot;
+    matched --&gt; dating: date went well
+    dating --&gt; waiting: asks for a new match
+</pre></section>
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>4. Café booking</h2><pre class="mermaid" id="d6">sequenceDiagram
+    autonumber
+    participant A as Person A
+    participant N as Next.js server
+    participant DB as Supabase
+    participant Bp as Person B
+
+    A-&gt;&gt;N: GET /api/cafes?city=…  (partner cafés + free slots)
+    A-&gt;&gt;N: POST /api/bookings {match_id, slot_id}
+    N-&gt;&gt;DB: booking status = proposed
+    DB--&gt;&gt;Bp: Realtime update: &quot;A proposed Sat 5pm at Café X&quot;
+    Bp-&gt;&gt;N: POST /api/bookings/{id}/confirm
+    N-&gt;&gt;DB: status = confirmed, voucher_code generated, match → booked
+    N--&gt;&gt;A: Voucher code
+    N--&gt;&gt;Bp: Voucher code
+    Note over A,Bp: Demo profiles auto-confirm so judges can see the full flow
+</pre></section>
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>5. Matching triggers (when matching runs)</h2><pre class="mermaid" id="d7">flowchart LR
+    T1[&quot;New user finishes onboarding&quot;] --&gt; RUN
+    T2[&quot;Match rejected&lt;br/&gt;(rejected person goes straight back)&quot;] --&gt; RUN
+    T3[&quot;Date didn&#x27;t go well&lt;br/&gt;(both go back)&quot;] --&gt; RUN
+    T4[&quot;Cooldown over → user taps&lt;br/&gt;&#x27;Find my next match&#x27;&quot;] --&gt; RUN
+    T5[&quot;Match expired&quot;] --&gt; RUN
+    RUN[&quot;run matching for that user&quot;] --&gt; POOL{&quot;Best candidate in&lt;br/&gt;waiting pool ≥ min score?&quot;}
+    POOL -- Yes --&gt; PAIR[&quot;Create match&lt;br/&gt;both → matched&quot;]
+    POOL -- No --&gt; WAIT[&quot;User joins waiting pool&quot;]
+    NOTE[&quot;No timers or cron.&lt;br/&gt;Each new arrival searches the pool,&lt;br/&gt;so people waiting get picked up&lt;br/&gt;when someone who fits shows up.&quot;]
+</pre></section>
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>6. Sign-in &amp; routing</h2><pre class="mermaid" id="d8">flowchart TD
+    V([Opens a page]) --&gt; P{&quot;proxy.ts:&lt;br/&gt;signed in?&quot;}
+    P -- &quot;No, protected page&quot; --&gt; A[&quot;/auth?next=page&quot;]
+    P -- &quot;Yes, or public page&quot; --&gt; PAGE[&quot;Shows the page&quot;]
+    A --&gt; G[&quot;Continue with Google&quot;]
+    A --&gt; E[&quot;Email + password&quot;]
+    A --&gt; J[&quot;Judge pass /judge&quot;]
+    A --&gt; F[&quot;Forgot password?&quot;]
+    G --&gt; GO[&quot;Google account screen&quot;] --&gt; CB[&quot;/auth/callback&quot;]
+    GO -- &quot;Cancelled&quot; --&gt; A
+    F --&gt; M[&quot;Reset email&quot;] --&gt; CB
+    CB -- &quot;Reset link&quot; --&gt; R[&quot;/auth/reset&quot;] --&gt; NS
+    CB --&gt; NS{{&quot;next-step.ts&quot;}}
+    E --&gt; NS
+    J --&gt; RD[&quot;/api/judge/redeem&lt;br/&gt;anonymous sign-in&quot;] --&gt; NS
+    NS -- &quot;no profile&quot; --&gt; S1[&quot;/onboarding/basics&quot;]
+    NS -- &quot;no connection points&quot; --&gt; S7[&quot;/onboarding/details&quot;]
+    NS -- &quot;onboarding&quot; --&gt; S2[&quot;/onboarding/photos or selfie&quot;]
+    NS -- &quot;blocked_age&quot; --&gt; S3[&quot;/blocked&quot;]
+    NS -- &quot;questions&quot; --&gt; S4[&quot;/onboarding/questions&quot;]
+    NS -- &quot;waiting, matched, on_cooldown&quot; --&gt; S5[&quot;/match&quot;]
+    NS -- &quot;dating&quot; --&gt; S6[&quot;/me&quot;]
+</pre></section>
+<section class="card"><div class="eyebrow">03 · User flows</div><h2>7. Safety check-in (planned, not built)</h2><pre class="mermaid" id="d9">flowchart TD
+    B([&quot;Booking confirmed&quot;]) --&gt; D[&quot;Date starts at the café&quot;]
+    D --&gt; Q[&quot;Partway through, the app asks&lt;br/&gt;each person: &#x27;All good?&#x27;&quot;]
+    Q -- &quot;Yes&quot; --&gt; OK([&quot;Saved as ok&quot;])
+    Q -- &quot;No&quot; --&gt; H[&quot;Saved as not_ok&quot;]
+    Q -- &quot;No answer&quot; --&gt; N[&quot;Saved as no_answer&lt;br/&gt;reminder shown in the app&quot;]
+    H --&gt; S[&quot;Offer to share with a trusted contact&quot;]
+    N --&gt; S
+    S --&gt; W[&quot;Share sheet or WhatsApp link, prepared with&lt;br/&gt;café, time and match&#x27;s first name&quot;]
+    W --&gt; U([&quot;The user picks the contact&lt;br/&gt;and sends it themselves&quot;])
+</pre></section>
+<section class="card"><div class="eyebrow">04 · Database (Supabase Postgres + pgvector)</div><h2>ER diagram</h2><pre class="mermaid" id="d10">erDiagram
+    AUTH_USERS ||--|| PROFILES : &quot;id&quot;
+    CITIES ||--o{ PROFILES : &quot;city_id&quot;
+    CITIES ||--o{ CAFES : &quot;city_id&quot;
+    PROFILES ||--o| PROFILE_DETAILS : &quot;user_id&quot;
+    PROFILES ||--o{ PHOTOS : &quot;user_id&quot;
+    PROFILES ||--o{ VERIFICATIONS : &quot;user_id&quot;
+    PROFILES ||--o{ ANSWERS : &quot;user_id&quot;
+    QUESTION_BANK ||--o{ ANSWERS : &quot;question_id&quot;
+    PROFILES ||--o| PERSONALITIES : &quot;user_id&quot;
+    PROFILES ||--o{ MATCHES : &quot;user_a / user_b&quot;
+    MATCHES ||--o{ MATCH_FEEDBACK : &quot;match_id&quot;
+    MATCHES ||--o| MATCH_BREAKDOWNS : &quot;match_id&quot;
+    PROFILES ||--o{ MATCH_RUNS : &quot;user_id&quot;
+    MATCH_RUNS }o--o| MATCHES : &quot;match_id&quot;
+    MATCHES ||--o| BOOKINGS : &quot;match_id (one active)&quot;
+    CAFES ||--o{ CAFE_SLOTS : &quot;cafe_id&quot;
+    CAFE_SLOTS ||--o{ BOOKINGS : &quot;slot_id&quot;
+    PROFILES ||--o{ PAYMENTS : &quot;user_id&quot;
+    BOOKINGS ||--o{ SAFETY_CHECKINS : &quot;booking_id (planned)&quot;
+    PROFILES ||--o{ SAFETY_CHECKINS : &quot;user_id (planned)&quot;
+
+    PROFILES {
+        uuid id PK
+        text display_name
+        date claimed_dob
+        gender_t gender
+        gender_t seeking
+        smallint pref_age_min
+        smallint pref_age_max
+        smallint city_id FK
+        bool city_verified
+        bool badge_photo_verified
+        bool badge_age_verified
+        user_status_t status
+        timestamptz cooldown_until
+        bool is_demo
+        bool is_judge
+        bool signup_paid
+        timestamptz waiting_since &quot;0006&quot;
+    }
+    PERSONALITIES {
+        uuid user_id PK
+        text summary
+        jsonb traits
+        vector embedding
+        jsonb signals &quot;0006, server-only&quot;
+        text answers_hash
+        text prompt_version
+    }
+    MATCHES {
+        uuid id PK
+        uuid user_a FK
+        uuid user_b FK
+        real score
+        match_status_t status
+        text algo_version
+        jsonb reveal &quot;0006&quot;
+    }
+    MATCH_BREAKDOWNS {
+        uuid match_id PK &quot;0006, server-only&quot;
+        jsonb breakdown
+    }
+    MATCH_RUNS {
+        uuid id PK &quot;0006, server-only&quot;
+        uuid user_id FK
+        match_trigger_t trigger
+        text step
+        jsonb state
+        uuid match_id FK
+    }
+    SIGNAL_MAP {
+        text map_version PK &quot;0006, server-only&quot;
+        text source PK
+        text card_id PK
+        text answer PK
+        text tag PK
+        real weight
+        text reason
+    }
+    PROFILE_DETAILS {
+        uuid user_id PK
+        smallint height_cm
+        text education
+        text occupation
+        text religion
+        text_array languages
+        text goal
+        text_array must_haves
+        smallint pref_height_min
+        smallint pref_height_max
+    }
+    PHOTOS {
+        uuid id PK
+        uuid user_id FK
+        smallint position
+        text path_display
+        text path_thumb
+        vector512 face_embedding
+        text signed_url
+    }
+    VERIFICATIONS {
+        uuid id PK
+        uuid user_id FK
+        jsonb similarities
+        smallint photos_matched
+        real est_age
+        gender_t est_gender
+        smallint claimed_age
+        text city_detected
+        bool photo_badge
+        bool age_badge
+        bool under18_flag
+        bool gender_mismatch_flag
+    }
+    QUESTION_BANK {
+        text id PK
+        question_kind_t kind
+        text prompt
+        jsonb options
+        bool is_placeholder
+    }
+    ANSWERS {
+        uuid user_id PK
+        text question_id PK
+        jsonb value
+    }
+    PERSONALITIES {
+        uuid user_id PK
+        text summary
+        jsonb traits
+        vector768 embedding
+        text answers_hash
+        text prompt_version
+    }
+    MATCHES {
+        uuid id PK
+        uuid user_a FK
+        uuid user_b FK
+        real score
+        text why_text
+        jsonb icebreakers
+        match_status_t status
+        match_response_t a_response
+        match_response_t b_response
+        match_trigger_t trigger
+        text algo_version
+    }
+    MATCH_FEEDBACK {
+        uuid id PK
+        uuid match_id FK
+        uuid user_id FK
+        text stage
+        bool went_well
+        text reason
+    }
+    CAFES {
+        uuid id PK
+        text name
+        smallint city_id FK
+        smallint discount_percent &quot;replaced by coupon_pkr&quot;
+        bool is_placeholder
+        float lat &quot;planned in 0007&quot;
+        float lng &quot;planned in 0007&quot;
+        text image_url &quot;planned in 0007&quot;
+        jsonb opening_hours &quot;planned in 0007&quot;
+        int coupon_pkr &quot;planned in 0007&quot;
+        text coupon_terms &quot;planned in 0007&quot;
+    }
+    SAFETY_CHECKINS {
+        uuid booking_id PK &quot;planned in 0008&quot;
+        uuid user_id PK &quot;planned in 0008&quot;
+        text status &quot;planned in 0008&quot;
+        timestamptz created_at &quot;planned in 0008&quot;
+    }
+    CAFE_SLOTS {
+        uuid id PK
+        uuid cafe_id FK
+        timestamptz starts_at
+        smallint capacity
+        smallint booked_count
+    }
+    BOOKINGS {
+        uuid id PK
+        uuid match_id FK
+        uuid slot_id FK
+        uuid proposed_by FK
+        booking_status_t status
+        text voucher_code
+    }
+    PAYMENTS {
+        uuid id PK
+        uuid user_id FK
+        text kind
+        int amount_pkr
+        text status
+    }
+</pre></section>
+<section class="card"><div class="eyebrow">06 · Matching</div><h2>The pipeline</h2><pre class="mermaid" id="d11">flowchart LR
+  G[&quot;Gate (SQL)&lt;br/&gt;gate_candidates()&quot;] --&gt; S[&quot;Signals&lt;br/&gt;saved at sign-up&quot;]
+  S --&gt; R[&quot;Rhythm&lt;br/&gt;50 simulated weeks&quot;]
+  S --&gt; F[&quot;Fit&lt;br/&gt;both directions&quot;]
+  R --&gt; SC[&quot;Score&lt;br/&gt;0.4 rhythm + 0.6 fit&lt;br/&gt;lower side kept&quot;]
+  F --&gt; SC
+  SC --&gt; SL[&quot;Shortlist&lt;br/&gt;top 5 ≥ MATCH_MIN_SCORE&quot;]
+  SL --&gt; P[&quot;AI pick&lt;br/&gt;Gemma 25 s → Groq 8 s → Flash 8 s → code&quot;]
+  P --&gt; M[&quot;create_match()&lt;br/&gt;gate re-checked&quot;]
+  M --&gt; W[&quot;AI reveal&lt;br/&gt;once per match&quot;]
+  W --&gt; V[&quot;/match reveal&quot;]
+</pre></section>
+</main>
+<footer>Generated from the Mermaid blocks in docs/*.md</footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: "base",
+    themeVariables: { primaryColor: "#F3E6D3", primaryBorderColor: "#3B2418", primaryTextColor: "#2A1C14",
+                       lineColor: "#3B2418", secondaryColor: "#FBEFF2", tertiaryColor: "#FBF6EE",
+                       fontFamily: "ui-sans-serif, system-ui, sans-serif" } });
+</script>
+</body>
+</html>
