@@ -1,6 +1,6 @@
 # 09 · Demo profiles and judge pass
 
-Docs version: v0.16.0 · Last updated: 2026-12-20
+Docs version: v0.16.1 · Last updated: 2026-12-20
 
 ## Goal
 Judges should experience **the AI part themselves**: answer the quirky questions, see how Brewmance reads their personality, and see who they're matched with and why, without doing the full sign-up and selfie flow.
@@ -18,15 +18,15 @@ Judges should experience **the AI part themselves**: answer the quirky questions
 ## Demo profiles
 - `is_demo = true`. Every demo card shows a visible **"Demo profile · created by Team Cupid 2.0"** tag.
 - **No real people's photos.** Each one has an illustrated avatar in The Line style (`scripts/demo/avatars/`, 1080 × 1350 and 320 × 400 WebP), made for Brewmance and not based on anyone real.
-- **The test set (8 profiles, `scripts/demo/profiles.json`)**, placed where testers are:
+- **The test set (9 profiles, `scripts/demo/profiles.json`)**, placed where testers are:
 
 | City | Women | Men |
 |---|---|---|
 | Karachi | Hira 27 (architect, ENFP), Mahnoor 29 (doctor, ISTJ) | Bilal 31 (software engineer, INTP) |
 | Lahore | Zainab 26 (journalist, ESFJ) | Usman 28 (chef, ESFP) |
-| Islamabad | Ayesha 30 (data analyst, INTJ), Iqra 27 (teacher and illustrator, INFP) | Hamza 32 (civil servant, ENFJ) |
+| Islamabad | Ayesha 30 (data analyst, INTJ), Iqra 27 (teacher and illustrator, INFP), Zara (Test) 25 (product designer, ESFJ) | Hamza 32 (civil servant, ENFJ) |
 
-  Nobody is in Rawalpindi yet. They accept ages 18 to 45 and have no must-haves, so any tester in those cities whose own filters allow them finds at least one. Their answers are written to hang together (an introvert answers like one), so the algorithm has clear differences to work with.
+  Nobody is in Rawalpindi yet. They accept ages 18 to 45 and have no must-haves, so any tester in those cities whose own filters allow them finds at least one. Their answers are written to hang together (an introvert answers like one), so the algorithm has clear differences to work with. **Zara (Test)** was added for a specific test: an outgoing, organised planner (big social battery that drains slowly, ESFJ, quality time first) looking for marriage, written to echo a tester's profile.
 - Target for the final demo: **~30 per gender**, spread across the 4 cities and ages 20–35, with **very different personalities**, so different judges get different matches.
 - Each demo profile answers every question, then goes through the **same** AI + embedding pipeline as real users. That proves the pipeline works and keeps the data consistent.
 - Demo profiles are never matched with each other. They return to `waiting` after a judge resets.

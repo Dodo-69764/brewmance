@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.16.0 · Last updated: 2026-12-20
+Docs version: v0.16.1 · Last updated: 2026-12-20
 
 Matching algorithm **v1** (`algo_version = "v1"`, signal map `m1`). The design is the team's (Daniyal owns the algorithm). The numbers below are our first settings: they all live in `apps/web/lib/matching/weights.ts`, so they can be tuned without touching the logic.
 

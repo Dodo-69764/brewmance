@@ -112,6 +112,20 @@
         "coins": { "family": 30, "acts": 20, "time": 20, "goals": 20, "words": 10 },
         "plant": { "growth": 55, "brewing": false }
       }
+    },
+    {
+      "slug": "zara", "name": "Zara (Test)", "gender": "female", "seeking": "male", "age": 25, "city": "Islamabad",
+      "details": { "height_cm": 165, "education": "bachelors", "occupation": "Product designer", "religion": "islam", "languages": ["english", "urdu"], "goal": "marriage" },
+      "answers": {
+        "battery": { "capacity": 60, "drain": 2, "recharge_hours": 3 },
+        "briefcase": { "items": ["swiss_knife", "cards", "snacks", "speaker", "camera", "powerbank"], "scenes": [["16e51e8a", "cards"], ["452342f7", "swiss_knife"]] },
+        "topics": { "movies": [0, "Inception. Every rewatch I catch something new, and I still argue about the spinning top."], "hot_topic": [0, "Board game nights beat clubbing. You can actually hear each other, and someone always gets competitive."] },
+        "flags": [["014d7e4f", "green"], ["0d53cc41", "green"], ["cbf9d648", "green"], ["e3c376b9", "green"], ["4a0814d6", "red"], ["8544c846", "red"]],
+        "phone": { "type": "ESFJ" },
+        "second_date": "street_food",
+        "coins": { "time": 30, "surprise": 20, "acts": 20, "adventure": 20, "words": 10 },
+        "plant": { "growth": 50, "brewing": false }
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 # 15 · Coffee facts
 
-Docs version: v0.16.0 · Last updated: 2026-12-20
+Docs version: v0.16.1 · Last updated: 2026-12-20
 
 Small "Did you know?" notes on the sign-in and sign-up screens, about coffee, love and good company. The text is in `apps/web/lib/facts.ts` and the burnt paper scrap is `components/did-you-know.tsx`. A screen shows one with `<Screen fact>`: a random one out of 50 that this browser hasn't shown yet.
 

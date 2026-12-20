@@ -1,8 +1,13 @@
 # Docs changelog
 
-Docs version: v0.16.0 · Last updated: 2026-12-20
+Docs version: v0.16.1 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.16.1] - 2026-12-20
+
+### Added
+- A ninth demo profile, **Zara (Test)**, in Islamabad, for testing a specific match (`09-demo-and-judges.md`).
 
 ## [0.16.0] - 2026-12-20
 
