@@ -1,8 +1,16 @@
 # Docs changelog
 
-Docs version: v0.17.3 · Last updated: 2026-12-20
+Docs version: v0.17.4 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.17.4] - 2026-12-20
+
+### Fixed
+- "Show me different jars" on the love coins question did nothing: the click event reached the deal function as a topic tab, which failed without a word. It now deals ten new jars.
+
+### Changed
+- The second line while the vibe profile brews now reads "Seeing how your answers fit together…".
 
 ## [0.17.3] - 2026-12-20
 

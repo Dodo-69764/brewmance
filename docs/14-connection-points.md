@@ -1,6 +1,6 @@
 # 14 · Connection points
 
-Docs version: v0.17.3 · Last updated: 2026-12-20
+Docs version: v0.17.4 · Last updated: 2026-12-20
 
 What Brewmance asks people, and why. The list comes from the team. **The scenes, options and wording are placeholders** until Daniyal confirms them, and can be changed without touching code (see "Changing the cards").
 
