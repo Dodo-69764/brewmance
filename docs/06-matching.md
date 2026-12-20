@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.19.1 · Last updated: 2026-12-20
+Docs version: v0.19.2 · Last updated: 2026-12-20
 
 Matching algorithm **v1** (`algo_version = "v1"`, signal map `m1`). The design is the team's (Daniyal owns the algorithm). The numbers below are our first settings: they all live in `apps/web/lib/matching/weights.ts`, so they can be tuned without touching the logic.
 
@@ -176,6 +176,7 @@ If anything fails, the run gets its own screen (*The match train hit a signal*) 
   3. **Gemini Flash** (`GEMINI_FLASH_MODEL`, `gemini-flash-latest`) on the same Google key, the last resort, with thinking off for speed
 - **Why short retries:** measured on 2026-12-20, the free Gemma tier answers 503 (busy) within about a second and often answers the very next try, so the waits between tries grow from about 1 to 2 to 4 seconds (±30%) instead of a long fixed pause. The large model is slower (25 to 40 s when busy), so each try has its own limit (35 s small, 50 s large).
 - `lib/ai-chain.ts` enforces each provider's time budget, even if it never answers. Each call sets its own budget (`askJson(..., { gemmaMs, groqMs, flashMs })`): by default 90, 24 and 30 seconds for the vibe profile and the topic notes (nobody is waiting on a match), and 25, 8 and 8 for the pick and the reveal.
+- **Two Google keys.** `GEMINI_API_KEY` is used first. If Google refuses it (429 over its free quota, or 401/403), that key rests for 10 minutes and the same call goes straight to `GEMINI_API_KEY_2` (optional), for Gemma and Flash alike. A 503 (busy) doesn't switch keys: the model is busy for everyone. Added on 2026-12-20, after seeding the demo pool used up one key's daily quota.
 - The signal-map build uses the same order.
 - Our free Groq key allows **100 requests a day and 8,000 tokens a minute**.
 - **Never invent insights.** If neither model answers, the vibe profile is a placeholder (`llm_model = 'template'`, no signals), which matching skips.

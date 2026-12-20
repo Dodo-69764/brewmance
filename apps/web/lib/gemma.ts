@@ -16,14 +16,41 @@ const MIN_TRY_MS = 4_000; // not worth starting a try with less time than this
 
 type Outcome<T> = { ok: true; data: T } | { ok: false; fatal: boolean; invalid: boolean };
 
+// Two Google AI Studio keys: GEMINI_API_KEY first, GEMINI_API_KEY_2 (optional) as the backup.
+// When Google refuses a key (429 over its quota, or 401/403), that key rests for a while and the
+// same call goes straight to the other one. A 503 means the model is busy for everyone, so it
+// doesn't switch keys. The resting state lives in memory, per server instance.
+const KEY_REST_MS = 10 * 60_000;
+const keyRestUntil = new Map<string, number>();
+function geminiKeys() {
+  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter((k): k is string => !!k);
+  const ready = keys.filter((k) => (keyRestUntil.get(k) ?? 0) < Date.now());
+  return ready.length ? ready : keys; // every key resting: try them anyway
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** ±30% so many requests don't all retry at the same moment. */
 const jitter = (ms: number) => Math.round(ms * (0.7 + Math.random() * 0.6));
 
 /** One call to one model. Never throws: says whether it worked, and whether trying again could help. */
 async function once<T>(model: string, schema: z.ZodType<T>, prompt: string, timeoutMs: number, label: string, fast = false): Promise<Outcome<T>> {
+  const end = Date.now() + timeoutMs;
+  const keys = geminiKeys();
+  let last: Outcome<T> = { ok: false, invalid: false, fatal: true };
+  for (const [i, key] of keys.entries()) {
+    const left = end - Date.now();
+    if (i > 0 && left < MIN_TRY_MS) break;
+    const r = await onceWithKey(key, model, schema, prompt, left, keys.length > 1 ? `${label} [key ${i + 1}]` : label, fast);
+    if (r.ok || !r.keyRefused) return r.ok ? r : { ok: false, invalid: r.invalid, fatal: r.fatal };
+    keyRestUntil.set(key, Date.now() + KEY_REST_MS);
+    last = { ok: false, invalid: r.invalid, fatal: r.fatal };
+  }
+  return last;
+}
+
+async function onceWithKey<T>(apiKey: string, model: string, schema: z.ZodType<T>, prompt: string, timeoutMs: number, label: string, fast: boolean): Promise<Outcome<T> & { keyRefused?: boolean }> {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const ai = new GoogleGenAI({ apiKey });
     const res = await ai.models.generateContent({
       model,
       contents: prompt,
@@ -47,7 +74,7 @@ async function once<T>(model: string, schema: z.ZodType<T>, prompt: string, time
     console.error(`${label} failed:`, e instanceof Error ? e.name : "unknown error", status ?? "");
     const invalid = e instanceof SyntaxError || e instanceof ZodError;
     // A bad key or a bad request won't fix itself. Busy (503), over the limit (429) and timeouts might.
-    return { ok: false, invalid, fatal: !!status && status !== 429 && status < 500 };
+    return { ok: false, invalid, fatal: !!status && status !== 429 && status < 500, keyRefused: status === 429 || status === 401 || status === 403 };
   }
 }
 

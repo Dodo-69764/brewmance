@@ -5,7 +5,7 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 ## Non-negotiable rules
 1. **Free tiers only.** Vercel Hobby, Supabase free, Hugging Face Spaces free CPU, Groq free key, Gemini API free key (Gemma 4), BigDataCloud client reverse geocode. Never add a paid service or anything that needs a card.
 2. **No ML models in the Next.js app.** Face, age/gender and text-embedding models run only in `services/ml` (Hugging Face Gradio Space).
-3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ML_SERVICE_KEY` and `CRON_SECRET` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
+3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `OPENROUTER_API_KEY`, `ML_SERVICE_KEY` and `CRON_SECRET` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
 4. **Trust writes are server-only.** Badges, status, verifications, personalities, matches, bookings and payments are written by route handlers using the service-role client. The browser never sets them.
 5. **Nothing is computed twice.** Store face embeddings, verification scores, AI output (with `answers_hash` + `prompt_version`) and match explanations the first time. Check before calling the ML service or Gemma.
 6. **Never call the AI (Gemma, Groq or Gemini Flash) on page load.** Only on events (answers completed, a match run, match created, a message sent to a demo profile, whose replies are always labelled as AI).

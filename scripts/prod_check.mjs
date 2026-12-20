@@ -109,7 +109,7 @@ try {
 
   // ---------- Leaked secrets ----------
   await step("no server secret reaches the browser", async () => {
-    const secrets = ["SUPABASE_SERVICE_ROLE_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "ML_SERVICE_KEY", "CRON_SECRET"].map((k) => [k, process.env[k]]).filter(([, v]) => v && v.length > 8);
+    const secrets = ["SUPABASE_SERVICE_ROLE_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "GEMINI_API_KEY_2", "ML_SERVICE_KEY", "CRON_SECRET"].map((k) => [k, process.env[k]]).filter(([, v]) => v && v.length > 8);
     const pages = await Promise.all(["/", "/auth", "/judge"].map(async (p) => (await get(p)).text()));
     const scripts = new Set(pages.flatMap((h) => [...h.matchAll(/\/_next\/static\/[^"'\s)]+\.js/g)].map((m) => m[0])));
     const bodies = [...pages, ...(await Promise.all([...scripts].map(async (s) => (await get(s)).text())))];

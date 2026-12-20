@@ -1,6 +1,6 @@
 # 13 · Design: The Line
 
-Docs version: v0.19.1 · Last updated: 2026-12-20
+Docs version: v0.19.2 · Last updated: 2026-12-20
 
 ## The idea
 Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
