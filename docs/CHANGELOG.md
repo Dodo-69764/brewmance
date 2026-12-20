@@ -1,8 +1,13 @@
 # Docs changelog
 
-Docs version: v0.19.0 · Last updated: 2026-12-20
+Docs version: v0.19.1 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.19.1] - 2026-12-20
+
+### Fixed
+- Deleting an account failed with "Database error deleting user" for anyone who had suggested a café date, or whose match partner had a payment tied to the match. Migration `0009_delete_account_fix.sql` (planned map and check-in migrations move to `0010` and `0011`; `04-database.md`).
 
 ## [0.19.0] - 2026-12-20
 
