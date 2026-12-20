@@ -1,0 +1,48 @@
+name: Deploy
+
+# Deploys apps/web to Vercel (project brewmanceapp, https://brewmanceapp.vercel.app)
+# on every push to production. The repo isn't linked to Vercel through the Vercel
+# GitHub app, so this workflow uploads apps/web with the Vercel CLI and Vercel
+# builds it with the env vars stored in the Vercel project. See docs/02-architecture.md, "Hosting".
+#
+# Needs one repo secret: VERCEL_TOKEN (Vercel → Account Settings → Tokens).
+# The first run creates the project if it doesn't exist yet.
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  vercel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_SCOPE: tauseef-ahmed-memons-projects
+      VERCEL_PROJECT: brewmanceapp
+      VERCEL_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the token is set
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Add the VERCEL_TOKEN repo secret first (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+      - name: Link the Vercel project
+        run: npx --yes vercel@latest link --yes --project "$VERCEL_PROJECT" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+      - name: Deploy to production
+        run: npx --yes vercel@latest deploy --prod --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
