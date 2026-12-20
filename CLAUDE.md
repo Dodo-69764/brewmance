@@ -13,7 +13,7 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 8. **Privacy:** store the city name only, never coordinates. Never store selfie images. Photos go in the private `photos` bucket under `{uid}/`. Religion and the political topic never reach an AI model. The coffee plant may, but only as its stage name, never the 0 to 100 number.
 9. **One active match per person.** The DB enforces it; handle the error and try the next candidate.
 10. **Demo profiles** (`is_demo`) always show a visible "Demo profile · created by Team Cupid 2.0" tag. Use illustrated avatars, never real people's photos.
-11. **Don't invent the matching algorithm or new questions.** Use the placeholder cosine scoring and the connection points in `docs/14-connection-points.md`, whose wording is a placeholder. The team designs these separately. Make them easy to swap (`lib/matching/score.ts`, `question_bank` table).
+11. **Don't invent the matching algorithm or new questions.** The algorithm is v1 in `docs/06-matching.md`, designed by the team. Its numbers live in `lib/matching/weights.ts`; bump `ALGO_VERSION` (and `MAP_VERSION` for a new signal map) when they change. The questions are in `docs/14-connection-points.md` and the `question_bank` table. The score is plain code: the AI only picks from the code's shortlist and writes the reveal.
 12. **Payments are mocked.** No payment SDKs.
 13. **Docs always match the app.** Any change to features, flows, schema, routes, env vars or decisions updates the docs **in the same commit**:
     - the relevant `docs/*.md` files and their Mermaid diagrams, then run `python scripts/build_diagrams.py . https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js docs/diagrams.html`
@@ -39,10 +39,10 @@ apps/web/lib/deal.ts     deals each person random question cards · says.ts: the
 supabase/questions/      the question cards, one per line. Load them with scripts/load_questions.mjs --apply
 apps/web/lib/facts.ts    "Did you know?" notes, sources in docs/15-coffee-facts.md
 apps/web/lib/gemma.ts    Gemma calls (JSON + zod + retries within a time budget; returns null if Gemma is unavailable)
-apps/web/lib/matching/   run.ts (plumbing) · score.ts (placeholder, swap later)
+apps/web/lib/matching/   weights.ts (every number) · tags · signals · rhythm · fit · score · shortlist · pick (AI) · reveal (AI) · breakdown · run (plumbing)
 apps/web/lib/images/     resize.ts (canvas → WebP 1080 + 320)
 services/ml/app/         main.py · faces.py · text.py · auth.py
-scripts/                 calibrate_threshold.py · seed_demo.mjs (demo profiles from scripts/demo/)
+scripts/                 calibrate_threshold.py · seed_demo.mjs (demo profiles from scripts/demo/) · build_signal_map.mjs (once, before launch)
 ```
 
 ## Conventions

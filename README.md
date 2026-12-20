@@ -17,9 +17,10 @@ Brewmance gives each user **one match at a time**. Matches come from AI-read per
 | Product decisions, architecture, DB schema | ✅ Decided (see `docs/`) |
 | Repo scaffold, DB, verification service | ✅ Built |
 | Sign-in, AI vibe profiles | ✅ Built (placeholder prompt) |
-| Matching flow, café booking, feedback | 🚧 Next |
+| Matching flow: the wait, the reveal, Accept / Not for me | ✅ Built (needs migration `0006`) |
+| Café booking, chat, date feedback | 🚧 Next |
 | Connection points and questions | ✅ Built (wording is a placeholder, see `docs/14-connection-points.md`) |
-| Matching algorithm | ⏳ Next work day. It sets the app apart, so it gets a full day of its own |
+| Matching algorithm v1 and the judges' brain view | ✅ Built (see `docs/06-matching.md`) |
 | CNIC appeal, real payments, liveness | 🗺️ Roadmap (not in the 72-hour build) |
 
 ---
@@ -51,7 +52,7 @@ brewmance/
 │   ├── 03-user-flows.md       # Onboarding, verification, match lifecycle, booking
 │   ├── 04-database.md         # ER diagram and table-by-table notes
 │   ├── 05-verification.md     # Face match, age badge, city check, under-18 block
-│   ├── 06-matching.md         # Triggers, waiting pool, placeholder scoring
+│   ├── 06-matching.md         # Algorithm v1: gate, signals, rhythm, fit, AI pick, reveal
 │   ├── 07-api.md              # Next.js routes and ML service endpoints
 │   ├── 08-caching-and-images.md
 │   ├── 09-demo-and-judges.md  # Demo profiles and judge pass

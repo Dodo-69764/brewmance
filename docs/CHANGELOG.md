@@ -1,8 +1,22 @@
 # Docs changelog
 
-Docs version: v0.14.0 · Last updated: 2026-12-20
+Docs version: v0.15.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.15.0] - 2026-12-20
+
+### Added
+- Matching algorithm v1: the gate, signals, rhythm, fit, score, shortlist, the AI pick and the reveal, with every choice recorded (`06-matching.md`).
+- Migration `0006`: `gate_candidates()`, `create_match()` (re-checks the gate), `signal_map`, `personalities.signals`, `match_breakdowns`, `match_runs`, `matches.reveal`, `profiles.waiting_since` and `match_feedback.reason_code` (`04-database.md`).
+- `/match`: the departures-board wait, the reveal and Accept / Not for me; `/match/brain`, the judges' brain view (`13-design.md`).
+- `scripts/build_signal_map.mjs`, `scripts/e2e_gate.mjs` and `scripts/e2e_matching.mjs`.
+
+### Changed
+- The gate audit fixed ten holes (`06-matching.md`, "The gate").
+- The vibe prompt (`p9`) also refines the person's signals, in the same call.
+- The political topic never reaches an AI model: their match gets a fixed note instead (`INTRO_VERSION` `i2`).
+- The planned café map and safety check-in are now migrations `0007` and `0008`.
 
 ## [0.14.0] - 2026-12-20
 

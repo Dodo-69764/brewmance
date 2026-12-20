@@ -1,8 +1,8 @@
 # 06 · Matching
 
-Docs version: v0.14.0 · Last updated: 2026-12-20
+Docs version: v0.15.0 · Last updated: 2026-12-20
 
-> ⏳ **The scoring algorithm is deliberately NOT designed yet.** It sets Brewmance apart and gets a full session of its own. The questions and must-haves are in `14-connection-points.md`. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
+Matching algorithm **v1** (`algo_version = "v1"`, signal map `m1`). The design is the team's (Daniyal owns the algorithm). The numbers below are our first settings: they all live in `apps/web/lib/matching/weights.ts`, so they can be tuned without touching the logic.
 
 ## Principles (decided)
 1. **One active match per person.** Enforced in the DB.
@@ -10,65 +10,155 @@ Docs version: v0.14.0 · Last updated: 2026-12-20
 
 | Trigger (`match_trigger_t`) | Who gets matched |
 |---|---|
-| `signup` | The new user, after their vibe profile is ready |
-| `rejection` | The person who **was rejected** goes straight back to the pool and is re-matched immediately |
-| `cooldown_over` | The person who **rejected**, once their cooldown ends and they tap "Find my next match" |
+| `signup` | The new user, when they press **Find my match** after their vibe profile is ready |
+| `rejection` | The person who **was rejected** goes straight back to the pool; their next visit to `/match` finds someone new |
+| `cooldown_over` | The person who **rejected**, once their cooldown ends |
 | `bad_date` | Both people, after either says the date didn't go well |
-| `expired` | Both people, if nobody answered a proposed match within 48 h (checked lazily when either opens the app) |
+| `expired` | Both people, if nobody answered a proposed match within 48 h (checked lazily when either opens `/match`) |
 
-3. **Waiting pool:** if nobody suitable is free, the user's status becomes `waiting`. Every new trigger searches the pool, so people waiting get picked up when someone who fits arrives.
-4. **Minimum score** (`MATCH_MIN_SCORE`): never propose a weak match. A bad match costs the user PKR 50 and trust. **For now it's 0.1**, so testers always find a demo profile. Raise it when the real algorithm is in.
-5. **Never re-match the same pair.**
-6. **Cooldown:** the person who rejects waits `MATCH_COOLDOWN_HOURS` (default 24) before their next match, and is asked *"Why didn't you like them?"* The answer is stored in `match_feedback` and will feed the algorithm.
+3. **Waiting pool:** if nobody fits well enough, the person stays `waiting` (on the waiting list). `profiles.waiting_since` records since when, and breaks near-ties in the shortlist.
+4. **Minimum score** (`MATCH_MIN_SCORE`): never propose a weak match. **For now it's 0.1**, so testers always find a demo profile. It gets calibrated on the demo profiles once the signal map is loaded.
+5. **Never re-match the same pair**, in either order, whatever happened last time.
+6. **Cooldown:** the person who passes waits `MATCH_COOLDOWN_HOURS` (default 24) and picks a reason (buttons, plus optional text), stored in `match_feedback.reason_code` and `reason`.
+7. **The score is plain code.** The AI only picks from candidates the code has already scored and filtered, and writes the reveal.
+8. **No signal is thrown away**, and nothing pretends to precision. Quirky answers nudge the score; the battery and the phone game carry more weight.
+9. **Never scored:** the vibe title, the coffee order, the three topic tabs and religion (religion is only ever a must-have).
+10. **Privacy:** religion and the political tab never reach an AI model. The coffee plant may, only as its stage name, never the 0 to 100 number.
+11. **Time:** a whole match run finishes within 90 seconds (110 at the very most).
 
-## Run-matching procedure (server: `lib/matching/run.ts`)
+## The pipeline
 
-```text
-runMatching(userId, trigger):
-  me = load profile + personality
-  if me.status not in ('waiting') → return            # already matched / blocked / cooling down
-  candidates = rpc find_candidates(userId, limit = 5)   # hard filters + must-haves + placeholder cosine score
-  best = first candidate with score >= MATCH_MIN_SCORE
-  if none: set me.status = 'waiting'; return { waiting: true }
-  in one transaction:
-     insert matches (user_a = least, user_b = greatest, score, trigger, algo_version)
-     set both profiles.status = 'matched'
-  then (outside the transaction): AI → why_text + icebreakers → update match   # once per match
-  if the candidate is a demo profile: auto-accept on their side
-  notify both via Supabase Realtime (matches table)
+```mermaid
+flowchart LR
+  G["Gate (SQL)<br/>gate_candidates()"] --> S["Signals<br/>saved at sign-up"]
+  S --> R["Rhythm<br/>50 simulated weeks"]
+  S --> F["Fit<br/>both directions"]
+  R --> SC["Score<br/>0.4 rhythm + 0.6 fit<br/>lower side kept"]
+  F --> SC
+  SC --> SL["Shortlist<br/>top 5 ≥ MATCH_MIN_SCORE"]
+  SL --> P["AI pick<br/>Gemma 25 s → Groq 15 s → code"]
+  P --> M["create_match()<br/>gate re-checked"]
+  M --> W["AI reveal<br/>once per match"]
+  W --> V["/match reveal"]
 ```
 
-**Race safety:** the DB trigger refuses a second active match. If the insert fails, retry with the next candidate.
+| Step | File | AI? |
+|---|---|---|
+| Gate | `supabase/migrations/0006_matching_v1.sql` (`gate_candidates`, `matchable`, `meets_must_haves`) | no |
+| Signals | `lib/matching/tags.ts`, `signals.ts`, `map.ts`; refined in `lib/personality.ts` | refinement only, at sign-up |
+| Rhythm | `lib/matching/rhythm.ts` | no |
+| Fit | `lib/matching/fit.ts` | no |
+| Score | `lib/matching/score.ts` | no |
+| Shortlist | `lib/matching/shortlist.ts` | no |
+| Pick | `lib/matching/pick.ts` | yes, with a code fallback |
+| Reveal | `lib/matching/reveal.ts` | yes, with a template fallback |
+| Plumbing | `lib/matching/run.ts`, `app/api/match/*` | |
+| Breakdown | `lib/matching/breakdown.ts`, table `match_breakdowns` | no |
 
-## Accept / reject
-- Each side sets `a_response` / `b_response`.
-- Both `accept` → `status = accepted` → booking screen.
-- Either `reject` → `status = rejected`. The rejecter gets `on_cooldown` + `cooldown_until` and the feedback form. The other person goes back to `waiting` and `runMatching(other, 'rejection')` runs.
+## 1. The gate (SQL, both directions)
+`gate_candidates(p_user)` returns every id that passes **all** of these, checked from **both** sides:
+- gender and seeking match both ways; each person's age is inside the other's range (inclusive), with ages worked out on the Pakistan date (`today_pk()`)
+- same city, and the city is active
+- both are `matchable()`: status `waiting`, a finished vibe profile (not the template) with an embedding and signals, cooldown over, 18+, the Photo verified badge (demo profiles and judges are exempt), no active match
+- the pair never matched before, in either order, with any outcome
+- every must-have holds both ways (`meets_must_haves`). A blank point never passes a must-have, and "prefer not to say" or "other" never counts as the same religion
+- a demo never matches a demo; a judge matches only demo profiles
 
-## Placeholder scoring (v0)
-`score = 1 − cosine_distance(personality_A.embedding, personality_B.embedding)` with EmbeddingGemma vectors of the AI's summary text.
+`create_match()` locks both profiles, **re-checks the gate inside the same transaction**, then inserts the match and its breakdown and sets both to `matched`. If the gate no longer allows it, it raises `no longer available` and the run tries the next person on the shortlist.
 
-**To be designed next session** (see `11-open-questions.md`):
-- what the quirky questions are and what each one measures
-- how answers become traits (AI prompt + schema)
-- similarity vs complementarity, weighting, fairness in the pool
-- how rejection reasons change future matches
-- the threshold value for `MATCH_MIN_SCORE`
+`find_candidates()` (the old placeholder) stays until nothing uses it. `scripts/e2e_gate.mjs` tests a pass and a fail for every rule, plus the edges.
+
+**Holes the audit found and fixed in 0006:** ages used the UTC date; the searcher's own badge, status, cooldown and active match weren't checked in SQL; `waiting` could be out of step with an open match; two "prefer not to say" religions counted as the same; a searcher with no details passed every must-have; template and no-signal profiles were only partly excluded; inactive cities weren't checked; nothing re-checked the gate when creating the match; the app's own age check used UTC.
+
+## 2. Signals
+**Tags** (`tags.ts`): 47 positively framed tags in six groups (social, rhythm, heart, mind, drive, life), for example *Curious about everything*, *A great listener*, *Plans ahead*. Love-language kinds are separate (`words`, `surprise`, `acts`, `gifts`, `time`, `touch`, `adventure`, `family`, `goals`, `space`).
+
+**The signal map** (`signal_map` table, checked in as `supabase/questions/signal_map.json`, version `m1`): built **once, before launch**, by `scripts/build_signal_map.mjs`, which sends every card to the AI (Gemma first, Groq as backup): flag cards (both green and red), briefcase items, scenes with the item that matters, phone notes and replies, love jars, the eight second-date picks and the five plant stages. Each answer gets 1 to 3 tags, a weight from -1 to +1 and a one-line reason, validated with zod. Rebuilding is manual; `scripts/load_questions.mjs --apply` loads it. Sign-up only looks tags up.
+
+**Pooling** (`signals.ts`), per tag:
+- within one game, repeats give diminishing returns (each one counts 0.6 × the one before)
+- across games, noisy-OR: two games agreeing beat one
+- opposite answers partly cancel (by 0.7 of the weaker side)
+- each game has a weight: phone scores and battery 1, phone 0.9, scenes 0.8, briefcase 0.7, second date 0.6, flags and jars 0.5, plant 0.4
+- output per tag: strength 0 to 100, the games it came from, and a confidence (one game 0.6, two 0.85, three or more 1). **Weak tags are kept.**
+- flags and jars describe **what the person wants** in someone else (`wants`), not who they are
+- the battery and the phone game add *planner / go with the flow* and *homebody / social butterfly*; the phone game's raw E/I and J/P scores and whether the person overrode its guess are kept
+- love coins become their own profile (shares of 100)
+- the second-date pick gives a date energy and its tags
+- the plant is a loose *steady / loyal* hint only, never negative, at most 30
+
+**AI refinement:** in the **same** `buildPersonality` call that writes the vibe profile (prompt `p9`), the AI sees the pooled signals and may return up to 6 adjustments `{tag, change -20..+20, reason}` where the answers *together* say more than the code saw. They're validated, clamped and saved. Both the pooled and refined signals go in `personalities.signals` (never readable by a match partner), with `answers_hash` (which includes the map version) and `prompt_version`. They're recomputed only when the answers, the map version or the prompt version change.
+
+## 3. Rhythm (`rhythm.ts`)
+A simulated week of 28 slots (morning, afternoon, evening, night × 7 days), played **50 times**, seeded from the two ids, so the same pair always gets the same score.
+- tank = 40 + 0.6 × battery size; start at 80% full
+- going out costs 15 / 25 / 35 / 45 / 60 (drain 1 to 5); staying in refills tank ÷ (recharge hours ÷ 6) per slot
+- below 25% of the tank: needs a night in. Otherwise wants out with chance social desire × slot weight (evenings and weekends pull more)
+- planned people go out on the same slots each week, spontaneous people at random; regularity mixes the two
+- slot points: both out +1.2, one out and the other happy to cover +1, out and easy +0.75, both easy +0.5, clash -1, crash -2; scaled between the lowest and highest possible totals
+- both weeks (one run) and every slot's outcome are saved in the breakdown
+
+Check: a fast-draining extrovert scores higher with a mild introvert (0.81) than with a big-battery extrovert (0.76).
+
+## 4. Fit(A → B) (`fit.ts`)
+How well B suits A:
+
+| Part | Weight | What it measures |
+|---|---|---|
+| Shared character | 35% | cosine of the two tag vectors (strength × confidence) |
+| Values | 25% | A's green flags against what B shows, minus a soft red-flag penalty (0.5) |
+| Love | 20% | A's love-coin shares against what B tends to give |
+| Good opposites | 10% | listener + talker, calm + playful, planner + go with the flow, practical + dreamer, head + heart, host + small circle |
+| Energy | 10% | half the gap between date energies, half the stretched cosine of the two summary embeddings |
+
+## 5. Score and pick
+- `score(A, B) = 0.4 × rhythm + 0.6 × fit(A → B)`, worked out **both ways**; the **lower** one is kept.
+- Keep candidates ≥ `MATCH_MIN_SCORE`. **Shortlist the top 5**; scores within 0.02 go to whoever waited longer.
+- **AI pick** (`pick.ts`): the AI sees the shortlist as anonymous tickets A to E (top traits as warm labels, rhythm, the fit parts both ways, the score). No names, photos, ids, religion or political text. It returns `{pick, reasons, runner_up}`; a pick that isn't one of the tickets is rejected. **Gemma gets 25 s, then Groq 15 s; if both fail, the code's top pick wins** ("picked by code").
+
+## 6. The run (`run.ts`, split into short server steps)
+| Route | Does | Time |
+|---|---|---|
+| `POST /api/match/start` | mock payment (`signup_paid`), status → `waiting`, gate, score, shortlist into `match_runs` | ~1-2 s |
+| `POST /api/match/pick` | AI pick, then `create_match()` down the shortlist until one succeeds | ≤ 40 s |
+| `POST /api/match/reveal` | the AI writes the reveal, once per match | ≤ 40 s |
+| `GET /api/match` | status, the latest run, the match and its reveal; expires stale matches | no AI |
+| `POST /api/match/respond` | Accept, or "Not for me" with a reason button | no AI |
+| `GET /api/match/brain` | judges only: the breakdown; 404 for everyone else | no AI |
+
+- Each AI step gets whatever is left of the 90 seconds; with under 8 seconds left it skips the AI (code pick, template reveal).
+- A refresh mid-run picks the same run up again (runs under 110 s old are resumed, never restarted).
+- Demo profiles accept straight away so judges can walk the whole flow.
+- Passing: the passer goes `on_cooldown`; the other person goes back to `waiting`.
+- Vercel Hobby with Fluid compute allows up to 300 s per function, but the steps keep every request short anyway.
+
+## 7. The reveal (`reveal.ts`, `/match`)
+Written by the AI **once per match**, in one call, saved in `matches.reveal` (and `why_text`, `icebreakers`):
+- 3 to 5 horoscope-style cards (title, text, icon), "Why you two might click", and 3 icebreakers
+- positive only. Never coins, jars, scores, numbers, religion, politics, relationships or the exact plant answer; a word filter rejects any of these and the template is used instead
+- the template only repeats what the code found (shared traits, opposites, how the weeks fit)
+
+The page shows: the match's card (with the demo tag), **how your weeks fit** as two waves with the easy coffee times lit, the cards, why you two might click, **things to ask them about** (their topic notes from `lib/intro.ts`; the political topic is a fixed note and never reaches an AI), the icebreakers, and **Accept / Not for me**. The Guard celebrates. Reduced motion shows everything still.
+
+**The wait:** a departures board counting down from 1:30 with the Guard brewing, the person's own traits drifting in as warm labels, a tagline that changes every 30 seconds, and the four steps ticking off (*Reading your signals*, *Checking your rhythm*, *Asking the AI to choose*, *Writing your match card*). Past 90 seconds the board reads *Delayed* and the code's pick is used. If nobody fits: *Nobody fits just yet*, the waiting list, and *Look again*.
+
+## 8. The breakdown and the judges' brain view
+`match_breakdowns` (server-only, one row per match) holds: each person's cards that dropped tags, their tags, merges, AI adjustments and top traits; both weeks with per-slot outcomes and the rhythm score; the fit parts both ways; the final score; the shortlist with scores; the AI's pick, reasons and runner-up; who picked; and the timings. Never religion, the political tab, topic text or the plant stage.
+
+`/match/brain` is for judges only. `proxy.ts` answers everyone else with a 404 before the page loads, and the API checks again. It reads only the breakdown and plays it in 8 steps with Play / Back / Next: cards drop tags → tags merge into orbs (size = strength, weak orbs stay) → AI sparks with reasons → orbs settle into traits → traits link (shared, opposites, clashes) → the weeks play → the score fills (40/60, both directions, the lower kept) → the shortlist tickets and the AI's stamp.
 
 ## AI calls (server only, cached)
 
-| Call | Input | Output (JSON, validated with zod) | Stored in | Regenerate when |
+| Call | When | Output (JSON, validated with zod) | Stored in | Regenerate when |
 |---|---|---|---|---|
-| `buildPersonality` ✅ built | canonical answers JSON | `{title, order, summary, social_energy, social_type, talking_points:[3]}`, saved as `summary` and `traits` (with `personality_type`, `battery` and `love`, which the app works out itself, plus `intro`: the topics retold for their match by `lib/intro.ts`, which matching doesn't use). The trait schema comes with the algorithm | `personalities` | `answers_hash` or `PROMPT_VERSION` changes |
-| `explainMatch` | both summaries | `{why_text, icebreakers:[3]}` | `matches` | never (once per match) |
+| Signal map | once, before launch (`scripts/build_signal_map.mjs`) | tags, weights and reasons per answer | `signal_map`, `signal_map.json` | manually, with a new map version |
+| `buildPersonality` | answers completed | `{title, order, summary, social_energy, social_type, adjustments:[≤6], talking_points:[3]}` | `personalities` (`summary`, `traits`, `signals`) | `answers_hash` (incl. map version) or `PROMPT_VERSION` changes |
+| `retellTopics` (`lib/intro.ts`) | answers completed | notes for the match (film, hot take). The political topic is never sent | `traits.intro` | the topics or `INTRO_VERSION` change |
+| `aiPick` | a match run | `{pick, reasons, runner_up}` | `match_breakdowns` | never |
+| `writeReveal` | a match is made | `{cards, why, icebreakers}` | `matches.reveal` | never (once per match) |
 
-- **Always call `askJson` in `lib/llm.ts`.** The team made **Gemma the main model** (`GEMMA_MODEL`, e.g. `gemma-4-26b-a4b-it`, through the Google Gen AI SDK with `GEMINI_API_KEY`). Groq (`GROQ_MODEL`, `openai/gpt-oss-120b`) is the backup and takes over when Gemma is busy, over its limit, out of time or unavailable. `llm_model` records which one answered.
-- Each call can set its own time budget (`askJson(..., { gemmaMs, groqMs })`). The defaults are 45 seconds for Gemma and 24 for Groq. The match pick uses 25 and 15 (see below).
+- **Always call `askJson` in `lib/llm.ts`.** Gemma is the main model (`GEMMA_MODEL`, e.g. `gemma-4-26b-a4b-it`, with `GEMINI_API_KEY`). Groq (`GROQ_MODEL`, `openai/gpt-oss-120b`) is the backup. `lib/ai-chain.ts` enforces each model's time budget, even if it never answers.
+- Each call sets its own budget (`askJson(..., { gemmaMs, groqMs })`); the defaults are 45 and 24 seconds, the pick and reveal 25 and 15.
 - Our free Groq key allows **100 requests a day and 8,000 tokens a minute**.
-- Without `GROQ_API_KEY` the app uses only Gemma, and without `GEMINI_API_KEY` only Groq.
-- Gemma often wraps its answer in a one-item list. `lib/gemma.ts` unwraps it.
-- Ask for **JSON only**, validate with zod, and retry once on invalid output.
-- Gemma's free tier is often overloaded (503) or rate-limited (429) for a few seconds. It keeps retrying every 5 seconds within its budget, then hands over to Groq.
-- **Never invent insights.** If neither can answer, save a placeholder row (`llm_model = 'template'`, no embedding) and show "Your vibe profile is still brewing" with a **Try again** button. Matching must skip people without an embedding.
-- **The vibe prompt (`PROMPT_VERSION` p8) reads the choices as a set.** For example, headphones + laptop + power bank suggest someone who enjoys their own company. It describes the person without listing their picks, and the talking points are new questions a date could ask, never the onboarding questions again. It also gives a playful nickname (`title`) and the coffee that suits them (`order`), and is told to avoid lines that would suit anybody. It's still a placeholder until the algorithm session.
-- The free tier is rate-limited: **never call the AI on page load**, only on the events above.
+- **Never invent insights.** If neither model answers, the vibe profile is a placeholder (`llm_model = 'template'`, no signals), which matching skips.
+- **Never call the AI on page load**, only on the events above.

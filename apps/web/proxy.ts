@@ -29,6 +29,15 @@ export async function proxy(request: NextRequest) {
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
   }
+  // The judges' brain view doesn't exist for anyone else: a real 404, not a "not allowed".
+  if (pathname === "/match/brain" && data?.claims) {
+    const { data: me } = await supabase.from("profiles").select("is_judge").eq("id", data.claims.sub).maybeSingle();
+    if (!me?.is_judge) {
+      const missing = NextResponse.rewrite(new URL("/match/brain/not-found", request.url));
+      response.cookies.getAll().forEach((c) => missing.cookies.set(c));
+      return missing;
+    }
+  }
   return response;
 }
 

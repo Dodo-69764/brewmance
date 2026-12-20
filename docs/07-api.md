@@ -1,6 +1,6 @@
 # 07 · API
 
-Docs version: v0.14.0 · Last updated: 2026-12-20
+Docs version: v0.15.0 · Last updated: 2026-12-20
 
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
@@ -18,8 +18,12 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 | POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored. Also open to people who skipped it |
 | POST | `/api/verify/skip` | Goes on to the questions without a selfie or badges | Needs 2 photos |
 | POST | `/api/answers/complete` | Called when the questions are done: hashes the answers, builds the personality if changed (AI + embed). Mock payment and `runMatching(signup)` are added with matching | Idempotent. Every answer is checked against `question_bank` |
-| GET | `/api/match/current` | Current match + partner card (profile, photos, personality, why_text, icebreakers) or waiting/cooldown state | Also lazily expires matches older than 48 h |
-| POST | `/api/match/:id/respond` | `{response: 'accept' \| 'reject'}` | On reject: cooldown + re-match the other person |
+| GET | `/api/match` | My status, my latest match run, and my match with its card, reveal and the shared week | Never calls the AI. Also lazily expires matches older than 48 h |
+| POST | `/api/match/start` | Step 1 of a run: mock payment, join the pool, gate, score, shortlist (`06-matching.md`) | Resumes a run under 110 s old instead of starting another |
+| POST | `/api/match/pick` | Step 2: `{run_id}`. The AI picks from the shortlist, then `create_match()` | Gemma 25 s, Groq 15 s, then the code's pick |
+| POST | `/api/match/reveal` | Step 3: `{run_id}`. The AI writes the reveal once per match | Template if no model answers in time |
+| POST | `/api/match/respond` | `{accept: true}` or `{accept: false, reason_code, reason?}` | Passing: cooldown for me, the other person back to `waiting` |
+| GET | `/api/match/brain` | Judges only: the saved breakdown of their match | 404 for everyone else |
 | POST | `/api/match/:id/feedback` | `{stage, reason?, went_well?}` | `post_date` + not went_well → `bad_date` re-match |
 | POST | `/api/match/next` | "Find my next match" after the cooldown or from `dating` | `cooldown_over` trigger |
 | GET | `/api/cafes?city_id=` | Partner cafés + free slots in the user's city | |
@@ -64,7 +68,8 @@ Auth: the `X-Service-Key` header must equal `ML_SERVICE_KEY`. CORS: none needed 
 | `/blocked` | Under-18 estimate: "CNIC verification coming soon" |
 | `/onboarding/questions` | Renders `question_bank`: briefcase and scenes, topic tabs, second date, red or green flags, phone at 9pm, social battery |
 | `/onboarding/pay` | Mock PKR 300 |
-| `/match` | Match card / waiting pool / cooldown countdown |
+| `/match` | Find my match → the departures-board wait → the reveal, or the waiting list, or the cooldown |
+| `/match/brain` | Judges only: how their match was made, step by step (404 for everyone else) |
 | `/match/feedback` | "Why didn't you like them?" |
 | `/booking` | Café + slot picker, confirm, voucher. Planned: Leaflet map with café cards and coupons |
 | `/date/feedback` | "How did it go?" |

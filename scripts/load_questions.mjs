@@ -3,7 +3,7 @@
 // Without --apply it only checks the files.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,4 +87,18 @@ if (process.argv.includes("--apply")) {
     assert.ok(!error && data.length === 1, `${key}: ${error?.message ?? "not found, apply the migrations first"}`);
   }
   console.log("loaded into question_bank");
+
+  // The signal map (docs/06-matching.md), built by scripts/build_signal_map.mjs. Replaces its map version as a whole.
+  const mapFile = join(dir, "signal_map.json");
+  if (existsSync(mapFile)) {
+    const map = JSON.parse(readFileSync(mapFile, "utf8"));
+    const entries = map.entries.map((e) => ({ map_version: map.map_version, source: e.source, card_id: e.card_id, answer: e.answer ?? "", tag: e.tag, weight: e.weight, reason: e.reason }));
+    const del = await db.from("signal_map").delete().eq("map_version", map.map_version);
+    assert.ok(!del.error, `signal_map: ${del.error?.message}`);
+    for (let i = 0; i < entries.length; i += 500) {
+      const { error } = await db.from("signal_map").insert(entries.slice(i, i + 500));
+      assert.ok(!error, `signal_map: ${error?.message}`);
+    }
+    console.log(`loaded ${entries.length} signal map rows (${map.map_version})`);
+  } else console.log("no signal_map.json yet: run scripts/build_signal_map.mjs");
 }

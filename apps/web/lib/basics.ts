@@ -3,8 +3,9 @@ import { z } from "zod";
 export const MIN_PHOTOS = 2;
 export const MAX_PHOTOS = 6;
 
-/** Whole years between a YYYY-MM-DD birth date and today (UTC, like the database). */
-export function ageFromDob(dob: string, now = new Date()) {
+/** Whole years between a YYYY-MM-DD birth date and today in Pakistan (UTC+5, no daylight saving), like the database's age_years(). */
+export function ageFromDob(dob: string, at = new Date()) {
+  const now = new Date(at.getTime() + 5 * 3600_000);
   const [y, m, d] = dob.split("-").map(Number);
   const hadBirthday =
     now.getUTCMonth() + 1 > m || (now.getUTCMonth() + 1 === m && now.getUTCDate() >= d);

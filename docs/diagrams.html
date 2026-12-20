@@ -228,6 +228,9 @@
     PROFILES ||--o| PERSONALITIES : &quot;user_id&quot;
     PROFILES ||--o{ MATCHES : &quot;user_a / user_b&quot;
     MATCHES ||--o{ MATCH_FEEDBACK : &quot;match_id&quot;
+    MATCHES ||--o| MATCH_BREAKDOWNS : &quot;match_id&quot;
+    PROFILES ||--o{ MATCH_RUNS : &quot;user_id&quot;
+    MATCH_RUNS }o--o| MATCHES : &quot;match_id&quot;
     MATCHES ||--o| BOOKINGS : &quot;match_id (one active)&quot;
     CAFES ||--o{ CAFE_SLOTS : &quot;cafe_id&quot;
     CAFE_SLOTS ||--o{ BOOKINGS : &quot;slot_id&quot;
@@ -252,6 +255,46 @@
         bool is_demo
         bool is_judge
         bool signup_paid
+        timestamptz waiting_since &quot;0006&quot;
+    }
+    PERSONALITIES {
+        uuid user_id PK
+        text summary
+        jsonb traits
+        vector embedding
+        jsonb signals &quot;0006, server-only&quot;
+        text answers_hash
+        text prompt_version
+    }
+    MATCHES {
+        uuid id PK
+        uuid user_a FK
+        uuid user_b FK
+        real score
+        match_status_t status
+        text algo_version
+        jsonb reveal &quot;0006&quot;
+    }
+    MATCH_BREAKDOWNS {
+        uuid match_id PK &quot;0006, server-only&quot;
+        jsonb breakdown
+    }
+    MATCH_RUNS {
+        uuid id PK &quot;0006, server-only&quot;
+        uuid user_id FK
+        match_trigger_t trigger
+        text step
+        jsonb state
+        uuid match_id FK
+    }
+    SIGNAL_MAP {
+        text map_version PK &quot;0006, server-only&quot;
+        text source PK
+        text card_id PK
+        text answer PK
+        text tag PK
+        real weight
+        text reason
     }
     PROFILE_DETAILS {
         uuid user_id PK
@@ -335,18 +378,18 @@
         smallint city_id FK
         smallint discount_percent &quot;replaced by coupon_pkr&quot;
         bool is_placeholder
-        float lat &quot;planned in 0006&quot;
-        float lng &quot;planned in 0006&quot;
-        text image_url &quot;planned in 0006&quot;
-        jsonb opening_hours &quot;planned in 0006&quot;
-        int coupon_pkr &quot;planned in 0006&quot;
-        text coupon_terms &quot;planned in 0006&quot;
+        float lat &quot;planned in 0007&quot;
+        float lng &quot;planned in 0007&quot;
+        text image_url &quot;planned in 0007&quot;
+        jsonb opening_hours &quot;planned in 0007&quot;
+        int coupon_pkr &quot;planned in 0007&quot;
+        text coupon_terms &quot;planned in 0007&quot;
     }
     SAFETY_CHECKINS {
-        uuid booking_id PK &quot;planned in 0007&quot;
-        uuid user_id PK &quot;planned in 0007&quot;
-        text status &quot;planned in 0007&quot;
-        timestamptz created_at &quot;planned in 0007&quot;
+        uuid booking_id PK &quot;planned in 0008&quot;
+        uuid user_id PK &quot;planned in 0008&quot;
+        text status &quot;planned in 0008&quot;
+        timestamptz created_at &quot;planned in 0008&quot;
     }
     CAFE_SLOTS {
         uuid id PK
@@ -370,6 +413,18 @@
         int amount_pkr
         text status
     }
+</pre></section>
+<section class="card"><div class="eyebrow">06 · Matching</div><h2>The pipeline</h2><pre class="mermaid" id="d11">flowchart LR
+  G[&quot;Gate (SQL)&lt;br/&gt;gate_candidates()&quot;] --&gt; S[&quot;Signals&lt;br/&gt;saved at sign-up&quot;]
+  S --&gt; R[&quot;Rhythm&lt;br/&gt;50 simulated weeks&quot;]
+  S --&gt; F[&quot;Fit&lt;br/&gt;both directions&quot;]
+  R --&gt; SC[&quot;Score&lt;br/&gt;0.4 rhythm + 0.6 fit&lt;br/&gt;lower side kept&quot;]
+  F --&gt; SC
+  SC --&gt; SL[&quot;Shortlist&lt;br/&gt;top 5 ≥ MATCH_MIN_SCORE&quot;]
+  SL --&gt; P[&quot;AI pick&lt;br/&gt;Gemma 25 s → Groq 15 s → code&quot;]
+  P --&gt; M[&quot;create_match()&lt;br/&gt;gate re-checked&quot;]
+  M --&gt; W[&quot;AI reveal&lt;br/&gt;once per match&quot;]
+  W --&gt; V[&quot;/match reveal&quot;]
 </pre></section>
 </main>
 <footer>Generated from the Mermaid blocks in docs/*.md</footer>

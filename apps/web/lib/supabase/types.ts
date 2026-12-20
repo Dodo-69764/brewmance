@@ -44,15 +44,15 @@ export type Database = {
         Relationships: [];
       };
       matches: {
-        Row: { id: string; user_a: string; user_b: string; score: number; why_text: string | null; icebreakers: Json | null; status: Enums["match_status_t"]; a_response: Enums["match_response_t"] | null; b_response: Enums["match_response_t"] | null; trigger: Enums["match_trigger_t"]; algo_version: string; created_at: string; responded_at: string | null; closed_at: string | null; };
-        Insert: { id?: string; user_a: string; user_b: string; score: number; why_text?: string | null; icebreakers?: Json | null; status?: Enums["match_status_t"]; a_response?: Enums["match_response_t"] | null; b_response?: Enums["match_response_t"] | null; trigger: Enums["match_trigger_t"]; algo_version?: string; created_at?: string; responded_at?: string | null; closed_at?: string | null; };
-        Update: { id?: string; user_a?: string; user_b?: string; score?: number; why_text?: string | null; icebreakers?: Json | null; status?: Enums["match_status_t"]; a_response?: Enums["match_response_t"] | null; b_response?: Enums["match_response_t"] | null; trigger?: Enums["match_trigger_t"]; algo_version?: string; created_at?: string; responded_at?: string | null; closed_at?: string | null; };
+        Row: { id: string; user_a: string; user_b: string; score: number; why_text: string | null; icebreakers: Json | null; status: Enums["match_status_t"]; a_response: Enums["match_response_t"] | null; b_response: Enums["match_response_t"] | null; trigger: Enums["match_trigger_t"]; algo_version: string; created_at: string; responded_at: string | null; closed_at: string | null; reveal: Json | null; };
+        Insert: { id?: string; user_a: string; user_b: string; score: number; why_text?: string | null; icebreakers?: Json | null; status?: Enums["match_status_t"]; a_response?: Enums["match_response_t"] | null; b_response?: Enums["match_response_t"] | null; trigger: Enums["match_trigger_t"]; algo_version?: string; created_at?: string; responded_at?: string | null; closed_at?: string | null; reveal?: Json | null; };
+        Update: { id?: string; user_a?: string; user_b?: string; score?: number; why_text?: string | null; icebreakers?: Json | null; status?: Enums["match_status_t"]; a_response?: Enums["match_response_t"] | null; b_response?: Enums["match_response_t"] | null; trigger?: Enums["match_trigger_t"]; algo_version?: string; created_at?: string; responded_at?: string | null; closed_at?: string | null; reveal?: Json | null; };
         Relationships: [];
       };
       match_feedback: {
-        Row: { id: string; match_id: string; user_id: string; stage: string; went_well: boolean | null; reason: string | null; created_at: string; };
-        Insert: { id?: string; match_id: string; user_id: string; stage: string; went_well?: boolean | null; reason?: string | null; created_at?: string; };
-        Update: { id?: string; match_id?: string; user_id?: string; stage?: string; went_well?: boolean | null; reason?: string | null; created_at?: string; };
+        Row: { id: string; match_id: string; user_id: string; stage: string; went_well: boolean | null; reason: string | null; created_at: string; reason_code: string | null; };
+        Insert: { id?: string; match_id: string; user_id: string; stage: string; went_well?: boolean | null; reason?: string | null; created_at?: string; reason_code?: string | null; };
+        Update: { id?: string; match_id?: string; user_id?: string; stage?: string; went_well?: boolean | null; reason?: string | null; created_at?: string; reason_code?: string | null; };
         Relationships: [];
       };
       payments: {
@@ -68,15 +68,15 @@ export type Database = {
         Relationships: [];
       };
       profiles: {
-        Row: { id: string; display_name: string; claimed_dob: string; gender: Enums["gender_t"]; seeking: Enums["gender_t"]; pref_age_min: number; pref_age_max: number; city_id: number; city_verified: boolean; bio: string | null; badge_photo_verified: boolean; badge_age_verified: boolean; status: Enums["user_status_t"]; cooldown_until: string | null; is_demo: boolean; is_judge: boolean; signup_paid: boolean; created_at: string; updated_at: string; };
-        Insert: { id: string; display_name: string; claimed_dob: string; gender: Enums["gender_t"]; seeking: Enums["gender_t"]; pref_age_min?: number; pref_age_max?: number; city_id: number; city_verified?: boolean; bio?: string | null; badge_photo_verified?: boolean; badge_age_verified?: boolean; status?: Enums["user_status_t"]; cooldown_until?: string | null; is_demo?: boolean; is_judge?: boolean; signup_paid?: boolean; created_at?: string; updated_at?: string; };
-        Update: { id?: string; display_name?: string; claimed_dob?: string; gender?: Enums["gender_t"]; seeking?: Enums["gender_t"]; pref_age_min?: number; pref_age_max?: number; city_id?: number; city_verified?: boolean; bio?: string | null; badge_photo_verified?: boolean; badge_age_verified?: boolean; status?: Enums["user_status_t"]; cooldown_until?: string | null; is_demo?: boolean; is_judge?: boolean; signup_paid?: boolean; created_at?: string; updated_at?: string; };
+        Row: { id: string; display_name: string; claimed_dob: string; gender: Enums["gender_t"]; seeking: Enums["gender_t"]; pref_age_min: number; pref_age_max: number; city_id: number; city_verified: boolean; bio: string | null; badge_photo_verified: boolean; badge_age_verified: boolean; status: Enums["user_status_t"]; cooldown_until: string | null; is_demo: boolean; is_judge: boolean; signup_paid: boolean; created_at: string; updated_at: string; waiting_since: string | null; };
+        Insert: { id: string; display_name: string; claimed_dob: string; gender: Enums["gender_t"]; seeking: Enums["gender_t"]; pref_age_min?: number; pref_age_max?: number; city_id: number; city_verified?: boolean; bio?: string | null; badge_photo_verified?: boolean; badge_age_verified?: boolean; status?: Enums["user_status_t"]; cooldown_until?: string | null; is_demo?: boolean; is_judge?: boolean; signup_paid?: boolean; created_at?: string; updated_at?: string; waiting_since?: string | null; };
+        Update: { id?: string; display_name?: string; claimed_dob?: string; gender?: Enums["gender_t"]; seeking?: Enums["gender_t"]; pref_age_min?: number; pref_age_max?: number; city_id?: number; city_verified?: boolean; bio?: string | null; badge_photo_verified?: boolean; badge_age_verified?: boolean; status?: Enums["user_status_t"]; cooldown_until?: string | null; is_demo?: boolean; is_judge?: boolean; signup_paid?: boolean; created_at?: string; updated_at?: string; waiting_since?: string | null; };
         Relationships: [];
       };
       personalities: {
-        Row: { user_id: string; summary: string; traits: Json; embedding: string | null; answers_hash: string; prompt_version: string; llm_model: string; embed_model: string; created_at: string; updated_at: string; };
-        Insert: { user_id: string; summary: string; traits: Json; embedding?: string | null; answers_hash: string; prompt_version: string; llm_model: string; embed_model: string; created_at?: string; updated_at?: string; };
-        Update: { user_id?: string; summary?: string; traits?: Json; embedding?: string | null; answers_hash?: string; prompt_version?: string; llm_model?: string; embed_model?: string; created_at?: string; updated_at?: string; };
+        Row: { user_id: string; summary: string; traits: Json; embedding: string | null; answers_hash: string; prompt_version: string; llm_model: string; embed_model: string; created_at: string; updated_at: string; signals: Json | null; };
+        Insert: { user_id: string; summary: string; traits: Json; embedding?: string | null; answers_hash: string; prompt_version: string; llm_model: string; embed_model: string; created_at?: string; updated_at?: string; signals?: Json | null; };
+        Update: { user_id?: string; summary?: string; traits?: Json; embedding?: string | null; answers_hash?: string; prompt_version?: string; llm_model?: string; embed_model?: string; created_at?: string; updated_at?: string; signals?: Json | null; };
         Relationships: [];
       };
       bookings: {
@@ -97,6 +97,24 @@ export type Database = {
         Update: { user_id?: string; question_id?: string; value?: Json; answered_at?: string; };
         Relationships: [];
       };
+      signal_map: {
+        Row: { map_version: string; source: string; card_id: string; answer: string; tag: string; weight: number; reason: string; };
+        Insert: { map_version: string; source: string; card_id: string; answer?: string; tag: string; weight: number; reason: string; };
+        Update: { map_version?: string; source?: string; card_id?: string; answer?: string; tag?: string; weight?: number; reason?: string; };
+        Relationships: [];
+      };
+      match_breakdowns: {
+        Row: { match_id: string; breakdown: Json; created_at: string; };
+        Insert: { match_id: string; breakdown: Json; created_at?: string; };
+        Update: { match_id?: string; breakdown?: Json; created_at?: string; };
+        Relationships: [];
+      };
+      match_runs: {
+        Row: { id: string; user_id: string; trigger: Enums["match_trigger_t"]; step: string; state: Json; match_id: string | null; started_at: string; finished_at: string | null; };
+        Insert: { id?: string; user_id: string; trigger: Enums["match_trigger_t"]; step?: string; state?: Json; match_id?: string | null; started_at?: string; finished_at?: string | null; };
+        Update: { id?: string; user_id?: string; trigger?: Enums["match_trigger_t"]; step?: string; state?: Json; match_id?: string | null; started_at?: string; finished_at?: string | null; };
+        Relationships: [];
+      };
       photos: {
         Row: { id: string; user_id: string; position: number; path_display: string; path_thumb: string; face_found: boolean | null; faces_count: number | null; face_embedding: string | null; face_model: string | null; signed_url: string | null; signed_url_expires_at: string | null; created_at: string; };
         Insert: { id?: string; user_id: string; position: number; path_display: string; path_thumb: string; face_found?: boolean | null; faces_count?: number | null; face_embedding?: string | null; face_model?: string | null; signed_url?: string | null; signed_url_expires_at?: string | null; created_at?: string; };
@@ -106,6 +124,8 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      gate_candidates: { Args: { p_user: string }; Returns: { candidate_id: string }[] };
+      create_match: { Args: { p_user: string; p_other: string; p_score: number; p_trigger: Enums["match_trigger_t"]; p_algo: string; p_breakdown: Json }; Returns: string };
       find_candidates: { Args: { p_user: string; p_limit?: number }; Returns: { candidate_id: string; score: number }[] };
       ensure_cafe_slots: { Args: { p_days?: number }; Returns: undefined };
       redeem_judge_pass: { Args: { p_code: string }; Returns: boolean };

@@ -1,6 +1,6 @@
 # 13 · Design: The Line
 
-Docs version: v0.14.0 · Last updated: 2026-12-20
+Docs version: v0.15.0 · Last updated: 2026-12-20
 
 ## The idea
 Two people are two train lines, and Brewmance finds the station where they meet: a café. It brings together coffee, love, intelligence and the competition's train theme.
@@ -55,15 +55,21 @@ A coffee cup with a train conductor's cap, and cupid's wings for Team Cupid. Dra
 | `hot` | Everyday: landing page, sign-up, profile, logo |
 | `conductor` | Red flag or green flag: a flag in each hand |
 | `hot` + `cold` | Nobody has touched the page for **15 seconds**. The coffee goes cold, and any movement warms it up |
-| `brewing` | Loading, checking the selfie, and the AI reading the answers |
+| `brewing` | Loading, checking the selfie, the AI reading the answers, and the match run's departures board |
 | `typing` | Landing page ticket: answering the questions |
 | `drinking` | Landing page ticket: meeting for coffee. Also the vibe profile |
-| `match` | The trains meet on the landing page. Also for a real match, once matching is built |
+| `match` | The trains meet on the landing page, and the match reveal |
 | `sorry` | Errors, or a selfie that didn't match |
-| `looking` | Empty and coming-soon screens, and page not found |
+| `looking` | Empty and coming-soon screens, the waiting list, and page not found |
 
 - He's decorative and hidden from screen readers, so the text must always say what's happening.
 - He stays still for people who turn off animations on their device.
+
+## Matching screens
+- **The wait** (`components/match/departing.tsx`): a ticket with the Guard brewing on a peach stub, the person's own traits drifting in as white labels, and a dark departures board counting down from 1:30 in warm yellow (`#ffd27a`). Steps tick off in green.
+- **The reveal** (`components/match/reveal-view.tsx`): the match's ticket card, two waves for your weeks (`components/match/waves.tsx`: you in signal red, them in green, easy coffee times as brew-coloured dots on peach bands), a dark "Why you two might click" card, fortune cards in peach, blush, mint and milk, and Accept / Not for me with reason buttons.
+- **The brain view** (`components/match/brain.tsx`): the whole screen goes espresso, like a signal box at night. Orbs in signal red (the judge) and green (their match), with the warm yellow for highlights and the AI's sparks.
+- All of it holds still for people who turn off animations.
 
 ## Brand files
 `docs/brand/`: `app-icon-1024.png`, `logo-light.png`, `logo-green.png`, `logo-dark.png` and `guard-poses.png`. The app uses `app/icon.svg` and `app/apple-icon.png`.
