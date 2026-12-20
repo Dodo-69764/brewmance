@@ -82,7 +82,7 @@ brewmance/
 3. **Google AI Studio** (main AI): create an API key and check which Gemma 4 models and rate limits your key has. **Groq** (backup): create a free API key at console.groq.com.
 4. **Hugging Face:** create an account. Accept the **EmbeddingGemma** licence on its model page. Create a read token, a write token and a new **Gradio Space** called `brewmance-ml` on free ZeroGPU.
 5. **Google sign-in:** in Google Cloud, set up Google Auth Platform (External), create a **Web application** client with the redirect URI `https://<project>.supabase.co/auth/v1/callback`, and paste its ID and secret into Supabase. All settings are in `docs/12-auth.md`.
-6. **Vercel:** sign in with GitHub. Import the repo later, once `apps/web` exists.
+6. **Vercel:** sign in with GitHub, import the repo with root directory `apps/web`, name the project `brewmanceapp`, set the production branch to `production`, and add every variable from `.env.example` (server-only ones stay server-only). The region and the daily keep-awake job come from `apps/web/vercel.json`. Details: `docs/02-architecture.md`, "Hosting".
 7. Copy `.env.example` to `.env.local` (web) and fill in the values. **Never commit real keys.**
 
 Then open Claude Code in this folder and paste the prompt from `PROMPT_FOR_CLAUDE_CODE.md`.

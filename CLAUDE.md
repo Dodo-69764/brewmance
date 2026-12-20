@@ -5,7 +5,7 @@ You're helping Team Cupid 2.0 build **Brewmance** ("AI matchmaking that sets up 
 ## Non-negotiable rules
 1. **Free tiers only.** Vercel Hobby, Supabase free, Hugging Face Spaces free CPU, Groq free key, Gemini API free key (Gemma 4), BigDataCloud client reverse geocode. Never add a paid service or anything that needs a card.
 2. **No ML models in the Next.js app.** Face, age/gender and text-embedding models run only in `services/ml` (Hugging Face Gradio Space).
-3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY` and `ML_SERVICE_KEY` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
+3. **Secrets:** never commit keys. `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `ML_SERVICE_KEY` and `CRON_SECRET` are server-only (never `NEXT_PUBLIC_`). Keep `.env*` in `.gitignore`, except `.env.example`.
 4. **Trust writes are server-only.** Badges, status, verifications, personalities, matches, bookings and payments are written by route handlers using the service-role client. The browser never sets them.
 5. **Nothing is computed twice.** Store face embeddings, verification scores, AI output (with `answers_hash` + `prompt_version`) and match explanations the first time. Check before calling the ML service or Gemma.
 6. **Never call the AI (Gemma, Groq or Gemini Flash) on page load.** Only on events (answers completed, a match run, match created).
@@ -32,6 +32,7 @@ apps/web/app/            routes (see docs/07-api.md for the screen list)
 apps/web/app/api/        route handlers
 apps/web/lib/supabase/   client.ts (browser) · server.ts (SSR) · admin.ts (service role, server-only) · types.ts
 apps/web/proxy.ts        session refresh + protected pages (Next.js 16's middleware)
+apps/web/vercel.json     hosting: region syd1 (next to Supabase) and the daily keep-awake cron
 apps/web/lib/auth/       next-step.ts (the only place that routes people) · sign-in messages
 apps/web/lib/ml.ts       typed client for the ML service
 apps/web/lib/llm.ts      the only way to call an AI model: Gemma (small, large, twice), then Groq, then Gemini Flash

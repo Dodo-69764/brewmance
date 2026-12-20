@@ -1,8 +1,17 @@
 # Docs changelog
 
-Docs version: v0.16.1 · Last updated: 2026-12-20
+Docs version: v0.17.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.17.0] - 2026-12-20
+
+### Added
+- Hosting decided: Vercel Hobby at `brewmanceapp.vercel.app`, from the `production` branch, region `syd1` next to Supabase, with the alternatives and why they were turned down (`02-architecture.md`, "Hosting"; README).
+- A daily keep-awake cron for the ML Space and Supabase, `GET /api/cron/keep-awake`, and the `CRON_SECRET` env var (`07-api.md`, `.env.example`, CLAUDE.md).
+
+### Changed
+- Supabase's Site URL and Redirect URLs now list the live address and preview links (`12-auth.md`).
 
 ## [0.16.1] - 2026-12-20
 

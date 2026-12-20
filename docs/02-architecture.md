@@ -1,6 +1,6 @@
 # 02 · Architecture
 
-Docs version: v0.16.1 · Last updated: 2026-12-20
+Docs version: v0.17.0 · Last updated: 2026-12-20
 
 ## System diagram
 
@@ -13,8 +13,9 @@ flowchart LR
         RESIZE["Canvas resize<br/>1080px WebP + thumb"]
     end
 
-    subgraph Vercel["Vercel (Hobby)"]
+    subgraph Vercel["Vercel (Hobby) · brewmanceapp.vercel.app · syd1"]
         API["Next.js route handlers<br/>(server only)"]
+        CRON["Daily cron<br/>/api/cron/keep-awake"]
     end
 
     subgraph Supabase["Supabase (free)"]
@@ -46,6 +47,8 @@ flowchart LR
     API --> GEMMA
     API -. if Gemma fails .-> GROQ
     API -. if Groq fails .-> FLASH
+    CRON -. "once a day" .-> ML
+    CRON -. "once a day" .-> DB
 ```
 
 ## Sign-in
@@ -67,6 +70,15 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 - A Space **sleeps after inactivity**, so the first call after a long idle is slow. **Open the Space before any demo** to wake it.
 - The Next.js server never runs models, so Vercel's free functions are enough.
 
+## Hosting (decided 2026-12-20)
+
+- **Website and API: Vercel Hobby**, live at **https://brewmanceapp.vercel.app**, deployed from the `production` branch (every other branch gets a preview link). Project root: `apps/web`.
+- **Why Vercel:** sign-up's vibe-profile step can wait up to 200 s for the AI, and Hobby allows up to 300 s per request; it never sleeps; it supports the newer Next.js 16 features we use. The pages are light (about 350 KB each, measured), and the animations run in the browser, so traffic isn't the limit.
+- **Compared and turned down** (free, no card): Netlify (requests capped at about 10 s), Appwrite Sites (30 s), Cloudflare Workers (tiny CPU allowance, needs an adapter), Render and Koyeb (sleep when idle), Deno Deploy, Wasmer and Leapcell (limits unclear). Railway, Fly.io, Firebase, AWS and Google Cloud need a card.
+- **Region `syd1`** (`apps/web/vercel.json`): the Supabase project is in AWS ap-southeast-2 (Sydney), and every request makes several database calls, so the server sits next to the database.
+- **Keep-awake cron** (`/api/cron/keep-awake`, daily at 03:00 UTC, the most Hobby allows): wakes the ML Space, which sleeps after 48 hours idle, and makes one small Supabase query, because free projects pause after 7 days idle. Vercel signs the call with `CRON_SECRET`; anyone else gets a 401.
+- `brewmance.vercel.app` belongs to an unrelated site, so we use `brewmanceapp`.
+
 > **Changed 2026-12-19:** Hugging Face made Docker Spaces paid, and free accounts can only create Gradio Spaces on ZeroGPU. `services/ml/space.py` starts a tiny Gradio page and serves our FastAPI routes from the same server. The endpoints in `05-verification.md` are unchanged.
 
 ## Secrets
@@ -77,6 +89,7 @@ Supabase Auth handles Google, email + password and anonymous judge sessions. Ses
 | `SUPABASE_SERVICE_ROLE_KEY` | Vercel (server only) | Server only |
 | `GROQ_API_KEY`, `GROQ_MODEL`, `GEMINI_API_KEY`, `GEMMA_MODEL`, `GEMMA_LARGE_MODEL`, `GEMINI_FLASH_MODEL` | Vercel (server only) | Server only |
 | `ML_SERVICE_URL`, `ML_SERVICE_KEY` | Vercel (server only) | Server only |
+| `CRON_SECRET` | Vercel (server only) + `.env.local` | Vercel Cron → `/api/cron/keep-awake` |
 | `ML_SERVICE_KEY`, `HF_TOKEN` | HF Space secrets | ML service |
 | `NEXT_PUBLIC_GOOGLE_AUTH` | Vercel + `.env.local` | Browser. Shows the Google button |
 | Google OAuth client secret | Supabase dashboard **only** | Supabase Auth |

@@ -1,6 +1,6 @@
 # 12 · Sign-in
 
-Docs version: v0.16.1 · Last updated: 2026-12-20
+Docs version: v0.17.0 · Last updated: 2026-12-20
 
 ## Ways to sign in
 | Method | How it works | Notes |
@@ -57,8 +57,8 @@ Docs version: v0.16.1 · Last updated: 2026-12-20
 | Supabase → Sign In / Providers → Email | Confirm email | Off |
 | Supabase → Sign In / Providers | Anonymous sign-ins | On |
 | Supabase → Sign In / Providers → Google | Client ID and secret | From Google Cloud. **The secret goes only here**, never in the repo or `.env` |
-| Supabase → URL Configuration | Site URL | `http://localhost:3000` until we deploy, then the Vercel URL |
-| Supabase → URL Configuration | Redirect URLs | `http://localhost:3000/**`, plus `<Vercel URL>/**` after deploying |
+| Supabase → URL Configuration | Site URL | `https://brewmanceapp.vercel.app` (it was `http://localhost:3000` before deploying) |
+| Supabase → URL Configuration | Redirect URLs | `http://localhost:3000/**`, `https://brewmanceapp.vercel.app/**`, and `https://brewmanceapp-*.vercel.app/**` for preview links |
 | Supabase → Rate Limits | Anonymous users | 200 an hour per IP. Our server makes this call, so all judges can share one IP |
 | Google Cloud → Google Auth Platform → Clients | Redirect URI | `https://<project>.supabase.co/auth/v1/callback` |
 | Google Cloud → Audience | Publishing status | **Testing** for now, so only listed test users can sign in. Publish before the demo |

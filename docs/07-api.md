@@ -1,6 +1,6 @@
 # 07 · API
 
-Docs version: v0.16.1 · Last updated: 2026-12-20
+Docs version: v0.17.0 · Last updated: 2026-12-20
 
 ## Next.js route handlers (`apps/web/app/api/...`)
 Every handler checks the Supabase session on the server. Writes that grant trust use the **service-role** client in `lib/supabase/admin.ts` (server-only).
@@ -30,6 +30,7 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 | POST | `/api/bookings` | `{match_id, slot_id}` → proposed | Demo partners auto-confirm |
 | POST | `/api/bookings/:id/confirm` | Confirms, generates `voucher_code`, match → `booked`, slot `booked_count++` | |
 | POST | `/api/pay/mock` | `{kind: 'signup' \| 'match'}` → payments row (`mock_paid`) | No real money |
+| GET | `/api/cron/keep-awake` | Daily Vercel Cron: wakes the ML Space and touches Supabase | Needs `Authorization: Bearer $CRON_SECRET`, else 401 |
 
 ## ML service (`services/ml`, Hugging Face Space)
 See `05-verification.md` for the request and response bodies.

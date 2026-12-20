@@ -38,8 +38,9 @@
         RESIZE[&quot;Canvas resize&lt;br/&gt;1080px WebP + thumb&quot;]
     end
 
-    subgraph Vercel[&quot;Vercel (Hobby)&quot;]
+    subgraph Vercel[&quot;Vercel (Hobby) · brewmanceapp.vercel.app · syd1&quot;]
         API[&quot;Next.js route handlers&lt;br/&gt;(server only)&quot;]
+        CRON[&quot;Daily cron&lt;br/&gt;/api/cron/keep-awake&quot;]
     end
 
     subgraph Supabase[&quot;Supabase (free)&quot;]
@@ -71,6 +72,8 @@
     API --&gt; GEMMA
     API -. if Gemma fails .-&gt; GROQ
     API -. if Groq fails .-&gt; FLASH
+    CRON -. &quot;once a day&quot; .-&gt; ML
+    CRON -. &quot;once a day&quot; .-&gt; DB
 </pre></section>
 <section class="card"><div class="eyebrow">03 · User flows</div><h2>1. Full journey (overview)</h2><pre class="mermaid" id="d2">flowchart TD
     A([Open Brewmance]) --&gt; B{Judge pass code?}
