@@ -1,6 +1,6 @@
 # 12 · Sign-in
 
-Docs version: v0.15.0 · Last updated: 2026-12-20
+Docs version: v0.16.0 · Last updated: 2026-12-20
 
 ## Ways to sign in
 | Method | How it works | Notes |

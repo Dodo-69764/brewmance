@@ -1,8 +1,23 @@
 # Docs changelog
 
-Docs version: v0.15.0 · Last updated: 2026-12-20
+Docs version: v0.16.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.16.0] - 2026-12-20
+
+### Added
+- The AI chain the team chose: Gemma small, then large, then both again, then Groq, then Gemini Flash on the same Google key (`02-architecture.md`, `06-matching.md`, README, CLAUDE.md). New env vars `GEMMA_LARGE_MODEL` and `GEMINI_FLASH_MODEL` (`.env.example`).
+- Failure screens: *Your vibe didn't finish brewing* at the end of sign-up and *The match train hit a signal* during a match run, each with Try again and a way back (`06-matching.md`, "The wait").
+- The match wait is now an event: the Guard changes at each step, traits arrive as luggage tags, a train rides the route, the line changes every ~22 seconds, and a celebration plays when the match lands.
+- The signal map `m1` (4,294 rows) is checked in and loaded, and the demo profiles were rebuilt with signals. `MATCH_MIN_SCORE` calibration numbers (`06-matching.md`).
+
+### Changed
+- The Photo verified badge isn't needed to match while testing: `require_photo_badge()` in migration `0006` and `REQUIRE_PHOTO_BADGE` in the app, off for now (`06-matching.md`).
+- Gemma retries quickly with growing waits (about 1, 2, 4 s) instead of one long pause, because its busy errors usually clear within seconds.
+- The vibe profile's route allows 200 seconds, enough for the whole chain. The stored model names the Gemma model that actually answered.
+- With only one candidate, the AI pick is skipped.
+- If the database is missing `personalities.signals`, the vibe profile still saves, and the server logs which migration to apply.
 
 ## [0.15.0] - 2026-12-20
 

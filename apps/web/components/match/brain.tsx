@@ -174,7 +174,8 @@ function Score({ b }: { b: Breakdown }) {
 }
 
 function Shortlist({ b }: { b: Breakdown }) {
-  const by = b.pick.by === "code" ? "Picked by code" : b.pick.by.toLowerCase().includes("gemma") ? "Picked by Gemma" : "Picked by Groq";
+  const model = b.pick.by.toLowerCase();
+  const by = b.pick.by === "code" ? "Picked by code" : model.includes("gemma") ? "Picked by Gemma" : model.includes("gemini") ? "Picked by Gemini Flash" : "Picked by Groq";
   return (
     <div className="space-y-4">
       <ul className="grid gap-2">

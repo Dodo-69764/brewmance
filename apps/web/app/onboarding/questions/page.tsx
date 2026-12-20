@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DidYouKnow } from "@/components/did-you-know";
 import { Guard } from "@/components/guard";
 import { QuestionInput, SceneInput } from "@/components/question-input";
@@ -45,6 +45,23 @@ function isAnswered({ q, scene }: Slide, value?: Json) {
   return packedItems(value).length >= min && packedItems(value).length <= max;
 }
 
+const BREWING_LINES = [
+  "Good coffee takes a moment. This usually takes a few seconds, sometimes up to a minute.",
+  "Reading your answers together, not one by one…",
+  "Still here, still brewing. The AI is choosing its words carefully.",
+  "Nearly there. Your vibe profile is getting its finishing touches.",
+];
+
+/** A line that changes every 25 seconds, so a long wait never looks stuck. */
+function BrewingLine() {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setN((x) => Math.min(x + 1, BREWING_LINES.length - 1)), 25_000);
+    return () => clearInterval(t);
+  }, []);
+  return <p key={n} aria-live="polite" className="tagline-in mt-2 text-lg text-mocha">{BREWING_LINES[n]}</p>;
+}
+
 export default function QuestionsPage() {
   const { me, error, refetch } = useStep("/onboarding/questions");
   const query = useQuery({ queryKey: ["questions", me?.profile?.id], queryFn: loadQuestions, enabled: !!me, staleTime: Infinity, meta: { private: true } });
@@ -54,6 +71,9 @@ export default function QuestionsPage() {
   const [edits, setEdits] = useState<Record<string, Json>>({});
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  // The answers are saved, but the vibe profile didn't finish: its own screen, never a jump back to a question.
+  const [stalled, setStalled] = useState<string | null>(null);
+  const [finishing, setFinishing] = useState(false);
 
   if (!me?.profile || !query.data) {
     return <Loading error={error ?? query.error} retry={() => (error ? refetch() : query.refetch())} />;
@@ -85,10 +105,9 @@ export default function QuestionsPage() {
       if (error) throw new Error("We couldn't save that answer. Please try again.");
       if (last) {
         await query.refetch();
-        await api("/api/answers/complete", { method: "POST" });
-        // "me" too: sign-up is now finished, so the earlier steps are locked.
-        await Promise.all(["personality", "me"].map((key) => client.invalidateQueries({ queryKey: [key], refetchType: "all" })));
-        router.push("/me");
+        setBusy(false);
+        await finish();
+        return;
       } else setIndex(index + 1);
     } catch (e) {
       setProblem(message(e));
@@ -97,12 +116,41 @@ export default function QuestionsPage() {
     }
   }
 
-  if (busy && last) {
+  async function finish() {
+    setFinishing(true);
+    setStalled(null);
+    try {
+      await api("/api/answers/complete", { method: "POST" });
+      // "me" too: sign-up is now finished, so the earlier steps are locked.
+      await Promise.all(["personality", "me"].map((key) => client.invalidateQueries({ queryKey: [key], refetchType: "all" })));
+      router.push("/me");
+    } catch (e) {
+      setStalled(message(e));
+      setFinishing(false);
+    }
+  }
+
+  if (stalled) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-2xl flex-col items-center justify-center gap-2 px-5 text-center">
+        <Guard pose="sorry" className="w-72 lg:w-96" />
+        <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-espresso lg:text-5xl">Your vibe didn&apos;t finish brewing</h1>
+        <p className="text-lg text-mocha">Your answers are all saved. Our AI kitchen got busy for a moment, so let&apos;s try that again.</p>
+        <p className="text-sm text-mocha/80">{stalled}</p>
+        <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <Button onClick={finish}>Try again</Button>
+          <Button variant="outline" onClick={() => setStalled(null)}>Back to my answers</Button>
+        </div>
+      </main>
+    );
+  }
+
+  if (finishing) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-2xl flex-col items-center justify-center px-5 text-center" role="status">
         <Guard pose="brewing" className="w-80 lg:w-[28rem]" />
         <h1 className="mt-4 text-4xl font-extrabold lg:text-6xl tracking-tight text-espresso">Reading your vibe…</h1>
-        <p className="mt-2 text-lg text-mocha">Good coffee takes a moment. It usually takes a few seconds, but can take up to a minute.</p>
+        <BrewingLine />
         <DidYouKnow screen="Reading your vibe" className="mt-8" />
       </main>
     );

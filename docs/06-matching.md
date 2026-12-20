@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.15.0 · Last updated: 2026-12-20
+Docs version: v0.16.0 · Last updated: 2026-12-20
 
 Matching algorithm **v1** (`algo_version = "v1"`, signal map `m1`). The design is the team's (Daniyal owns the algorithm). The numbers below are our first settings: they all live in `apps/web/lib/matching/weights.ts`, so they can be tuned without touching the logic.
 
@@ -17,7 +17,7 @@ Matching algorithm **v1** (`algo_version = "v1"`, signal map `m1`). The design i
 | `expired` | Both people, if nobody answered a proposed match within 48 h (checked lazily when either opens `/match`) |
 
 3. **Waiting pool:** if nobody fits well enough, the person stays `waiting` (on the waiting list). `profiles.waiting_since` records since when, and breaks near-ties in the shortlist.
-4. **Minimum score** (`MATCH_MIN_SCORE`): never propose a weak match. **For now it's 0.1**, so testers always find a demo profile. It gets calibrated on the demo profiles once the signal map is loaded.
+4. **Minimum score** (`MATCH_MIN_SCORE`): never propose a weak match. **For now it's 0.1**, so testers always find a demo profile. **Calibration (2026-12-20, map `m1`, 8 demo profiles):** the 15 possible pairs scored 0.445 to 0.726, with a median of about 0.58. Around 0.5 would turn away the weakest third; the team sets the real number before launch.
 5. **Never re-match the same pair**, in either order, whatever happened last time.
 6. **Cooldown:** the person who passes waits `MATCH_COOLDOWN_HOURS` (default 24) and picks a reason (buttons, plus optional text), stored in `match_feedback.reason_code` and `reason`.
 7. **The score is plain code.** The AI only picks from candidates the code has already scored and filtered, and writes the reveal.
@@ -36,7 +36,7 @@ flowchart LR
   R --> SC["Score<br/>0.4 rhythm + 0.6 fit<br/>lower side kept"]
   F --> SC
   SC --> SL["Shortlist<br/>top 5 ≥ MATCH_MIN_SCORE"]
-  SL --> P["AI pick<br/>Gemma 25 s → Groq 15 s → code"]
+  SL --> P["AI pick<br/>Gemma 25 s → Groq 8 s → Flash 8 s → code"]
   P --> M["create_match()<br/>gate re-checked"]
   M --> W["AI reveal<br/>once per match"]
   W --> V["/match reveal"]
@@ -59,7 +59,7 @@ flowchart LR
 `gate_candidates(p_user)` returns every id that passes **all** of these, checked from **both** sides:
 - gender and seeking match both ways; each person's age is inside the other's range (inclusive), with ages worked out on the Pakistan date (`today_pk()`)
 - same city, and the city is active
-- both are `matchable()`: status `waiting`, a finished vibe profile (not the template) with an embedding and signals, cooldown over, 18+, the Photo verified badge (demo profiles and judges are exempt), no active match
+- both are `matchable()`: status `waiting`, a finished vibe profile (not the template) with an embedding and signals, cooldown over, 18+, no active match, and the Photo verified badge (demo profiles and judges are exempt). **The badge rule is off while testing:** `require_photo_badge()` returns false in the database and `REQUIRE_PHOTO_BADGE` is false in the app; turn both on together
 - the pair never matched before, in either order, with any outcome
 - every must-have holds both ways (`meets_must_haves`). A blank point never passes a must-have, and "prefer not to say" or "other" never counts as the same religion
 - a demo never matches a demo; a judge matches only demo profiles
@@ -73,7 +73,7 @@ flowchart LR
 ## 2. Signals
 **Tags** (`tags.ts`): 47 positively framed tags in six groups (social, rhythm, heart, mind, drive, life), for example *Curious about everything*, *A great listener*, *Plans ahead*. Love-language kinds are separate (`words`, `surprise`, `acts`, `gifts`, `time`, `touch`, `adventure`, `family`, `goals`, `space`).
 
-**The signal map** (`signal_map` table, checked in as `supabase/questions/signal_map.json`, version `m1`): built **once, before launch**, by `scripts/build_signal_map.mjs`, which sends every card to the AI (Gemma first, Groq as backup): flag cards (both green and red), briefcase items, scenes with the item that matters, phone notes and replies, love jars, the eight second-date picks and the five plant stages. Each answer gets 1 to 3 tags, a weight from -1 to +1 and a one-line reason, validated with zod. Rebuilding is manual; `scripts/load_questions.mjs --apply` loads it. Sign-up only looks tags up.
+**The signal map** (`signal_map` table, checked in as `supabase/questions/signal_map.json`, version `m1`): built **once, before launch**, by `scripts/build_signal_map.mjs`, which sends every card to the AI (the same order as everywhere: Gemma small and large, twice, then Groq, then Gemini Flash): flag cards (both green and red), briefcase items, scenes with the item that matters, phone notes and replies, love jars, the eight second-date picks and the five plant stages. Each answer gets 1 to 3 tags, a weight from -1 to +1 and a one-line reason, validated with zod. Rebuilding is manual and only fills the gaps; `scripts/load_questions.mjs --apply` loads it. Sign-up only looks tags up. **Coverage of `m1`:** 4,294 rows; every card is mapped except 50 love jars and 2 plant stages, which the AI couldn't answer on the free tier that day. An unmapped card simply adds no signal.
 
 **Pooling** (`signals.ts`), per tag:
 - within one game, repeats give diminishing returns (each one counts 0.6 × the one before)
@@ -114,14 +114,14 @@ How well B suits A:
 ## 5. Score and pick
 - `score(A, B) = 0.4 × rhythm + 0.6 × fit(A → B)`, worked out **both ways**; the **lower** one is kept.
 - Keep candidates ≥ `MATCH_MIN_SCORE`. **Shortlist the top 5**; scores within 0.02 go to whoever waited longer.
-- **AI pick** (`pick.ts`): the AI sees the shortlist as anonymous tickets A to E (top traits as warm labels, rhythm, the fit parts both ways, the score). No names, photos, ids, religion or political text. It returns `{pick, reasons, runner_up}`; a pick that isn't one of the tickets is rejected. **Gemma gets 25 s, then Groq 15 s; if both fail, the code's top pick wins** ("picked by code").
+- **AI pick** (`pick.ts`): the AI sees the shortlist as anonymous tickets A to E (top traits as warm labels, rhythm, the fit parts both ways, the score). No names, photos, ids, religion or political text. It returns `{pick, reasons, runner_up}`; a pick that isn't one of the tickets is rejected. **Gemma gets 25 s, Groq 8 s and Gemini Flash 8 s; if none answers, the code's top pick wins** ("picked by code"). With only one ticket there is nothing to choose, so the AI isn't asked at all.
 
 ## 6. The run (`run.ts`, split into short server steps)
 | Route | Does | Time |
 |---|---|---|
 | `POST /api/match/start` | mock payment (`signup_paid`), status → `waiting`, gate, score, shortlist into `match_runs` | ~1-2 s |
-| `POST /api/match/pick` | AI pick, then `create_match()` down the shortlist until one succeeds | ≤ 40 s |
-| `POST /api/match/reveal` | the AI writes the reveal, once per match | ≤ 40 s |
+| `POST /api/match/pick` | AI pick, then `create_match()` down the shortlist until one succeeds | ≤ 45 s |
+| `POST /api/match/reveal` | the AI writes the reveal, once per match | ≤ 45 s |
 | `GET /api/match` | status, the latest run, the match and its reveal; expires stale matches | no AI |
 | `POST /api/match/respond` | Accept, or "Not for me" with a reason button | no AI |
 | `GET /api/match/brain` | judges only: the breakdown; 404 for everyone else | no AI |
@@ -140,7 +140,17 @@ Written by the AI **once per match**, in one call, saved in `matches.reveal` (an
 
 The page shows: the match's card (with the demo tag), **how your weeks fit** as two waves with the easy coffee times lit, the cards, why you two might click, **things to ask them about** (their topic notes from `lib/intro.ts`; the political topic is a fixed note and never reaches an AI), the icebreakers, and **Accept / Not for me**. The Guard celebrates. Reduced motion shows everything still.
 
-**The wait:** a departures board counting down from 1:30 with the Guard brewing, the person's own traits drifting in as warm labels, a tagline that changes every 30 seconds, and the four steps ticking off (*Reading your signals*, *Checking your rhythm*, *Asking the AI to choose*, *Writing your match card*). Past 90 seconds the board reads *Delayed* and the code's pick is used. If nobody fits: *Nobody fits just yet*, the waiting list, and *Look again*.
+**The wait** (`components/match/departing.tsx`) is an event, after all that sign-up:
+- a departures board flipping down from 1:30; past 90 seconds it reads *Delayed* and the code's pick is used
+- the Guard changes what he's doing at each step (brewing, then out with his lantern while the AI chooses, then typing the card)
+- the person's own traits arrive as luggage tags, then pack themselves together once the AI starts choosing
+- a train rides along a route of four stations as the steps tick off (*Reading your signals*, *Checking your rhythm*, *Asking the AI to choose*, *Writing your match card*)
+- a line that changes every ~22 seconds, with three lines for each step
+- when a match lands: two trains meet, hearts fly, the Guard celebrates and "It's a match!" stamps in, then the doors open on the reveal
+
+If anything fails, the run gets its own screen (*The match train hit a signal*) with **Try again** and **Back to my profile**; trying again resumes the same run, so nobody is matched twice. If nobody fits: *Nobody fits just yet*, the waiting list, and *Look again*.
+
+**Sign-up's last step** works the same way: while the vibe profile brews, the line changes every 25 seconds, and if it fails the person gets *Your vibe didn't finish brewing* with **Try again** and **Back to my answers** (their answers are already saved), never a jump back to a question.
 
 ## 8. The breakdown and the judges' brain view
 `match_breakdowns` (server-only, one row per match) holds: each person's cards that dropped tags, their tags, merges, AI adjustments and top traits; both weeks with per-slot outcomes and the rhythm score; the fit parts both ways; the final score; the shortlist with scores; the AI's pick, reasons and runner-up; who picked; and the timings. Never religion, the political tab, topic text or the plant stage.
@@ -157,8 +167,13 @@ The page shows: the match's card (with the demo tag), **how your weeks fit** as 
 | `aiPick` | a match run | `{pick, reasons, runner_up}` | `match_breakdowns` | never |
 | `writeReveal` | a match is made | `{cards, why, icebreakers}` | `matches.reveal` | never (once per match) |
 
-- **Always call `askJson` in `lib/llm.ts`.** Gemma is the main model (`GEMMA_MODEL`, e.g. `gemma-4-26b-a4b-it`, with `GEMINI_API_KEY`). Groq (`GROQ_MODEL`, `openai/gpt-oss-120b`) is the backup. `lib/ai-chain.ts` enforces each model's time budget, even if it never answers.
-- Each call sets its own budget (`askJson(..., { gemmaMs, groqMs })`); the defaults are 45 and 24 seconds, the pick and reveal 25 and 15.
+- **Always call `askJson` in `lib/llm.ts`.** The order, as the team decided:
+  1. **Gemma** on `GEMINI_API_KEY`: the small model (`GEMMA_MODEL`, `gemma-4-26b-a4b-it`), then the large one (`GEMMA_LARGE_MODEL`, `gemma-4-31b-it`), then both once more
+  2. **Groq** (`GROQ_MODEL`, `openai/gpt-oss-120b`), the backup
+  3. **Gemini Flash** (`GEMINI_FLASH_MODEL`, `gemini-flash-latest`) on the same Google key, the last resort, with thinking off for speed
+- **Why short retries:** measured on 2026-12-20, the free Gemma tier answers 503 (busy) within about a second and often answers the very next try, so the waits between tries grow from about 1 to 2 to 4 seconds (±30%) instead of a long fixed pause. The large model is slower (25 to 40 s when busy), so each try has its own limit (35 s small, 50 s large).
+- `lib/ai-chain.ts` enforces each provider's time budget, even if it never answers. Each call sets its own budget (`askJson(..., { gemmaMs, groqMs, flashMs })`): by default 90, 24 and 30 seconds for the vibe profile and the topic notes (nobody is waiting on a match), and 25, 8 and 8 for the pick and the reveal.
+- The signal-map build uses the same order.
 - Our free Groq key allows **100 requests a day and 8,000 tokens a minute**.
 - **Never invent insights.** If neither model answers, the vibe profile is a placeholder (`llm_model = 'template'`, no signals), which matching skips.
 - **Never call the AI on page load**, only on the events above.

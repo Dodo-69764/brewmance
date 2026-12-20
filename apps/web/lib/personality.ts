@@ -137,23 +137,24 @@ export async function buildPersonality(userId: string) {
     // No signals for the placeholder profile: matching skips it until the AI has answered.
     const signals: Signals | null = made ? refineSignals(pooled, adjustments, social_energy, bat) : null;
     // Saved before embedding, so a sleeping ML service never costs a second AI call.
-    row = must(
-      await db
-        .from("personalities")
-        .upsert({
-          user_id: userId,
-          summary,
-          traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, battery, love, talking_points, intro },
-          embedding: null,
-          signals,
-          answers_hash,
-          prompt_version: config.promptVersion,
-          llm_model: made?.model ?? TEMPLATE,
-          embed_model: "pending",
-        })
-        .select("*")
-        .single(),
-    )!;
+    const fields = {
+      user_id: userId,
+      summary,
+      traits: { title, order, social_energy, social_type: socialType(social_type, social_energy), personality_type, battery, love, talking_points, intro },
+      embedding: null,
+      signals,
+      answers_hash,
+      prompt_version: config.promptVersion,
+      llm_model: made?.model ?? TEMPLATE,
+      embed_model: "pending",
+    };
+    let saved = await db.from("personalities").upsert(fields).select("*").single();
+    // If the database is behind the code (migration 0006 missing), never lose the profile over it.
+    if (saved.error?.code === "PGRST204" && saved.error.message.includes("signals")) {
+      console.error("personalities.signals is missing: apply supabase/migrations/0006_matching_v1.sql. Saving without signals.");
+      saved = await db.from("personalities").upsert({ ...fields, signals: undefined }).select("*").single();
+    }
+    row = must(saved)!;
   } else if (JSON.stringify((row.traits as { intro?: unknown }).intro ?? null) !== JSON.stringify(intro)) {
     row = must(await db.from("personalities").update({ traits: { ...(row.traits as object), intro } }).eq("user_id", userId).select("*").single())!;
   }

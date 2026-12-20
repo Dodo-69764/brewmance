@@ -31,7 +31,7 @@ Brewmance gives each user **one match at a time**. Matches come from AI-read per
 |---|---|---|
 | Frontend | Next.js (App Router, TypeScript) mobile-first PWA | Hosted on **Vercel Hobby** |
 | Database, auth, storage | **Supabase** (Postgres + pgvector + Auth + Storage) | Free project. Photos go in a private bucket |
-| LLM | **Gemma 4** (Gemini API) first, with **GPT-OSS 120B** through **Groq** as backup | The team chose Gemma as the main model. Groq takes over in seconds if Gemma is busy. Both free tiers have limits, so cache every result |
+| LLM | **Gemma 4** (Gemini API, small then large model, twice), then **GPT-OSS 120B** through **Groq**, then **Gemini Flash** on the same Google key | The team chose Gemma as the main model. The free tier is often busy for a second or two, so it retries quickly and switches model before handing over. All free tiers have limits, so cache every result |
 | Face match + age/gender + text embeddings | Python **FastAPI** "ML service": InsightFace `buffalo_sc` (~16 MB), `genderage.onnx` (~1.3 MB), **EmbeddingGemma** | Hosted as a free **Hugging Face Gradio Space** (Docker Spaces are now paid). Render's free tier is too small for this |
 | City check | Browser geolocation + BigDataCloud client-side reverse geocode | No key and no server |
 | Payments | **Mocked** wallet (PKR 300 sign-up, PKR 50 per match) | Real JazzCash/Easypaisa is roadmap |

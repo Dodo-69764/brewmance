@@ -12,8 +12,14 @@ export const config = {
   ageToleranceYears: num("AGE_TOLERANCE_YEARS", 5),
   matchMinScore: num("MATCH_MIN_SCORE", 0.1), // low for testing, so there is always someone to match. Raise once the algorithm is in
   matchCooldownHours: num("MATCH_COOLDOWN_HOURS", 24),
+  /** Off while testing; must match require_photo_badge() in the database (migration 0006). */
+  requirePhotoBadge: process.env.REQUIRE_PHOTO_BADGE === "true",
   matchExpiryHours: num("MATCH_EXPIRY_HOURS", 48),
   groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
   gemmaModel: process.env.GEMMA_MODEL || "gemma-4-26b-a4b-it",
+  /** Tried after the small Gemma, and again in the second round (lib/gemma.ts). */
+  gemmaLargeModel: process.env.GEMMA_LARGE_MODEL || "gemma-4-31b-it",
+  /** The last resort, after Groq, on the same Google key. */
+  flashModel: process.env.GEMINI_FLASH_MODEL || "gemini-flash-latest",
   promptVersion: process.env.PROMPT_VERSION || "p9",
 };

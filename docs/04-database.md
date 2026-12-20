@@ -1,6 +1,6 @@
 # 04 · Database (Supabase Postgres + pgvector)
 
-Docs version: v0.15.0 · Last updated: 2026-12-20
+Docs version: v0.16.0 · Last updated: 2026-12-20
 
 The full SQL is in `supabase/migrations/`: `0001_init.sql`, then `0002_privacy_slots_judges.sql` (hides dates of birth and face embeddings from browsers, locks photos after verification, refills café slots, redeems judge passes). `0001` has been tested on Postgres 16 with pgvector: the 18+ block, one-active-match rule, candidate search and row-level security all behave as described below.
 
@@ -229,6 +229,7 @@ Written for algorithm v1 (`06-matching.md`):
 - `personalities.signals`: pooled and refined signals. Match partners can't read this column (column grants).
 - `meets_must_haves()` replaced: a blank point never passes, and "prefer not to say" or "other" is never the same religion.
 - `matchable()` and `gate_candidates()`: the gate, checked from both sides.
+- `require_photo_badge()`: whether matching needs the Photo verified badge. It returns false while testing; change it together with `REQUIRE_PHOTO_BADGE` in the app.
 - `match_breakdowns` (server-only) and `matches.reveal`.
 - `create_match()`: locks both people, re-checks the gate, then creates the match and its breakdown.
 - `match_runs` (server-only): the steps of each match run.

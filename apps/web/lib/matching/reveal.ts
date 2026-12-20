@@ -4,7 +4,7 @@
 // If no model answers in time, a template built from the shared traits is used instead: it only
 // repeats what the code found, so nothing is invented.
 import { z } from "zod";
-import type { Ask } from "./pick.ts";
+import type { AiBudget, Ask } from "./pick.ts";
 import type { PairScore } from "./score.ts";
 import type { Signals } from "./signals.ts";
 import { topTags } from "./signals.ts";
@@ -78,7 +78,7 @@ export function templateReveal(a: Signals, b: Signals, pair: PairScore): Reveal 
   };
 }
 
-export async function writeReveal(ask: Ask | null, a: { signals: Signals; summary: string }, b: { signals: Signals; summary: string }, pair: PairScore, budget: { gemmaMs: number; groqMs: number } = REVEAL_BUDGET): Promise<Reveal> {
+export async function writeReveal(ask: Ask | null, a: { signals: Signals; summary: string }, b: { signals: Signals; summary: string }, pair: PairScore, budget: AiBudget = REVEAL_BUDGET): Promise<Reveal> {
   const answer = ask ? await ask(schema, PROMPT, revealInput(a, b, pair), budget) : null;
   return answer ? { ...answer.data, by: answer.model } : templateReveal(a.signals, b.signals, pair);
 }

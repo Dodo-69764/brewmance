@@ -297,8 +297,29 @@ body {
 /* Matching: the departures board, the floating traits, the rhythm waves and the fortune cards (docs/13-design.md). */
 .departures { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-radius: 0.9rem; background: var(--color-espresso); color: #fff; padding: 1rem 1.4rem; box-shadow: inset 0 0 0 3px var(--color-espresso), inset 0 0 0 5px rgb(255 255 255 / 0.6); }
 .departures-clock { font-variant-numeric: tabular-nums; font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1; font-weight: 800; color: #ffd27a; letter-spacing: 0.04em; }
+.luggage { white-space: nowrap; border-radius: 0.5rem 0.5rem 0.5rem 1.4rem; background: var(--color-foam); color: var(--color-espresso); padding: 0.35rem 0.8rem 0.35rem 1.5rem; font-size: 0.95rem; font-weight: 800; box-shadow: 0 0.5rem 0.9rem -0.45rem rgb(43 23 16 / 0.4); transition: left 0.9s cubic-bezier(0.65, 0, 0.35, 1), top 0.9s cubic-bezier(0.65, 0, 0.35, 1), transform 0.9s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.9s; }
+.luggage::before { content: ""; position: absolute; left: 0.55rem; top: 50%; width: 0.45rem; height: 0.45rem; margin-top: -0.225rem; border-radius: 50%; background: var(--color-peach); box-shadow: inset 0 0 0 2px var(--color-espresso); }
+/* Once the AI starts choosing, the tags pack themselves into a neat stack at the bottom. */
+/* Once the AI starts choosing, the Guard steps back and the tags line up in two neat columns below him. */
+.is-packed .luggage { left: calc(var(--col) * 50% + 1%) !important; top: calc(62% + var(--row) * 12.5%) !important; transform: scale(0.72); transform-origin: left center; }
+.packer { transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.is-packed .packer { transform: translateY(-26%) scale(0.6); }
+.flap { display: inline-block; min-width: 0.62em; text-align: center; }
+.route-train, .route-done { transition: left 1.4s cubic-bezier(0.65, 0, 0.35, 1), width 1.4s cubic-bezier(0.65, 0, 0.35, 1); }
 .fortune { border-radius: 1.25rem; padding: 1.4rem; box-shadow: 0 1.2rem 1.2rem -1.1rem rgb(43 23 16 / 0.3); }
 @media (prefers-reduced-motion: no-preference) {
+  .luggage { animation: tag-drop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both, tag-swing 4.5s ease-in-out infinite; transform-origin: 0.8rem 50%; }
+  .is-packed .luggage { animation: none; }
+  .flap { animation: flap 0.35s cubic-bezier(0.3, 0, 0.3, 1); transform-origin: 50% 55%; }
+  .ticket-pop { animation: stamp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s both; }
+  .route-train svg { animation: train-bob 0.5s ease-in-out infinite alternate; }
+  .celebrate { animation: hint-text 0.35s ease-out both; }
+  .celebrate-left { animation: meet-left 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .celebrate-right { animation: meet-right 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .celebrate-hearts path { transform-box: fill-box; transform-origin: center; animation: heart-rise 1.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .celebrate-guard { animation: tag-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s both; }
+  .celebrate-title { animation: stamp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1s both; }
+  .celebrate-sub { animation: hint-text 0.5s ease-out 1.5s both; }
   .trait-float { animation: trait-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both, trait-bob 5s ease-in-out infinite; }
   .tagline-in { animation: hint-text 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
   .step-tick { animation: tick-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -313,6 +334,13 @@ body {
 }
 .wave-playhead { opacity: 0; }
 @keyframes playhead { 0% { opacity: 0.7; transform: translateX(0); } 95% { opacity: 0.7; } 100% { opacity: 0; transform: translateX(672px); } }
+@keyframes tag-drop { from { opacity: 0; transform: translateY(-3rem) rotate(-12deg) scale(0.6); } }
+@keyframes tag-swing { 50% { rotate: 5deg; } }
+@keyframes flap { from { transform: rotateX(90deg); opacity: 0.4; } }
+@keyframes train-bob { to { transform: translateY(-2px); } }
+@keyframes meet-left { from { transform: translateX(-70vw); } }
+@keyframes meet-right { from { transform: translateX(70vw); } }
+@keyframes heart-rise { from { opacity: 0; scale: 0; translate: 0 2rem; } 60% { opacity: 1; } }
 @keyframes trait-in { from { opacity: 0; transform: scale(0.4) translateY(1.5rem); } }
 @keyframes trait-bob { 50% { translate: 0 -0.5rem; } }
 @keyframes tick-pop { from { transform: scale(0.3); } 70% { transform: scale(1.15); } }

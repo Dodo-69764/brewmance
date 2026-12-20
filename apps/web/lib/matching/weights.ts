@@ -99,7 +99,8 @@ export const SHORTLIST = 5;
 export const TIE = 0.02;
 
 // ---- Time limits (run.ts, pick.ts, reveal.ts) ---------------------------------------------
-export const PICK_BUDGET = { gemmaMs: 25_000, groqMs: 15_000 } as const;
-export const REVEAL_BUDGET = { gemmaMs: 25_000, groqMs: 15_000 } as const;
+// Gemma, then Groq, then Gemini Flash. Both steps together stay inside the 90 seconds.
+export const PICK_BUDGET = { gemmaMs: 25_000, groqMs: 8_000, flashMs: 8_000 };
+export const REVEAL_BUDGET = { gemmaMs: 25_000, groqMs: 8_000, flashMs: 8_000 };
 /** After this, the run finishes with the code's pick and template reveal. */
 export const RUN_SOFT_LIMIT_MS = 90_000;

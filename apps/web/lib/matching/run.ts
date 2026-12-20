@@ -16,7 +16,7 @@ import type { Json } from "../supabase/types";
 import { supabaseAdmin } from "../supabase/admin";
 import { buildBreakdown, type Breakdown, type CardLabel } from "./breakdown.ts";
 import type { Person } from "./fit.ts";
-import { aiPick, type Ask } from "./pick.ts";
+import { type AiBudget, aiPick, type Ask } from "./pick.ts";
 import { type Reveal, writeReveal } from "./reveal.ts";
 import { scorePair } from "./score.ts";
 import { shortlist } from "./shortlist.ts";
@@ -109,7 +109,8 @@ export async function startRun(userId: string): Promise<RunView> {
   await expireStale(db, userId);
   const me = must(await db.from("profiles").select("status, cooldown_until, badge_photo_verified, is_demo, is_judge").eq("id", userId).maybeSingle());
   if (!me) throw new ApiError(409, "Finish signing up first");
-  if (!me.badge_photo_verified && !me.is_demo && !me.is_judge) throw new ApiError(409, "We only match people with the Photo verified badge. Take your selfie first.");
+  // The Photo verified badge isn't required while testing: see require_photo_badge() in migration 0006.
+  if (config.requirePhotoBadge && !me.badge_photo_verified && !me.is_demo && !me.is_judge) throw new ApiError(409, "We only match people with the Photo verified badge. Take your selfie first.");
 
   // A run that's still going (a refresh, or a second tab) is picked up again, not restarted.
   const recent = must(await db.from("match_runs").select("*").eq("user_id", userId).order("started_at", { ascending: false }).limit(1).maybeSingle());
@@ -159,11 +160,11 @@ async function loadRun(db: Db, userId: string, runId: string) {
 }
 
 /** How much AI time is left in the 90 seconds, keeping `reserve` for later steps. Null: use code. */
-function budget(startedAt: string, wanted: { gemmaMs: number; groqMs: number }, reserve: number) {
+function budget(startedAt: string, wanted: AiBudget, reserve: number): AiBudget | null {
   const left = RUN_SOFT_LIMIT_MS - (Date.now() - Date.parse(startedAt)) - reserve;
   if (left < 8_000) return null;
-  const scale = Math.min(1, left / (wanted.gemmaMs + wanted.groqMs));
-  return { gemmaMs: Math.round(wanted.gemmaMs * scale), groqMs: Math.round(wanted.groqMs * scale) };
+  const scale = Math.min(1, left / (wanted.gemmaMs + wanted.groqMs + wanted.flashMs));
+  return { gemmaMs: Math.round(wanted.gemmaMs * scale), groqMs: Math.round(wanted.groqMs * scale), flashMs: Math.round(wanted.flashMs * scale) };
 }
 
 /** Step 2. The AI picks from the shortlist; the match is created only if the gate still allows it. */

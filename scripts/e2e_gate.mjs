@@ -83,12 +83,15 @@ try {
 
   await check("same city", [["Lahore", await person({ profile: { city_id: cities.Lahore } }), false]]);
 
-  await check("photo-verified, with the demo and judge exceptions", [
-    ["no badge", await person({ profile: { badge_photo_verified: false } }), false],
+  // The badge rule follows require_photo_badge() (off while testing, docs/06-matching.md).
+  const badgeRequired = must(await admin.rpc("require_photo_badge"));
+  await check(`photo-verified, with the demo and judge exceptions (badge ${badgeRequired ? "required" : "not required for now"})`, [
+    ["no badge", await person({ profile: { badge_photo_verified: false } }), !badgeRequired],
     ["no badge, but a demo profile", await person({ profile: { badge_photo_verified: false, is_demo: true } }), true],
   ]);
   const unverified = await person({ profile: { gender: "female", seeking: "male", badge_photo_verified: false } });
-  assert.deepEqual(await found(unverified), [], "someone without the badge gets nobody");
+  if (badgeRequired) assert.deepEqual(await found(unverified), [], "someone without the badge gets nobody");
+  else assert.ok((await found(unverified)).includes(him), "without the rule, someone without the badge can match");
 
   const statuses = {};
   for (const status of ["questions", "matched", "on_cooldown", "blocked_age", "onboarding", "dating", "paused"]) statuses[status] = await person({ profile: { status } });

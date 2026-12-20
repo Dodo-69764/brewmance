@@ -53,8 +53,9 @@
     end
 
     GOOGLE[&quot;Google OAuth&quot;]
-    GEMMA[&quot;Gemini API&lt;br/&gt;Gemma 4 (main AI)&quot;]
+    GEMMA[&quot;Gemini API&lt;br/&gt;Gemma 4: small, large, twice (main AI)&quot;]
     GROQ[&quot;Groq API&lt;br/&gt;GPT-OSS 120B (backup AI)&quot;]
+    FLASH[&quot;Gemini API&lt;br/&gt;Gemini Flash (last resort)&quot;]
     BDC[&quot;BigDataCloud&lt;br/&gt;reverse geocode (client)&quot;]
 
     UI --&gt; AUTH
@@ -69,6 +70,7 @@
     API -- &quot;X-Service-Key&quot; --&gt; ML
     API --&gt; GEMMA
     API -. if Gemma fails .-&gt; GROQ
+    API -. if Groq fails .-&gt; FLASH
 </pre></section>
 <section class="card"><div class="eyebrow">03 · User flows</div><h2>1. Full journey (overview)</h2><pre class="mermaid" id="d2">flowchart TD
     A([Open Brewmance]) --&gt; B{Judge pass code?}
@@ -421,7 +423,7 @@
   R --&gt; SC[&quot;Score&lt;br/&gt;0.4 rhythm + 0.6 fit&lt;br/&gt;lower side kept&quot;]
   F --&gt; SC
   SC --&gt; SL[&quot;Shortlist&lt;br/&gt;top 5 ≥ MATCH_MIN_SCORE&quot;]
-  SL --&gt; P[&quot;AI pick&lt;br/&gt;Gemma 25 s → Groq 15 s → code&quot;]
+  SL --&gt; P[&quot;AI pick&lt;br/&gt;Gemma 25 s → Groq 8 s → Flash 8 s → code&quot;]
   P --&gt; M[&quot;create_match()&lt;br/&gt;gate re-checked&quot;]
   M --&gt; W[&quot;AI reveal&lt;br/&gt;once per match&quot;]
   W --&gt; V[&quot;/match reveal&quot;]

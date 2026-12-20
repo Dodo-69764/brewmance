@@ -2,7 +2,7 @@ import { ApiError, must, requireUserId, route } from "@/lib/api";
 import { buildPersonality } from "@/lib/personality";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export const maxDuration = 120; // up to 24s of Groq, 60s of Gemma retries and one embedding
+export const maxDuration = 200; // up to 90 s of Gemma, 24 s of Groq, 30 s of Gemini Flash, then one embedding (Vercel Hobby allows 300)
 
 /** Safe to repeat. The mock payment and matching steps will be added here. */
 export const POST = route(async () => {

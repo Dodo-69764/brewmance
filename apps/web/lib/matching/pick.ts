@@ -10,7 +10,9 @@ import { labelOf } from "./tags.ts";
 import { PICK_BUDGET } from "./weights.ts";
 
 /** askJson from lib/llm.ts, passed in so this file stays testable. */
-export type Ask = <T>(schema: z.ZodType<T>, instructions: string, data: unknown, budget: { gemmaMs?: number; groqMs?: number }) => Promise<{ data: T; model: string } | null>;
+/** Milliseconds for each provider, in the order they are tried. */
+export type AiBudget = { gemmaMs: number; groqMs: number; flashMs: number };
+export type Ask = <T>(schema: z.ZodType<T>, instructions: string, data: unknown, budget: AiBudget) => Promise<{ data: T; model: string } | null>;
 export type PickResult = { pick: string; reasons: string[]; runner_up: string | null; by: string };
 
 const TICKETS = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -46,9 +48,10 @@ export function pickInput(me: Signals, candidates: { id: string; signals: Signal
   };
 }
 
-export async function aiPick(ask: Ask | null, me: Signals, candidates: { id: string; signals: Signals; pair: PairScore }[], budget: { gemmaMs: number; groqMs: number } = PICK_BUDGET): Promise<PickResult> {
+export async function aiPick(ask: Ask | null, me: Signals, candidates: { id: string; signals: Signals; pair: PairScore }[], budget: AiBudget = PICK_BUDGET): Promise<PickResult> {
   const fallback: PickResult = { pick: candidates[0].id, reasons: [], runner_up: candidates[1]?.id ?? null, by: "code" };
-  if (!ask || candidates.length === 0) return fallback;
+  // With one ticket there is nothing to choose: no AI call, the reveal still explains the match.
+  if (!ask || candidates.length <= 1) return fallback;
   const tickets = candidates.slice(0, TICKETS.length);
   const answer = await ask(schema, PROMPT, pickInput(me, tickets), budget);
   return validatePick(answer, tickets) ?? fallback;

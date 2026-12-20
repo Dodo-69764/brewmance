@@ -2,7 +2,7 @@ import { z } from "zod";
 import { readBody, requireUserId, route } from "@/lib/api";
 import { pickStep } from "@/lib/matching/run";
 
-export const maxDuration = 60; // Gemma 25 s, then Groq 15 s, then the database
+export const maxDuration = 60; // Gemma 25 s, Groq 8 s, Gemini Flash 8 s, then the database
 
 const body = z.object({ run_id: z.uuid() });
 

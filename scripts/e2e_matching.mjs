@@ -128,6 +128,9 @@ await step("AI pick: a pick outside the five is rejected, and the code's pick ta
   assert.equal((await aiPick(outside, me.signals, five)).by, "code");
   assert.equal((await aiPick(outside, me.signals, five)).pick, "c1");
   const ok = async () => ({ data: { pick: "C", reasons: ["They'd get on"], runner_up: "A" }, model: "gemma" });
+  let asked = false;
+  const one = await aiPick(async () => { asked = true; return null; }, me.signals, five.slice(0, 1));
+  assert.ok(!asked && one.by === "code" && one.pick === "c1", "one ticket: nothing to choose, so no AI call");
   const r = await aiPick(ok, me.signals, five);
   assert.deepEqual([r.pick, r.runner_up, r.by], ["c3", "c1", "gemma"]);
   assert.equal(validatePick({ data: { pick: "c3", reasons: ["x"], runner_up: null }, model: "g" }, five), null, "it can't name an id directly");
@@ -135,14 +138,16 @@ await step("AI pick: a pick outside the five is rejected, and the code's pick ta
   assert.ok(!/c1|c2|c3|religion|politic|name/.test(input), "no ids, names, religion or politics in the AI's input");
 });
 
-await step("AI pick: Gemma times out, then Groq answers; both fail, then the code picks", async () => {
+await step("AI chain: Gemma times out, then Groq answers; then Gemini Flash; all fail, then the code picks", async () => {
   const never = () => new Promise(() => {});
   const groq = async () => ({ pick: "B" });
   const t = Date.now();
   const r = await firstAnswer([{ model: "gemma", budgetMs: 300, run: never }, { model: "groq", budgetMs: 300, run: groq }]);
   assert.deepEqual(r, { data: { pick: "B" }, model: "groq" });
   assert.ok(Date.now() - t < 2000, "Gemma's time limit is enforced even if it never answers");
-  assert.equal(await firstAnswer([{ model: "gemma", budgetMs: 100, run: never }, { model: "groq", budgetMs: 100, run: async () => { throw new Error("down"); } }]), null);
+  const flash = await firstAnswer([{ model: "gemma", budgetMs: 100, run: never }, { model: "groq", budgetMs: 100, run: async () => null }, { model: "gemini-flash-latest", budgetMs: 300, run: async () => ({ pick: "A" }) }]);
+  assert.deepEqual(flash, { data: { pick: "A" }, model: "gemini-flash-latest" }, "Gemini Flash is the last resort");
+  assert.equal(await firstAnswer([{ model: "gemma", budgetMs: 100, run: never }, { model: "groq", budgetMs: 100, run: async () => { throw new Error("down"); } }, { model: "flash", budgetMs: 100, run: async () => null }]), null);
   const fake = async () => null; // what askJson returns when both models fail
   const picked = await aiPick(fake, me.signals, five);
   assert.deepEqual([picked.pick, picked.by], ["c1", "code"]);

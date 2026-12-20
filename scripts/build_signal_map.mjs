@@ -1,6 +1,6 @@
 // Builds the signal map: which tags each card and answer drops (docs/06-matching.md).
 // Run by hand, before launch and after the cards change. Never at runtime: sign-up only looks tags up.
-// Gemma first, Groq as backup, in small batches. It saves after every batch and skips cards it
+// Gemma first (small, then large, twice), then Groq, then Gemini Flash, in small batches. It saves after every batch and skips cards it
 // already has, so an interrupted run can simply be started again.
 //
 // Usage (from apps/web):
@@ -26,7 +26,7 @@ const TAG_IDS = new Set(TAGS.map((t) => t.id));
 const saved = !process.argv.includes("--fresh") && existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : null;
 const map = saved?.map_version === MAP_VERSION ? saved : { map_version: MAP_VERSION, tags: TAGS.map((t) => t.id), entries: [] };
 const done = new Set(map.entries.map((e) => `${e.source}:${e.card_id}`));
-const models = { gemma: 0, groq: 0, failed: 0 };
+const models = { gemma: 0, groq: 0, flash: 0, failed: 0 };
 let dropped = 0;
 
 const COMMON = `You help Brewmance, a dating app that sets up first dates at coffee shops, turn playful answers into personality signals.
@@ -93,22 +93,30 @@ const shape = z.object({
   })),
 });
 
-const gemma = process.env.GEMINI_API_KEY && new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+// The same order as the app (lib/llm.ts): Gemma small, large, small, large, then Groq, then Gemini Flash.
+const google = process.env.GEMINI_API_KEY && new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms * (0.7 + Math.random() * 0.6)));
+async function askGoogle(model, prompt, timeout, fast) {
+  const res = await google.models.generateContent({
+    model,
+    contents: prompt,
+    config: { responseMimeType: "application/json", abortSignal: AbortSignal.timeout(timeout), ...(fast ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+  });
+  const text = (res.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+  const json = JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, ""));
+  return shape.parse(Array.isArray(json) ? json[0] : json);
+}
 async function ask(prompt) {
-  for (let attempt = 0; gemma && attempt < 3; attempt++) {
+  const small = process.env.GEMMA_MODEL || "gemma-4-26b-a4b-it";
+  const large = process.env.GEMMA_LARGE_MODEL || "gemma-4-31b-it";
+  for (const [i, model] of (google ? [small, large, small, large] : []).entries()) {
     try {
-      const res = await gemma.models.generateContent({
-        model: process.env.GEMMA_MODEL || "gemma-4-26b-a4b-it",
-        contents: prompt,
-        config: { responseMimeType: "application/json", abortSignal: AbortSignal.timeout(120_000) },
-      });
-      const text = (res.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
-      const json = JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, ""));
+      const out = await askGoogle(model, prompt, 120_000);
       models.gemma++;
-      return shape.parse(Array.isArray(json) ? json[0] : json);
+      return out;
     } catch (e) {
-      console.error("  Gemma:", e.status ?? e.name);
-      await new Promise((r) => setTimeout(r, 6000 * (attempt + 1)));
+      console.error(`  Gemma (${model}):`, e.status ?? e.name);
+      await sleep([2000, 4000, 8000][Math.min(i, 2)]);
     }
   }
   for (let attempt = 0; process.env.GROQ_API_KEY && attempt < 2; attempt++) {
@@ -124,6 +132,17 @@ async function ask(prompt) {
       return shape.parse(JSON.parse((await res.json()).choices[0].message.content));
     } catch (e) {
       console.error("  Groq:", e.status ?? e.name);
+      if (e.status === 429) break; // over the limit: go straight to Flash
+    }
+  }
+  for (let attempt = 0; google && attempt < 2; attempt++) {
+    try {
+      const out = await askGoogle(process.env.GEMINI_FLASH_MODEL || "gemini-flash-latest", prompt, 90_000, true);
+      models.flash = (models.flash ?? 0) + 1;
+      return out;
+    } catch (e) {
+      console.error("  Gemini Flash:", e.status ?? e.name);
+      await sleep(3000);
     }
   }
   models.failed++;

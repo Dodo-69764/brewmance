@@ -95,6 +95,11 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function meets_must_haves(uuid, uuid) from public, anon, authenticated;
 
+-- Whether matching needs the Photo verified badge. Off while testing (docs/06-matching.md);
+-- switch it back on with a new migration that returns true.
+create or replace function require_photo_badge() returns boolean
+language sql immutable as $$ select false $$;
+
 -- Is this person ready to be matched at all?
 create or replace function matchable(p_user uuid) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -108,7 +113,7 @@ language sql stable security definer set search_path = public as $$
       and p.status = 'waiting'
       and (p.cooldown_until is null or p.cooldown_until <= now())
       and age_years(p.claimed_dob) >= 18
-      and (p.badge_photo_verified or p.is_demo or p.is_judge)
+      and (not require_photo_badge() or p.badge_photo_verified or p.is_demo or p.is_judge)
       -- A finished vibe profile: not the placeholder, with an embedding and signals.
       and pe.llm_model <> 'template' and pe.embedding is not null and pe.signals is not null
       and not exists (
