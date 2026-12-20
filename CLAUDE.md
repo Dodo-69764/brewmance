@@ -45,7 +45,7 @@ apps/web/lib/matching/   weights.ts (every number) · tags · signals · rhythm 
 apps/web/lib/chat.ts     chat, unmatch, block, report, AI replies for demo profiles · booking.ts: the café date
 apps/web/lib/images/     resize.ts (canvas → WebP 1080 + 320)
 services/ml/app/         main.py · faces.py · text.py · auth.py
-scripts/                 calibrate_threshold.py · seed_demo.mjs (demo profiles from scripts/demo/) · build_signal_map.mjs (once, before launch) · prod_check.mjs + stress.mjs (any APP_URL)
+scripts/                 calibrate_threshold.py · seed_demo.mjs (demo profiles from scripts/demo/: 9 hand-made + 152 from demo/build_pool.mjs) · build_signal_map.mjs (once, before launch) · prod_check.mjs + stress.mjs (any APP_URL)
 ```
 
 ## Conventions

@@ -1,6 +1,6 @@
 # 09 · Demo profiles and judge pass
 
-Docs version: v0.18.1 · Last updated: 2026-12-20
+Docs version: v0.19.0 · Last updated: 2026-12-20
 
 ## Goal
 Judges should experience **the AI part themselves**: answer the quirky questions, see how Brewmance reads their personality, and see who they're matched with and why, without doing the full sign-up and selfie flow.
@@ -26,14 +26,26 @@ Judges should experience **the AI part themselves**: answer the quirky questions
 | Lahore | Zainab 26 (journalist, ESFJ) | Usman 28 (chef, ESFP) |
 | Islamabad | Ayesha 30 (data analyst, INTJ), Iqra 27 (teacher and illustrator, INFP), Zara (Test) 25 (product designer, ESFJ) | Hamza 32 (civil servant, ENFJ) |
 
-  Nobody is in Rawalpindi yet. They accept ages 18 to 45 and have no must-haves, so any tester in those cities whose own filters allow them finds at least one. Their answers are written to hang together (an introvert answers like one), so the algorithm has clear differences to work with. **Zara (Test)** was added for a specific test: an outgoing, organised planner (big social battery that drains slowly, ESFJ, quality time first) looking for marriage, written to echo a tester's profile.
-- Target for the final demo: **~30 per gender**, spread across the 4 cities and ages 20–35, with **very different personalities**, so different judges get different matches.
+  Their answers are written to hang together (an introvert answers like one), so the algorithm has clear differences to work with. **Zara (Test)** was added for a specific test: an outgoing, organised planner (big social battery that drains slowly, ESFJ, quality time first) looking for marriage, written to echo a tester's profile.
+- **The pool (152 profiles, `scripts/demo/pool.json`)**, made by `scripts/demo/build_pool.mjs` so every tester finds someone, even while other testers hold some demo profiles:
+  - **19 people in every gender × city pair** (women and men in Karachi, Lahore, Islamabad and Rawalpindi), aged 18, 20, 22 … 50, 54 and 58.
+  - **Every hard filter leaves at least 2** in every pair, and the script checks this before it writes the file:
+    - any age range at least 5 years wide between 18 and 50, or 10 years wide between 50 and 60
+    - any height range at least 10 cm wide (women 150–178 cm, men 163–193 cm)
+    - each religion that can be a must-have (Islam, Christianity, Hinduism, Sikhism, Zoroastrianism, Buddhism, not religious)
+    - each goal, each of the 10 languages, and each education level "or higher"
+  - Must-haves combined (say Hindu and a doctorate and 5′2″ to 5′4″) can still leave nobody: 19 people can't cover every mix.
+  - **Different people, not copies:** 12 archetypes (adventurer, reader, host, artist, planner, techie, sporty, family-first, musician, traveller, caregiver, founder) set what they pack, their likely type, dates, love coins, which flag traits they value or push away, and their jobs. Movie, hot-topic and city answers come from hand-written lists. No two have the same items, type and flags.
+  - **Twins:** 6 in each pair are a near copy of another demo profile, with a similar name (Heera for Hira, Aisha for Ayesha, Faiza D. for Faiza T.) and a few answers nudged. Someone who suits one still finds the other while the first is taken. `twin_of` names the original.
+  - Names fit the religion. Avatars are drawn by `scripts/demo/avatar.mjs` in the same style as the hand-made ones (twins share their original's look in a different shirt), so 152 people need no image files.
+- **Every demo profile accepts ages 18 to 99** and has no must-haves, so a tester's own filters are the only ones that count.
+- Each demo profile still holds **one match at a time**, so a judge who matches with one takes them out of the pool until the match ends.
 - Each demo profile answers every question, then goes through the **same** AI + embedding pipeline as real users. That proves the pipeline works and keeps the data consistent.
 - Demo profiles are never matched with each other. They return to `waiting` after a judge resets.
 
 ## Seeding (`scripts/seed_demo.mjs`)
-Run from `apps/web` with the app running: `node --env-file=.env.local ../../scripts/seed_demo.mjs` lists what it would do, `--apply` adds or refreshes them, and `--remove` deletes them.
-1. Each person in `profiles.json` gets an auth user, `demo-<name>@brewmance.test`. Only those emails are ever touched, and `--remove` deletes only them. The password is random, used once by the script and never stored.
+Run from `apps/web` with the app running: `node --env-file=.env.local ../../scripts/seed_demo.mjs` lists what it would do, `--apply` adds or refreshes them, and `--remove` deletes them. `--pool` loads only `pool.json`, `--only=slug1,slug2` only those people, and `--jobs=3` sets how many load at once (each takes about 30 seconds of AI and embedding time). One failure doesn't stop the rest; the script prints an `--only=` line to retry them. To change the pool, edit `build_pool.mjs`, run `node scripts/demo/build_pool.mjs`, then `--apply`.
+1. Each person in `profiles.json` and `pool.json` gets an auth user, `demo-<slug>@brewmance.test`. Only those emails are ever touched, and `--remove` deletes only them. The password is random, used once by the script and never stored.
 2. It writes the profile (`is_demo`, `signup_paid`), connection points, avatar and answers. Cards are named by their `question_bank` id, so they stay the same each run.
 3. It signs in as them and calls `/api/answers/complete`, the same route a real person uses, so the vibe profile, embedding and notes for their match are made the same way. Then they're set to `waiting`.
 4. **Safe to repeat.** Unchanged answers reuse the saved vibe profile, so a re-run makes no AI calls. Anyone already in a match is skipped.

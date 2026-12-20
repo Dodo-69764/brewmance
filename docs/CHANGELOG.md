@@ -1,8 +1,18 @@
 # Docs changelog
 
-Docs version: v0.18.1 · Last updated: 2026-12-20
+Docs version: v0.19.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.19.0] - 2026-12-20
+
+### Added
+- **152 more demo profiles** (`scripts/demo/pool.json`, made by `scripts/demo/build_pool.mjs`): 19 in every gender × city pair, Rawalpindi included. Every hard filter leaves at least 2 in every pair, and the script checks it. Twelve archetypes keep them different. A third are twins of another demo with a similar name, so a tester still finds someone while the first is taken. Avatars are drawn by `scripts/demo/avatar.mjs` (`09-demo-and-judges.md`).
+- A **date of birth calendar**: year, month, then day, with the age shown (`13-design.md`).
+
+### Changed
+- Demo profiles accept ages 18 to 99 (was 45), so older testers find them too.
+- `seed_demo.mjs` loads both files, a few at once, keeps going after a failure, and takes `--pool`, `--only=` and `--jobs=`.
 
 ## [0.18.1] - 2026-12-20
 
