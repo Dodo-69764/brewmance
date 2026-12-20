@@ -18,6 +18,7 @@ Versions of the docs, separate from the app's version. Based on [Keep a Changelo
 - The vibe profile's route allows 200 seconds, enough for the whole chain. The stored model names the Gemma model that actually answered.
 - With only one candidate, the AI pick is skipped.
 - If the database is missing `personalities.signals`, the vibe profile still saves, and the server logs which migration to apply.
+- People already in the pool whose vibe profile has no signals get it rebuilt by the match screen before the run; `POST /api/answers/complete` accepts `waiting` and `on_cooldown` too (`07-api.md`).
 
 ## [0.15.0] - 2026-12-20
 

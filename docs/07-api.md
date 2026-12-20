@@ -17,7 +17,7 @@ Every handler checks the Supabase session on the server. Writes that grant trust
 | POST | `/api/photos/register` | After the browser uploads to Storage: calls ML `/v1/faces/embed`, saves the photo row + embedding + signed URL | Refuses photos with 0 or >1 faces |
 | POST | `/api/verify` | Selfie (base64) + detected city → ML `/v1/verify` → badge rules → `verifications` row → profile update | The selfie is not stored. Also open to people who skipped it |
 | POST | `/api/verify/skip` | Goes on to the questions without a selfie or badges | Needs 2 photos |
-| POST | `/api/answers/complete` | Called when the questions are done: hashes the answers, builds the personality if changed (AI + embed). Mock payment and `runMatching(signup)` are added with matching | Idempotent. Every answer is checked against `question_bank` |
+| POST | `/api/answers/complete` | Called when the questions are done, and by the match screen to refresh a profile made before signals existed: hashes the answers, builds the vibe profile if anything changed (AI + embed). Allowed in `questions`, `waiting` and `on_cooldown`. Returns `ready: false` if every AI model was busy | Idempotent and cached. Every answer is checked against `question_bank`. Up to 200 s |
 | GET | `/api/match` | My status, my latest match run, and my match with its card, reveal and the shared week | Never calls the AI. Also lazily expires matches older than 48 h |
 | POST | `/api/match/start` | Step 1 of a run: mock payment, join the pool, gate, score, shortlist (`06-matching.md`) | Resumes a run under 110 s old instead of starting another |
 | POST | `/api/match/pick` | Step 2: `{run_id}`. The AI picks from the shortlist, then `create_match()` | Gemma 25 s, Groq 15 s, then the code's pick |

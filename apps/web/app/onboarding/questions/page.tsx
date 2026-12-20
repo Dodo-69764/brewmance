@@ -120,7 +120,8 @@ export default function QuestionsPage() {
     setFinishing(true);
     setStalled(null);
     try {
-      await api("/api/answers/complete", { method: "POST" });
+      const vibe = await api<{ ready: boolean }>("/api/answers/complete", { method: "POST" });
+      if (!vibe.ready) throw new Error("Every AI model we use was busy just now.");
       // "me" too: sign-up is now finished, so the earlier steps are locked.
       await Promise.all(["personality", "me"].map((key) => client.invalidateQueries({ queryKey: [key], refetchType: "all" })));
       router.push("/me");

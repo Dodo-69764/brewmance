@@ -22,6 +22,7 @@ import { scorePair } from "./score.ts";
 import { shortlist } from "./shortlist.ts";
 import { type Signals, topTags } from "./signals.ts";
 import { labelOf } from "./tags.ts";
+import { STALE_VIBE } from "./messages.ts";
 import { ALGO_VERSION, PICK_BUDGET, REVEAL_BUDGET, RUN_SOFT_LIMIT_MS } from "./weights.ts";
 
 type Db = ReturnType<typeof supabaseAdmin>;
@@ -119,7 +120,7 @@ export async function startRun(userId: string): Promise<RunView> {
 
   if (me.status === "questions") {
     const p = must(await db.from("personalities").select("llm_model, signals, embedding").eq("user_id", userId).maybeSingle());
-    if (!p || p.llm_model === "template" || !p.signals || !p.embedding) throw new ApiError(409, "Your vibe profile is still brewing. Open your profile and try again.");
+    if (!p || p.llm_model === "template" || !p.signals || !p.embedding) throw new ApiError(409, STALE_VIBE);
   } else if (me.status === "on_cooldown") {
     if (me.cooldown_until && Date.parse(me.cooldown_until) > Date.now()) throw new ApiError(409, "You're on a short break before your next match.");
   } else if (me.status !== "waiting") {
@@ -134,7 +135,7 @@ export async function startRun(userId: string): Promise<RunView> {
   const gateMs = Date.now() - t0;
   const all = await people(db, [userId, ...ids]);
   const mine = all.get(userId);
-  if (!mine) throw new ApiError(409, "Your vibe profile is still brewing. Open your profile and try again.");
+  if (!mine) throw new ApiError(409, STALE_VIBE);
   const t1 = Date.now();
   const scored = ids.flatMap((id) => {
     const them = all.get(id);

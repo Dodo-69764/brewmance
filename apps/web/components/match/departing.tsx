@@ -10,6 +10,7 @@ import { CupStop, Guard, type Pose } from "@/components/guard";
 import { Station, Track, Train } from "@/components/train";
 import { Button, LinkButton } from "@/components/ui";
 import { api, message } from "@/lib/fetcher";
+import { STALE_VIBE } from "@/lib/matching/messages";
 import type { RunView } from "./types";
 
 const LIMIT_S = 90;
@@ -101,6 +102,7 @@ export function Departing({ onDone }: { onDone: (run: RunView) => void }) {
   const [left, setLeft] = useState(LIMIT_S);
   const [attempt, setAttempt] = useState(0);
   const [party, setParty] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const started = useRef<number | null>(null);
   const finish = useRef(onDone);
   useEffect(() => { finish.current = onDone; });
@@ -111,7 +113,17 @@ export function Departing({ onDone }: { onDone: (run: RunView) => void }) {
     (async () => {
       try {
         // Starting again resumes a run still in progress, so a retry never matches anyone twice.
-        let run = await api<RunView>("/api/match/start", { method: "POST" });
+        const start = () => api<RunView>("/api/match/start", { method: "POST" });
+        let run = await start().catch(async (e: Error) => {
+          if (e.message !== STALE_VIBE) throw e;
+          // A profile from before signals existed: rebuild it from the saved answers, then go.
+          setRefreshing(true);
+          const vibe = await api<{ ready: boolean }>("/api/answers/complete", { method: "POST" });
+          if (live) setRefreshing(false);
+          if (!vibe.ready) throw new Error("Our AI kitchen is very busy right now, so your vibe profile couldn't refresh. Please try again in a minute.");
+          started.current = Date.now(); // the 90 seconds start now, with the match run itself
+          return start();
+        });
         if (!live) return;
         started.current ??= Date.now();
         setTraits(run.traits);
@@ -147,7 +159,8 @@ export function Departing({ onDone }: { onDone: (run: RunView) => void }) {
   }, []);
 
   const late = left === 0;
-  const line = useLine(Math.min(done, 3), late);
+  const rotating = useLine(Math.min(done, 3), late);
+  const line = refreshing ? "Refreshing your vibe profile with our newest matching first. This one takes a minute or two." : rotating;
 
   // A failed run gets its own screen, with a way forward and a way back.
   if (error)

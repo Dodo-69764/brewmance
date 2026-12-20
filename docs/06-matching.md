@@ -148,9 +148,11 @@ The page shows: the match's card (with the demo tag), **how your weeks fit** as 
 - a line that changes every ~22 seconds, with three lines for each step
 - when a match lands: two trains meet, hearts fly, the Guard celebrates and "It's a match!" stamps in, then the doors open on the reveal
 
+**Profiles from before signals existed** (or a placeholder made while every AI was busy): the match screen rebuilds the vibe profile from the saved answers first (`POST /api/answers/complete`, which people already in the pool may now call; it's cached, so it only calls the AI when something changed), then starts the run. The 90 seconds start after the refresh. If the AI still can't answer, the failure screen says so.
+
 If anything fails, the run gets its own screen (*The match train hit a signal*) with **Try again** and **Back to my profile**; trying again resumes the same run, so nobody is matched twice. If nobody fits: *Nobody fits just yet*, the waiting list, and *Look again*.
 
-**Sign-up's last step** works the same way: while the vibe profile brews, the line changes every 25 seconds, and if it fails the person gets *Your vibe didn't finish brewing* with **Try again** and **Back to my answers** (their answers are already saved), never a jump back to a question.
+**Sign-up's last step** works the same way: while the vibe profile brews, the line changes every 25 seconds, and if it fails the person gets *Your vibe didn't finish brewing* with **Try again** and **Back to my answers** (their answers are already saved), never a jump back to a question. This screen also shows when the answer comes back as a placeholder because every AI model was busy.
 
 ## 8. The breakdown and the judges' brain view
 `match_breakdowns` (server-only, one row per match) holds: each person's cards that dropped tags, their tags, merges, AI adjustments and top traits; both weeks with per-slot outcomes and the rhythm score; the fit parts both ways; the final score; the shortlist with scores; the AI's pick, reasons and runner-up; who picked; and the timings. Never religion, the political tab, topic text or the plant stage.
