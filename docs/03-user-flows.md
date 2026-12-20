@@ -1,6 +1,6 @@
 # 03 · User flows
 
-Docs version: v0.12.0 · Last updated: 2026-12-20
+Docs version: v0.13.0 · Last updated: 2026-12-20
 
 ## 1. Full journey (overview)
 

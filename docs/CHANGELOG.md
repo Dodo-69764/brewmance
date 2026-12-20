@@ -1,8 +1,16 @@
 # Docs changelog
 
-Docs version: v0.12.0 · Last updated: 2026-12-20
+Docs version: v0.13.0 · Last updated: 2026-12-20
 
 Versions of the docs, separate from the app's version. Based on [Keep a Changelog](https://keepachangelog.com). The rules are in `CONTRIBUTING.md`.
+
+## [0.13.0] - 2026-12-20
+
+### Added
+- Eight demo profiles for testing matching, with illustrated avatars, and `scripts/seed_demo.mjs` to add, refresh or remove them (`09-demo-and-judges.md`).
+
+### Changed
+- `MATCH_MIN_SCORE` is 0.1 while testing (`06-matching.md`, `.env.example`).
 
 ## [0.12.0] - 2026-12-20
 

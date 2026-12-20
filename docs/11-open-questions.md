@@ -1,6 +1,6 @@
 # 11 · Open questions (for the algorithm and questions session)
 
-Docs version: v0.12.0 · Last updated: 2026-12-20
+Docs version: v0.13.0 · Last updated: 2026-12-20
 
 ## The differentiator (main agenda)
 1. **Questions:** the formats are decided and built (`14-connection-points.md`). Still open: the final briefcase items, scenes and wording, and what each one *measures*.
@@ -8,7 +8,7 @@ Docs version: v0.12.0 · Last updated: 2026-12-20
 3. **Scoring:** similarity vs complementarity, per-trait weights, hard vs soft preferences, how the embedding mixes with structured traits.
 4. **Learning from rejections:** how "why didn't you like them?" changes the next match (text into the prompt? shifting a preference vector? trait penalties?).
 5. **Fairness in the pool:** with more men than women, who gets matched first when one woman fits several waiting men? (Longest wait? Best score? A mix?)
-6. **`MATCH_MIN_SCORE`:** what value, and what happens to people who wait too long?
+6. **`MATCH_MIN_SCORE`:** what value (0.1 while testing), and what happens to people who wait too long?
 
 ## Smaller product decisions
 7. Is the **green (age) badge required** to match, or only the blue (photo) badge? (Current default: blue required.)

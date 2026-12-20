@@ -42,7 +42,7 @@ apps/web/lib/gemma.ts    Gemma calls (JSON + zod + retries within a time budget;
 apps/web/lib/matching/   run.ts (plumbing) · score.ts (placeholder, swap later)
 apps/web/lib/images/     resize.ts (canvas → WebP 1080 + 320)
 services/ml/app/         main.py · faces.py · text.py · auth.py
-scripts/                 calibrate_threshold.py · seed_demo.(ts|py)
+scripts/                 calibrate_threshold.py · seed_demo.mjs (demo profiles from scripts/demo/)
 ```
 
 ## Conventions

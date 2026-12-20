@@ -1,0 +1,117 @@
+{
+  "_about": "Demo profiles for testing matching. Made by Team Cupid 2.0, illustrated avatars only. Load with scripts/seed_demo.mjs. Cards are ids from question_bank; topics use the ask at that index in each tab's list.",
+  "people": [
+    {
+      "slug": "hira", "name": "Hira", "gender": "female", "seeking": "male", "age": 27, "city": "Karachi",
+      "details": { "height_cm": 163, "education": "bachelors", "occupation": "Architect", "religion": "islam", "languages": ["english", "urdu"], "goal": "serious" },
+      "answers": {
+        "battery": { "capacity": 80, "drain": 2, "recharge_hours": 8 },
+        "briefcase": { "items": ["camera", "sketchbook", "map", "snacks", "speaker", "sunglasses"], "scenes": [["16e51e8a", "snacks"], ["c00ce6ef", "speaker"]] },
+        "topics": { "movies": [1, "Zindagi Na Milegi Dobara. Three friends, one road trip, and saying yes to the things that scare you."], "political": [2, "Footpaths. Karachi would be a different city if you could actually walk it."], "hot_topic": [0, "Pineapple belongs on pizza and I will not be taking questions."] },
+        "flags": [["ae21e436", "green"], ["37f69035", "red"], ["5a0f04b3", "green"], ["e3c376b9", "green"], ["5de52042", "red"], ["81e2fdb6", "green"]],
+        "phone": { "type": "ENFP" },
+        "second_date": "street_food",
+        "coins": { "adventure": 30, "time": 20, "surprise": 20, "words": 10, "touch": 10, "goals": 10 },
+        "plant": { "growth": 40, "brewing": false }
+      }
+    },
+    {
+      "slug": "mahnoor", "name": "Mahnoor", "gender": "female", "seeking": "male", "age": 29, "city": "Karachi",
+      "details": { "height_cm": 158, "education": "doctorate", "occupation": "Doctor", "religion": "islam", "languages": ["english", "urdu", "sindhi"], "goal": "marriage" },
+      "answers": {
+        "battery": { "capacity": 35, "drain": 4, "recharge_hours": 8 },
+        "briefcase": { "items": ["first_aid", "novel", "chai_flask", "headphones", "powerbank"], "scenes": [["7a758241", "first_aid"], ["7ef98861", "novel"]] },
+        "topics": { "movies": [4, "Inside Out. I went for the kids' movie and came out needing a quiet minute."], "hot_topic": [2, "Doodh patti, boiled twice, cardamom crushed by hand. Teabags are not chai."] },
+        "flags": [["7c14c458", "green"], ["7e0f0469", "red"], ["3f2616bd", "green"], ["6d5fd807", "green"], ["7f87b54d", "green"], ["ab800375", "red"]],
+        "phone": { "type": "ISTJ" },
+        "second_date": "cooking",
+        "coins": { "acts": 30, "time": 20, "family": 20, "goals": 20, "space": 10 },
+        "plant": { "growth": 75, "brewing": false }
+      }
+    },
+    {
+      "slug": "bilal", "name": "Bilal", "gender": "male", "seeking": "female", "age": 31, "city": "Karachi",
+      "details": { "height_cm": 178, "education": "masters", "occupation": "Software engineer", "religion": "islam", "languages": ["english", "urdu"], "goal": "serious" },
+      "answers": {
+        "battery": { "capacity": 40, "drain": 3, "recharge_hours": 48 },
+        "briefcase": { "items": ["headphones", "laptop", "guitar", "notebook", "torch", "binoculars"], "scenes": [["7ef98861", "guitar"], ["d8e61fc5", "notebook"]] },
+        "topics": { "movies": [3, "Interstellar. I love it, but the bookshelf scene needed fewer coincidences."], "political": [4, "How few public libraries we have. A quiet place to read shouldn't cost money."], "hot_topic": [3, "Waking up at 5am to be productive. My best ideas show up at midnight."] },
+        "flags": [["599dc22c", "green"], ["c393bf3e", "green"], ["31bf6fc5", "green"], ["73c062c3", "red"], ["ca00eb89", "green"], ["300ca91c", "green"]],
+        "phone": { "type": "INTP" },
+        "second_date": "stars",
+        "coins": { "space": 30, "time": 30, "words": 20, "adventure": 20 },
+        "plant": { "growth": 20, "brewing": false }
+      }
+    },
+    {
+      "slug": "zainab", "name": "Zainab", "gender": "female", "seeking": "male", "age": 26, "city": "Lahore",
+      "details": { "height_cm": 160, "education": "bachelors", "occupation": "Journalist", "religion": "islam", "languages": ["english", "urdu", "punjabi"], "goal": "marriage" },
+      "answers": {
+        "battery": { "capacity": 75, "drain": 2, "recharge_hours": 3 },
+        "briefcase": { "items": ["chai_flask", "cards", "snacks", "journal", "perfume"], "scenes": [["16e51e8a", "cards"], ["cfdda4ef", "perfume"]] },
+        "topics": { "movies": [2, "Kabhi Khushi Kabhie Gham. Yes, it's dramatic. So is my family, and I love them."], "hot_topic": [1, "Lahori food beats Karachi food. I'm sorry, but it's true."] },
+        "flags": [["f5a3358a", "green"], ["54efce73", "green"], ["0cccfabe", "green"], ["e3fe1246", "red"], ["314f641d", "green"], ["9c0f7ca1", "green"]],
+        "phone": { "type": "ESFJ" },
+        "second_date": "drive",
+        "coins": { "words": 30, "family": 30, "time": 20, "gifts": 10, "touch": 10 },
+        "plant": { "growth": 60, "brewing": false }
+      }
+    },
+    {
+      "slug": "usman", "name": "Usman", "gender": "male", "seeking": "female", "age": 28, "city": "Lahore",
+      "details": { "height_cm": 175, "education": "intermediate", "occupation": "Chef and café owner", "religion": "islam", "languages": ["urdu", "punjabi", "english"], "goal": "getting_to_know" },
+      "answers": {
+        "battery": { "capacity": 90, "drain": 1, "recharge_hours": 3 },
+        "briefcase": { "items": ["snacks", "tea_set", "speaker", "cricket_bat", "cards", "chocolate"], "scenes": [["16e51e8a", "cards"], ["7a758241", "chocolate"]] },
+        "topics": { "movies": [5, "Ratatouille. A rat who cooks is basically my life story."], "political": [3, "Parks and cricket grounds for kids. Every gali deserves a proper pitch."], "hot_topic": [1, "Nihari tastes better at 7am than at any other time of day."] },
+        "flags": [["907f87a2", "green"], ["c2da89d0", "green"], ["fe2f7385", "green"], ["1ce6994f", "red"], ["e97e8ea4", "green"], ["b75dc6af", "red"]],
+        "phone": { "type": "ESFP" },
+        "second_date": "street_food",
+        "coins": { "surprise": 30, "adventure": 20, "touch": 20, "gifts": 20, "words": 10 },
+        "plant": { "growth": 30, "brewing": false }
+      }
+    },
+    {
+      "slug": "ayesha", "name": "Ayesha", "gender": "female", "seeking": "male", "age": 30, "city": "Islamabad",
+      "details": { "height_cm": 168, "education": "masters", "occupation": "Data analyst", "religion": "islam", "languages": ["english", "urdu"], "goal": "serious" },
+      "answers": {
+        "battery": { "capacity": 45, "drain": 3, "recharge_hours": 168 },
+        "briefcase": { "items": ["compass", "map", "swiss_knife", "torch", "novel"], "scenes": [["7ef98861", "novel"], ["d8e61fc5", "swiss_knife"]] },
+        "topics": { "movies": [0, "The Martian. Solving one problem at a time, with jokes, is my whole approach to life."], "political": [1, "Ban plastic bags everywhere, and actually enforce it."], "hot_topic": [5, "The famous hilltop restaurant. The view is great, the food is not."] },
+        "flags": [["8baf8b9d", "green"], ["bce7e559", "green"], ["d535afd9", "green"], ["63d43d63", "green"], ["ee5866b8", "green"], ["7d6024ca", "red"]],
+        "phone": { "type": "INTJ" },
+        "second_date": "drive",
+        "coins": { "goals": 30, "space": 30, "adventure": 20, "acts": 20 },
+        "plant": { "growth": 85, "brewing": false }
+      }
+    },
+    {
+      "slug": "iqra", "name": "Iqra", "gender": "female", "seeking": "male", "age": 27, "city": "Islamabad",
+      "details": { "height_cm": 155, "education": "bachelors", "occupation": "Teacher and illustrator", "religion": "islam", "languages": ["urdu", "english", "hindko"], "goal": "serious" },
+      "answers": {
+        "battery": { "capacity": 25, "drain": 5, "recharge_hours": 168 },
+        "briefcase": { "items": ["sketchbook", "postcards", "candle", "journal", "plant", "headphones"], "scenes": [["7ef98861", "sketchbook"], ["cfdda4ef", "postcards"]] },
+        "topics": { "movies": [1, "Spirited Away. Quiet, strange, kind and a little lost, which is me most days."], "hot_topic": [4, "Rainy days indoors. A window, a blanket and a sketchbook beat any plan."] },
+        "flags": [["9d49b888", "green"], ["8f33746b", "green"], ["91d4c38f", "green"], ["34719a95", "red"], ["1634f1eb", "red"], ["30533041", "green"]],
+        "phone": { "type": "INFP" },
+        "second_date": "sunset",
+        "coins": { "time": 30, "words": 30, "space": 20, "acts": 10, "gifts": 10 },
+        "plant": { "growth": 10, "brewing": false }
+      }
+    },
+    {
+      "slug": "hamza", "name": "Hamza", "gender": "male", "seeking": "female", "age": 32, "city": "Islamabad",
+      "details": { "height_cm": 181, "education": "masters", "occupation": "Civil servant", "religion": "islam", "languages": ["urdu", "english", "pashto"], "goal": "marriage" },
+      "answers": {
+        "battery": { "capacity": 70, "drain": 2, "recharge_hours": 8 },
+        "briefcase": { "items": ["football", "first_aid", "chai_flask", "guitar", "map", "binoculars", "snacks"], "scenes": [["16e51e8a", "chai_flask"], ["cfdda4ef", "football"], ["7a758241", "guitar"]] },
+        "topics": { "movies": [0, "The Pursuit of Happyness. It reminds me why I volunteer on weekends."], "political": [0, "Clean drinking water in villages. It's the simplest thing and it's still missing."], "hot_topic": [0, "Cricket is better on the radio. You hear the crowd differently."] },
+        "flags": [["41954982", "green"], ["5251bdba", "green"], ["9e19fde1", "green"], ["cf1309b9", "green"], ["0e0eb10e", "green"], ["7e6fb64d", "red"]],
+        "phone": { "type": "ENFJ" },
+        "second_date": "boat",
+        "coins": { "family": 30, "acts": 20, "time": 20, "goals": 20, "words": 10 },
+        "plant": { "growth": 55, "brewing": false }
+      }
+    }
+  ]
+}

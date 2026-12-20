@@ -1,6 +1,6 @@
 # 06 · Matching
 
-Docs version: v0.12.0 · Last updated: 2026-12-20
+Docs version: v0.13.0 · Last updated: 2026-12-20
 
 > ⏳ **The scoring algorithm is deliberately NOT designed yet.** It sets Brewmance apart and gets a full session of its own. The questions and must-haves are in `14-connection-points.md`. This doc fixes the **plumbing**: triggers, waiting pool, rules and data. Build the plumbing with placeholder scoring so the algorithm can be swapped in later.
 
@@ -17,7 +17,7 @@ Docs version: v0.12.0 · Last updated: 2026-12-20
 | `expired` | Both people, if nobody answered a proposed match within 48 h (checked lazily when either opens the app) |
 
 3. **Waiting pool:** if nobody suitable is free, the user's status becomes `waiting`. Every new trigger searches the pool, so people waiting get picked up when someone who fits arrives.
-4. **Minimum score** (`MATCH_MIN_SCORE`): never propose a weak match. A bad match costs the user PKR 50 and trust.
+4. **Minimum score** (`MATCH_MIN_SCORE`): never propose a weak match. A bad match costs the user PKR 50 and trust. **For now it's 0.1**, so testers always find a demo profile. Raise it when the real algorithm is in.
 5. **Never re-match the same pair.**
 6. **Cooldown:** the person who rejects waits `MATCH_COOLDOWN_HOURS` (default 24) before their next match, and is asked *"Why didn't you like them?"* The answer is stored in `match_feedback` and will feed the algorithm.
 
